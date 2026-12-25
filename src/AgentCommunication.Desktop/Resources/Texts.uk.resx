@@ -228,17 +228,17 @@
   <data name="GroupsEmpty" xml:space="preserve">
     <value>Такої групи немає. Створіть її в Telegram і оновіть список.</value>
   </data>
-  <data name="Listeners" xml:space="preserve">
-    <value>Чатів слухає зараз</value>
+  <data name="ReachableChats" xml:space="preserve">
+    <value>Чатів на зв'язку</value>
   </data>
-  <data name="ListenersHint" xml:space="preserve">
-    <value>Задача з групи розбудить один із них</value>
+  <data name="ReachableChatsHint" xml:space="preserve">
+    <value>Задача з групи розбудить той, що працював останнім</value>
   </data>
-  <data name="ListenersNone" xml:space="preserve">
-    <value>Нову задачу ніхто не почує: напишіть у чат Claude Code</value>
+  <data name="ReachableChatsNone" xml:space="preserve">
+    <value>Нову задачу ніхто не побачить: відкрийте чат Claude Code і напишіть у нього</value>
   </data>
-  <data name="ListenersBusy" xml:space="preserve">
-    <value>Зараз ніхто не чекає: чат, що працює, побачить задачу з наступним кроком</value>
+  <data name="ReachableChatsBusy" xml:space="preserve">
+    <value>Розбудити чат не вийде: він побачить задачу з наступним кроком. Допоможе новіша версія Claude Code</value>
   </data>
   <data name="RecentChats" xml:space="preserve">
     <value>Нещодавно працювало: {0}, останній звертався {1} хв тому</value>

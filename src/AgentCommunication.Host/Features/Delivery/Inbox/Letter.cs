@@ -3,7 +3,8 @@ using AgentCommunication.Protocol.Agents;
 namespace AgentCommunication.Host.Features.Delivery.Inbox;
 
 /// <summary>
-/// Непрочитане повідомлення. Для задачі адресат — чат, що саме чекає; без нього вона в черзі до першого чату проєкту (X23).
+/// Непрочитане повідомлення. Задача без досяжного адресата — у черзі: її призначать досяжному чатові або забере
+/// перший, що звернеться (X23, X43).
 /// </summary>
 internal sealed record class Letter
 {

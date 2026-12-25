@@ -59,9 +59,6 @@ internal static class Texts
     public static string OwnerTaskAdvice => GetText(nameof(OwnerTaskAdvice));
     public static string OtherTaskAdvice => GetText(nameof(OtherTaskAdvice));
     public static string InboxEmpty => GetText(nameof(InboxEmpty));
-    public static string WaitEmpty => GetText(nameof(WaitEmpty));
-    public static string WaitHint => GetText(nameof(WaitHint));
-    public static string WaitConnectionLost => GetText(nameof(WaitConnectionLost));
     public static string OverlapEarlier => GetText(nameof(OverlapEarlier));
     public static string OverlapLater => GetText(nameof(OverlapLater));
     public static string OverlapFile => GetText(nameof(OverlapFile));

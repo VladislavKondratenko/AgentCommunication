@@ -3,6 +3,7 @@ using AgentCommunication.Host.Features.Claims.History;
 using AgentCommunication.Host.Features.Claims.Storage;
 using AgentCommunication.Host.Features.Delivery.Inbox;
 using AgentCommunication.Host.Tests.Features.Claims.Mocks;
+using AgentCommunication.Host.Tests.Features.Delivery.Mocks;
 using AgentCommunication.Protocol.Agents;
 using Xunit;
 
@@ -12,8 +13,6 @@ public sealed class ProjectChangeTests : IAsyncLifetime
 {
     private const string Chat = "chat-1";
     private const string TaskText = "#задача Полагодити вхід";
-
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
     private readonly HostSandbox _sandbox = new();
     private readonly CancellationToken _token = CancellationToken.None;
@@ -76,37 +75,37 @@ public sealed class ProjectChangeTests : IAsyncLifetime
         Assert.Equal(fresh, message.Message);
     }
 
-    [Fact(DisplayName = "Групу проєкту змінили: очікування переходить на нову й отримує її задачу")]
-    public async Task Wait_WhenGroupChanges()
+    [Fact(DisplayName = "Групу проєкту змінили: у старій чат уже не рахується, а після звернення отримує сигнал про задачу нової")]
+    public async Task Wake_WhenGroupChanges()
     {
-        Task<IReadOnlyList<InboxMessage>> waiting = WaitAsync();
+        IReachableChats reachableChats = _sandbox.GetService<IReachableChats>();
+        await _sandbox.OpenChatAsync(Chat, _token);
         _sandbox.SetProjects(FakeGroup.OtherGroupId);
         await _sandbox.ReadMissedAsync(_token);
+        await _sandbox.OpenChatAsync(Chat, _token);
         GroupMessage task = _sandbox.Group.AddToOtherGroup(FakeGroup.OwnerId, TaskText);
 
         await _sandbox.PublishAsync(task, _token);
-        IReadOnlyList<InboxMessage> received = await waiting.WaitAsync(Timeout);
+        await _sandbox.SendSignalsAsync(_token);
+        IReadOnlyList<InboxMessage> received = await _sandbox.OpenChatAsync(Chat, _token);
 
+        int oldGroupCount = reachableChats.CountChats(FakeGroup.GroupId);
         InboxMessage message = Assert.Single(received);
         Assert.Equal(task, message.Message);
+        Assert.Single(_sandbox.Messenger.Sent);
+        Assert.Equal(0, oldGroupCount);
     }
 
-    [Fact(DisplayName = "Проєкт прибрали: очікування завершується порожнім результатом")]
-    public async Task Wait_WhenProjectIsRemoved()
+    [Fact(DisplayName = "Проєкт прибрали: канали його чатів забуто")]
+    public async Task Wake_WhenProjectIsRemoved()
     {
-        Task<IReadOnlyList<InboxMessage>> waiting = WaitAsync();
+        await _sandbox.OpenChatAsync(Chat, _token);
         _sandbox.SetProjects();
 
         await _sandbox.ReadMissedAsync(_token);
-        IReadOnlyList<InboxMessage> received = await waiting.WaitAsync(Timeout);
+        IReadOnlyList<ReachableChat> remaining = _sandbox.GetService<IReachableChats>().GetAll();
 
-        Assert.Empty(received);
-    }
-
-    private Task<IReadOnlyList<InboxMessage>> WaitAsync()
-    {
-        AgentSession session = HostSandbox.BuildSession(Chat);
-        return _sandbox.Agents.WaitMessagesAsync(session, _token).AsTask();
+        Assert.Empty(remaining);
     }
 
     private async ValueTask<GroupMessage> PublishTaskAsync()

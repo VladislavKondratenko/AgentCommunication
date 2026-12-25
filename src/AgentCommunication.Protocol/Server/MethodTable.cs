@@ -42,7 +42,6 @@ internal sealed class MethodTable : IMethodTable
         AddQuery<AgentSession, IReadOnlyList<Claim>>(ProtocolMethod.GetActiveClaims, host.GetActiveClaimsAsync);
         AddQuery<AgentSession, IReadOnlyList<Claim>>(ProtocolMethod.GetOwnClaims, host.GetOwnClaimsAsync);
         AddQuery<AgentSession, IReadOnlyList<InboxMessage>>(ProtocolMethod.ReadNewMessages, host.ReadNewMessagesAsync);
-        AddQuery<AgentSession, IReadOnlyList<InboxMessage>>(ProtocolMethod.WaitMessages, host.WaitMessagesAsync);
     }
 
     private void AddWindowMethods(IWindowHost host)

@@ -228,17 +228,17 @@
   <data name="GroupsEmpty" xml:space="preserve">
     <value>No such group. Create it in Telegram and refresh the list.</value>
   </data>
-  <data name="Listeners" xml:space="preserve">
-    <value>Chats listening now</value>
+  <data name="ReachableChats" xml:space="preserve">
+    <value>Chats within reach</value>
   </data>
-  <data name="ListenersHint" xml:space="preserve">
-    <value>A task from the group wakes one of them</value>
+  <data name="ReachableChatsHint" xml:space="preserve">
+    <value>A task from the group wakes the one that worked last</value>
   </data>
-  <data name="ListenersNone" xml:space="preserve">
-    <value>Nobody hears a new task: write to a Claude Code chat</value>
+  <data name="ReachableChatsNone" xml:space="preserve">
+    <value>Nobody will see a new task: open a Claude Code chat and write to it</value>
   </data>
-  <data name="ListenersBusy" xml:space="preserve">
-    <value>Nobody waits now: a working chat will see a task at its next step</value>
+  <data name="ReachableChatsBusy" xml:space="preserve">
+    <value>The chat cannot be woken: it will see a task at its next step. A newer version of Claude Code will help</value>
   </data>
   <data name="RecentChats" xml:space="preserve">
     <value>Working recently: {0}, last seen {1} min ago</value>

@@ -13,12 +13,15 @@ internal interface IChatInbox
     /// <summary>Прибирає непрочитаний лист про видалене повідомлення.</summary>
     public ValueTask RemoveMessageAsync(GroupEvent deletion, CancellationToken cancellationToken);
 
-    /// <summary>Прибирає застарілі листи й усе про групи поза переліком, зокрема завершує очікування в них.</summary>
+    /// <summary>Прибирає застарілі листи й усе про групи поза переліком, зокрема канали їхніх чатів.</summary>
     public ValueTask RemoveObsoleteAsync(IReadOnlyCollection<long> groupIds, CancellationToken cancellationToken);
+
+    /// <summary>Призначає задачі з черги досяжним чатам.</summary>
+    public ValueTask AssignTasksAsync(CancellationToken cancellationToken);
+
+    /// <summary>Усі непрочитані листи; нічого не забирає.</summary>
+    public IReadOnlyList<Letter> GetUnreadLetters();
 
     /// <summary>Забирає непрочитане. Скасований виклик нічого не забирає.</summary>
     public ValueTask<IReadOnlyList<InboxMessage>> ReadAsync(AgentChat chat, CancellationToken cancellationToken);
-
-    /// <summary>Те саме, але чекає, доки щось з'явиться. Порожній результат — групи більше немає серед проєктів.</summary>
-    public ValueTask<IReadOnlyList<InboxMessage>> WaitAsync(AgentChat chat, CancellationToken cancellationToken);
 }

@@ -21,6 +21,7 @@ internal static class Texts
     public static string Claims_StateBroken => GetText(nameof(Claims_StateBroken));
     public static string Claims_StillConnecting => GetText(nameof(Claims_StillConnecting));
     public static string Delivery_ProjectNotFound => GetText(nameof(Delivery_ProjectNotFound));
+    public static string Delivery_WakeSignal => GetText(nameof(Delivery_WakeSignal));
     public static string DailyLimitTooSmall => GetText(nameof(DailyLimitTooSmall));
     public static string GroupAlreadyUsed => GetText(nameof(GroupAlreadyUsed));
     public static string GroupNotConnected => GetText(nameof(GroupNotConnected));

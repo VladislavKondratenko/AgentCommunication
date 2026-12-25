@@ -69,6 +69,12 @@ internal sealed class CliFixture
         _environment.FindVariable(AgentSessionProvider.SessionVariable).Returns((string?)null);
     }
 
+    public void SetLinkVariables(string? address, string? token)
+    {
+        _environment.FindVariable(SessionLinkProvider.AddressVariable).Returns(address);
+        _environment.FindVariable(SessionLinkProvider.TokenVariable).Returns(token);
+    }
+
     public void SetExpiredTimeLimits()
     {
         _services.AddSingleton<TimeProvider>(new ExpiredTimeProvider());

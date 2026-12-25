@@ -18,19 +18,13 @@ internal sealed class AgentChatFinder : IAgentChatFinder
 
     public async ValueTask<AgentChat> GetChatAsync(AgentSession session, CancellationToken cancellationToken)
     {
-        AgentChat? chat = await FindChatAsync(session, cancellationToken);
-        if (chat is null)
+        ProjectSummary? project = await _projects.FindByFolderAsync(session.Folder, cancellationToken);
+        if (project is null)
         {
             string message = Texts.Format(Texts.Delivery_ProjectNotFound, session.Folder);
             throw new DomainException(ErrorCode.ProjectNotFound, message);
         }
 
-        return chat;
-    }
-
-    public async ValueTask<AgentChat?> FindChatAsync(AgentSession session, CancellationToken cancellationToken)
-    {
-        ProjectSummary? project = await _projects.FindByFolderAsync(session.Folder, cancellationToken);
-        return project is null ? null : new() { SessionId = session.SessionId, GroupId = project.GroupId };
+        return new() { SessionId = session.SessionId, GroupId = project.GroupId };
     }
 }

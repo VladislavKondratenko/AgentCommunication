@@ -68,19 +68,16 @@ public sealed class ProtocolClientTests
         Assert.Equivalent(own, actualOwn, strict: true);
     }
 
-    [Theory(DisplayName = "Читання й очікування повідомлень не плутаються між собою"), AutoData]
-    public async Task InboxQueries_WhenServerRuns(AgentSession session, InboxMessage unread, InboxMessage awaited)
+    [Theory(DisplayName = "Непрочитані повідомлення повертаються від своєї реалізації"), AutoData]
+    public async Task ReadNewMessagesAsync_WhenServerRuns(AgentSession session, InboxMessage unread)
     {
         await using TestChannel channel = new();
         channel.AgentHost.ReadNewMessagesAsync(session, Arg.Any<CancellationToken>()).Returns([unread]);
-        channel.AgentHost.WaitMessagesAsync(session, Arg.Any<CancellationToken>()).Returns([awaited]);
         channel.StartServer();
 
         IReadOnlyList<InboxMessage> unreadList = await channel.AgentClient.ReadNewMessagesAsync(session, channel.Token);
-        IReadOnlyList<InboxMessage> awaitedList = await channel.AgentClient.WaitMessagesAsync(session, channel.Token);
 
         Assert.Equal([unread], unreadList);
-        Assert.Equal([awaited], awaitedList);
     }
 
     [Theory(DisplayName = "Стан з'єднання й репозиторій повертаються від своїх реалізацій"), AutoData]

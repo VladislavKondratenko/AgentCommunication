@@ -12,11 +12,16 @@ internal sealed class AgentSessionProvider : IAgentSessionProvider
 
     private readonly IProcessEnvironment _environment;
     private readonly ISessionIdValidator _validator;
+    private readonly ISessionLinkProvider _linkProvider;
 
-    public AgentSessionProvider(IProcessEnvironment environment, ISessionIdValidator validator)
+    public AgentSessionProvider(
+        IProcessEnvironment environment,
+        ISessionIdValidator validator,
+        ISessionLinkProvider linkProvider)
     {
         _environment = environment;
         _validator = validator;
+        _linkProvider = linkProvider;
     }
 
     public AgentSession GetSession(ParsedArguments arguments)
@@ -30,6 +35,8 @@ internal sealed class AgentSessionProvider : IAgentSessionProvider
 
         _validator.Validate(sessionId);
 
-        return new() { SessionId = sessionId, Folder = _environment.CurrentFolder };
+        SessionLink? link = _linkProvider.FindLink();
+
+        return new() { SessionId = sessionId, Folder = _environment.CurrentFolder, Link = link };
     }
 }

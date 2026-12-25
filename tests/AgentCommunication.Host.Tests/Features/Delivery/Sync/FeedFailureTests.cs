@@ -2,8 +2,10 @@ using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using AgentCommunication.Domain.Errors;
 using AgentCommunication.Domain.Messages;
+using AgentCommunication.Host.Features.Claims;
 using AgentCommunication.Host.Features.Delivery.Sync;
 using AgentCommunication.Host.Tests.Features.Claims.Mocks;
+using AgentCommunication.Host.Tests.Features.Delivery.Mocks;
 using AgentCommunication.Protocol.Agents;
 using AgentCommunication.Telegram;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -83,10 +85,8 @@ public sealed class FeedFailureTests : IDisposable
 
     private async ValueTask<GroupMessage> WaitTaskAsync()
     {
-        TimeSpan timeout = TimeSpan.FromSeconds(10);
-        AgentSession session = HostSandbox.BuildSession("chat");
-        IReadOnlyList<InboxMessage> received = await _sandbox.Agents.WaitMessagesAsync(session, _token)
-            .AsTask().WaitAsync(timeout);
+        AgentChat chat = new() { SessionId = "chat", GroupId = FakeGroup.GroupId };
+        IReadOnlyList<InboxMessage> received = await _sandbox.WaitMessagesAsync(chat);
         return Assert.Single(received).Message;
     }
 }

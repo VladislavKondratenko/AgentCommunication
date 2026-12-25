@@ -86,27 +86,6 @@ internal sealed class AgentHost : IAgentHost
         return await _inbox.ReadAsync(chat, cancellationToken);
     }
 
-    public async ValueTask<IReadOnlyList<InboxMessage>> WaitMessagesAsync(
-        AgentSession session, CancellationToken cancellationToken)
-    {
-        AgentChat? chat = await GetChatAsync(session, cancellationToken);
-        while (chat is not null)
-        {
-            IReadOnlyList<InboxMessage> messages = await _inbox.WaitAsync(chat, cancellationToken);
-            if (messages.Count > 0)
-            {
-                // Чат прокидається й береться до роботи, хоч чекати міг кілька годин.
-                _activity.AddSighting(chat);
-                return messages;
-            }
-
-            // Порожньо — групу проєкту змінили: чекаємо далі в новій, а без проєкту чекати вже нічого.
-            chat = await _chatFinder.FindChatAsync(session, cancellationToken);
-        }
-
-        return [];
-    }
-
     private async ValueTask<AgentChat> PrepareChatAsync(AgentSession session, CancellationToken cancellationToken)
     {
         AgentChat chat = await GetChatAsync(session, cancellationToken);
@@ -118,7 +97,7 @@ internal sealed class AgentHost : IAgentHost
     private async ValueTask<AgentChat> GetChatAsync(AgentSession session, CancellationToken cancellationToken)
     {
         AgentChat chat = await _chatFinder.GetChatAsync(session, cancellationToken);
-        _activity.AddSighting(chat);
+        _activity.AddSighting(chat, session.Link);
         return chat;
     }
 }

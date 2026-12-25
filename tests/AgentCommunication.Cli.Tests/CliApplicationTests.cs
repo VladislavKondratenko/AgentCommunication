@@ -36,11 +36,11 @@ public sealed class CliApplicationTests
         Assert.Contains(expected, result.Output);
     }
 
-    [Fact(DisplayName = "Невідома команда: повідомлення з її назвою в stderr, код 2")]
-    public async Task RunAsync_WhenCommandIsUnknown()
+    [Theory(DisplayName = "Невідома команда, зокрема прибрана wait: її назва в stderr, код 2")]
+    [InlineData("unknown")]
+    [InlineData("wait")]
+    public async Task RunAsync_WhenCommandIsUnknown(string unknownCommand)
     {
-        const string unknownCommand = "unknown";
-
         CommandResult result = await _cli.RunAsync(unknownCommand);
 
         Assert.Equal(ExitCodes.UsageError, result.ExitCode);

@@ -8,5 +8,4 @@ internal interface IAgentChatFinder
 {
     /// <summary>Тека поза проєктами — помилка ProjectNotFound.</summary>
     public ValueTask<AgentChat> GetChatAsync(AgentSession session, CancellationToken cancellationToken);
-    public ValueTask<AgentChat?> FindChatAsync(AgentSession session, CancellationToken cancellationToken);
 }

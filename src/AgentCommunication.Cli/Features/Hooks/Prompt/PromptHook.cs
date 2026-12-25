@@ -1,5 +1,6 @@
 using AgentCommunication.Cli.Features.Hooks.Contract;
 using AgentCommunication.Cli.Features.Shared.Inbox;
+using AgentCommunication.Cli.Features.Shared.Sessions;
 using AgentCommunication.Domain.Claims;
 using AgentCommunication.Protocol.Agents;
 
@@ -12,12 +13,18 @@ internal sealed class PromptHook : IHook
     private readonly IAgentHost _host;
     private readonly IClaimReminderBuilder _reminderBuilder;
     private readonly IInboxFormatter _formatter;
+    private readonly ISessionLinkProvider _linkProvider;
 
-    public PromptHook(IAgentHost host, IClaimReminderBuilder reminderBuilder, IInboxFormatter formatter)
+    public PromptHook(
+        IAgentHost host,
+        IClaimReminderBuilder reminderBuilder,
+        IInboxFormatter formatter,
+        ISessionLinkProvider linkProvider)
     {
         _host = host;
         _reminderBuilder = reminderBuilder;
         _formatter = formatter;
+        _linkProvider = linkProvider;
     }
 
     public string Name => "prompt";
@@ -31,7 +38,8 @@ internal sealed class PromptHook : IHook
     public async ValueTask<string?> FindContextAsync(HookInput input, CancellationToken cancellationToken)
     {
         // Для непідключеного репозиторію тут виняток ProjectNotFound, тож у ньому хук мовчить.
-        AgentSession session = input.MapToAgentSession();
+        SessionLink? link = _linkProvider.FindLink();
+        AgentSession session = input.MapToAgentSession(link);
         // Повідомлення читаються останніми: прочитане зникає з черги, і збій після читання його загубив би.
         IReadOnlyList<Claim> ownClaims = await _host.GetOwnClaimsAsync(session, cancellationToken);
         IReadOnlyList<InboxMessage> messages = await _host.ReadNewMessagesAsync(session, cancellationToken);

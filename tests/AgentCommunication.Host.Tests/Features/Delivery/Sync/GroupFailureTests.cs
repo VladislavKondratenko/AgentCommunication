@@ -4,6 +4,7 @@ using AgentCommunication.Host.Features.Claims;
 using AgentCommunication.Host.Features.Delivery.Inbox;
 using AgentCommunication.Host.Features.Delivery.Sync;
 using AgentCommunication.Host.Tests.Features.Claims.Mocks;
+using AgentCommunication.Host.Tests.Features.Delivery.Mocks;
 using AgentCommunication.Protocol.Agents;
 using AgentCommunication.Telegram;
 using Microsoft.Extensions.Logging;
@@ -57,7 +58,6 @@ public sealed class GroupFailureTests : IDisposable
     {
         TimeSpan timeout = TimeSpan.FromSeconds(10);
         AgentChat chat = new() { SessionId = "chat", GroupId = FakeGroup.OtherGroupId };
-        IChatInbox inbox = _sandbox.GetService<IChatInbox>();
         _sandbox.SetProjects(FakeGroup.GroupId, FakeGroup.OtherGroupId);
         _sandbox.Group.HangingGroupId = FakeGroup.GroupId;
         Channel<GroupEvent> events = Channel.CreateUnbounded<GroupEvent>();
@@ -69,7 +69,7 @@ public sealed class GroupFailureTests : IDisposable
         GroupMessage task = _sandbox.Group.AddToOtherGroup(FakeGroup.OwnerId, TaskText);
         PublishToFeed(events, hanging);
         PublishToFeed(events, task);
-        IReadOnlyList<InboxMessage> received = await inbox.WaitAsync(chat, _token).AsTask().WaitAsync(timeout);
+        IReadOnlyList<InboxMessage> received = await _sandbox.WaitMessagesAsync(chat);
         await worker.StopAsync(_token);
 
         InboxMessage message = Assert.Single(received);

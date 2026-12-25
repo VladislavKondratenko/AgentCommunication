@@ -16,6 +16,7 @@ internal static class Registrations
         services.AddSingleton<IMessageIdParser, MessageIdParser>();
         services.AddSingleton<IProcessEnvironment, ProcessEnvironment>();
         services.AddSingleton<ISessionIdValidator, SessionIdValidator>();
+        services.AddSingleton<ISessionLinkProvider, SessionLinkProvider>();
         services.AddSingleton<IAgentSessionProvider, AgentSessionProvider>();
         services.AddSingleton<ITextSanitizer, TextSanitizer>();
         services.AddSingleton<IForeignTextFormatter, ForeignTextFormatter>();

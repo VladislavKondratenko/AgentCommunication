@@ -3,6 +3,7 @@ using AgentCommunication.Host.Features.Delivery.Agents;
 using AgentCommunication.Host.Features.Delivery.Inbox;
 using AgentCommunication.Host.Features.Delivery.Routing;
 using AgentCommunication.Host.Features.Delivery.Sync;
+using AgentCommunication.Host.Features.Delivery.Wake;
 using AgentCommunication.Protocol.Agents;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -15,7 +16,7 @@ internal static class Registrations
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IStateStore<DeliveryState>, StateStore<DeliveryState>>();
-        services.AddSingleton<IWaitingRoom, WaitingRoom>();
+        services.AddSingleton<IReachableChats, ReachableChats>();
         services.AddSingleton<IDeliveryPlanner, DeliveryPlanner>();
         services.AddSingleton<ILetterCleaner, LetterCleaner>();
         services.AddSingleton<IChatInbox, ChatInbox>();
@@ -28,7 +29,10 @@ internal static class Registrations
         services.AddSingleton<IAgentChatFinder, AgentChatFinder>();
         services.AddSingleton<IChatActivity, ChatActivity>();
         services.AddSingleton<IAgentHost, AgentHost>();
+        services.AddSingleton<ISessionMessenger, SessionMessenger>();
+        services.AddSingleton<IChatWaker, ChatWaker>();
         services.AddHostedService<DeliveryWorker>();
+        services.AddHostedService<WakeWorker>();
 
         return services;
     }

@@ -48,36 +48,36 @@ public sealed class ProjectPageViewModelTests : IDisposable
         Assert.True(page.Hooks.Value);
     }
 
-    [Fact(DisplayName = "Чати перестали слухати: відкрита сторінка показує нуль і підказку")]
-    public async Task Listeners_WhenGone_ShowHint()
+    [Fact(DisplayName = "Чатів на зв'язку не лишилося: відкрита сторінка показує нуль і підказку")]
+    public async Task ReachableChats_WhenGone_ShowHint()
     {
         ProjectPageViewModel page = await OpenPageAsync();
-        int countBefore = page.ListenerCount;
-        string hintBefore = page.ListenersHint;
-        ProjectSummary withoutListeners = Samples.Projects[0] with { ListenerCount = 0 };
-        _desktop.SetProjects(withoutListeners);
+        int countBefore = page.ReachableChatCount;
+        string hintBefore = page.ReachableChatsHint;
+        ProjectSummary unreachable = Samples.Projects[0] with { ReachableChatCount = 0 };
+        _desktop.SetProjects(unreachable);
 
         await _desktop.Monitor.FetchAsync(CancellationToken.None);
 
-        Assert.Equal(Samples.Projects[0].ListenerCount, countBefore);
-        Assert.Equal(0, page.ListenerCount);
-        Assert.NotEqual(hintBefore, page.ListenersHint);
-        Assert.True(page.IsNobodyListening);
+        Assert.Equal(Samples.Projects[0].ReachableChatCount, countBefore);
+        Assert.Equal(0, page.ReachableChatCount);
+        Assert.NotEqual(hintBefore, page.ReachableChatsHint);
+        Assert.True(page.IsNobodyReachable);
     }
 
-    [Fact(DisplayName = "Ніхто не чекає, але чат нещодавно працював: попередження немає, видно, коли він звертався")]
-    public async Task Listeners_WhenChatIsBusy_ShowRecent()
+    [Fact(DisplayName = "Розбудити нікого, але чат нещодавно працював: попередження немає, видно, коли він звертався")]
+    public async Task ReachableChats_WhenOnlyRecent_ShowRecent()
     {
         const int minutes = 7;
         ProjectSummary busy = Samples.Projects[0] with
         {
-            ListenerCount = 0, RecentChatCount = 1, MinutesSinceRecentChat = minutes,
+            ReachableChatCount = 0, RecentChatCount = 1, MinutesSinceRecentChat = minutes,
         };
         _desktop.SetProjects(busy);
 
         ProjectPageViewModel page = await OpenPageAsync();
 
-        Assert.False(page.IsNobodyListening);
+        Assert.False(page.IsNobodyReachable);
         Assert.Contains($"{minutes}", page.RecentChatsText, StringComparison.Ordinal);
     }
 

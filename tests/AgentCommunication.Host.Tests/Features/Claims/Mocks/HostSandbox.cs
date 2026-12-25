@@ -6,9 +6,12 @@ using AgentCommunication.Domain.Projects;
 using AgentCommunication.Host.Features.Claims;
 using AgentCommunication.Host.Features.Delivery;
 using AgentCommunication.Host.Features.Delivery.Sync;
+using AgentCommunication.Host.Features.Delivery.Wake;
 using AgentCommunication.Host.Features.Projects.Services;
 using AgentCommunication.Host.Features.Projects.Storage;
+using AgentCommunication.Host.Tests.Features.Delivery.Mocks;
 using AgentCommunication.Protocol.Agents;
+using AgentCommunication.Protocol.Languages;
 using AgentCommunication.Telegram;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -39,6 +42,7 @@ internal sealed class HostSandbox : IDisposable
     }
 
     public FakeGroup Group { get; }
+    public FakeSessionMessenger Messenger { get; } = new();
     public LogRecorder Log { get; } = new();
     public TimeProvider Clock => _timeProvider;
     public ITelegramConnection Connection => _connection;
@@ -188,8 +192,10 @@ internal sealed class HostSandbox : IDisposable
         services.AddSingleton(_projects);
         services.AddSingleton<IGroupMessenger>(Group);
         services.AddSingleton(Substitute.For<IGroupFeed>());
+        services.AddSingleton<ILanguagePreference>(new UkrainianPreference());
 
         services.AddDomain().AddClaims().AddDelivery();
+        services.AddSingleton<ISessionMessenger>(Messenger);
         return services.BuildServiceProvider(validateScopes: true);
     }
 }

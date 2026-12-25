@@ -39,9 +39,9 @@ internal sealed class CommandGuide : ICommandGuide
         return BuildLine(CommandNames.Reply, sessionId, arguments);
     }
 
-    public string BuildWaitLine(string sessionId)
+    public string BuildInboxLine(string sessionId)
     {
-        return BuildLine(CommandNames.Wait, sessionId, string.Empty);
+        return BuildLine(CommandNames.Inbox, sessionId, string.Empty);
     }
 
     private string BuildLine(string command, string sessionId, string arguments)

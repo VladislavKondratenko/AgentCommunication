@@ -9,7 +9,6 @@ internal enum ProtocolMethod
     SendReply = 3,
     GetActiveClaims = 4,
     ReadNewMessages = 5,
-    WaitMessages = 6,
     GetConnection = 7,
     StartLogin = 8,
     ResetLogin = 9,

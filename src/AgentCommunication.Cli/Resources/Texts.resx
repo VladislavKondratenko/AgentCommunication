@@ -24,7 +24,6 @@
   agentcomm reply &lt;id&gt; &lt;text&gt;         reply to a message; after "--" the text may start with "--"
   agentcomm claims                    active claims of the project
   agentcomm inbox                     unread messages for this chat
-  agentcomm wait                      wait for a message and exit when there is one
   agentcomm hook &lt;name&gt;               Claude Code hook: session-start, prompt or post-edit (docs/hooks.md)
 
 The current folder selects the project; --session &lt;id&gt;, or else CLAUDE_CODE_SESSION_ID, selects the chat.
@@ -173,15 +172,6 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
   <data name="InboxEmpty" xml:space="preserve">
     <value>No new messages.</value>
   </data>
-  <data name="WaitEmpty" xml:space="preserve">
-    <value>Waiting ended without messages.</value>
-  </data>
-  <data name="WaitHint" xml:space="preserve">
-    <value>To keep waiting in the background: {0}</value>
-  </data>
-  <data name="WaitConnectionLost" xml:space="preserve">
-    <value>The connection to the background process is lost; to keep waiting, run the command again.</value>
-  </data>
   <data name="OverlapEarlier" xml:space="preserve">
     <value>Overlap with an earlier claim: {0}</value>
   </data>
@@ -256,8 +246,8 @@ The id of this chat: {0}. Commands are for Bash or zsh and run from the reposito
 - close the claim: {2}
 - list active claims: {3}
 - reply in the group: {4}
-- wait for messages, in the background (run_in_background: true): {5}
-Before you end any turn, even without a claim, start waiting in the background unless this chat already waits: otherwise a task from the group will not wake it. If waiting fails twice in a row, do not start it again until your human writes.</value>
+- read messages for this chat: {5}
+When the group has something for this chat, agentcomm wakes it with a short message, so there is nothing to wait for in the background.</value>
   </data>
   <data name="SkillAdvice" xml:space="preserve">
     <value>Before work that changes files, use the agentcomm skill: it explains when and what to write to the group.</value>
@@ -267,7 +257,7 @@ Before you end any turn, even without a claim, start waiting in the background u
   </data>
   <data name="HostDownWarning" xml:space="preserve">
     <value>agentcomm is not running: {0}
-Messages do not go to the Telegram group and do not arrive from it. If you have not told your human in this chat yet, start your answer with one line about it: the utility is not running, the other developers do not see this work, open the AgentCommunication window to start it. Then go on with the work: it does not depend on agentcomm. Do not listen until it works; check: {1}</value>
+Messages do not go to the Telegram group and do not arrive from it. If you have not told your human in this chat yet, start your answer with one line about it: the utility is not running, the other developers do not see this work, open the AgentCommunication window to start it. Then go on with the work: it does not depend on agentcomm. To check whether it works again: {1}</value>
   </data>
   <data name="HostSlowWarning" xml:space="preserve">
     <value>agentcomm did not answer in time: it may still be starting. Check once: {0}. If the command fails and you have not told your human yet, tell them in one line that the utility is not running, the Telegram group gets no messages, and opening the AgentCommunication window starts it. The work does not depend on agentcomm.</value>

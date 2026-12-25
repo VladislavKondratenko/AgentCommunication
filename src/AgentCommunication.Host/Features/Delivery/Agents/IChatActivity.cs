@@ -1,11 +1,13 @@
 using AgentCommunication.Domain.Projects;
 using AgentCommunication.Host.Features.Claims;
+using AgentCommunication.Protocol.Agents;
 
 namespace AgentCommunication.Host.Features.Delivery.Agents;
 
-/// <summary>Які чати слухають групу і які нещодавно зверталися: це бачить людина у вікні (X38).</summary>
+/// <summary>Які чати групи досяжні й які нещодавно зверталися: це бачить людина у вікні (X38, X43).</summary>
 internal interface IChatActivity
 {
-    public void AddSighting(AgentChat chat);
+    /// <summary>Чат звернувся. Канал оновлюється з кожним зверненням: без нього чат перестає бути досяжним.</summary>
+    public void AddSighting(AgentChat chat, SessionLink? link);
     public ProjectSummary FillChats(ProjectSummary project);
 }

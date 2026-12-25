@@ -10,15 +10,18 @@ internal sealed class ChatInbox : IChatInbox
     private readonly IStateStore<DeliveryState> _store;
     private readonly IDeliveryPlanner _planner;
     private readonly ILetterCleaner _cleaner;
-    private readonly IWaitingRoom _waitingRoom;
+    private readonly IReachableChats _reachableChats;
 
     public ChatInbox(
-        IStateStore<DeliveryState> store, IDeliveryPlanner planner, ILetterCleaner cleaner, IWaitingRoom waitingRoom)
+        IStateStore<DeliveryState> store,
+        IDeliveryPlanner planner,
+        ILetterCleaner cleaner,
+        IReachableChats reachableChats)
     {
         _store = store;
         _planner = planner;
         _cleaner = cleaner;
-        _waitingRoom = waitingRoom;
+        _reachableChats = reachableChats;
     }
 
     public ValueTask RegisterChatAsync(AgentChat chat, CancellationToken cancellationToken)
@@ -29,18 +32,30 @@ internal sealed class ChatInbox : IChatInbox
     public async ValueTask AddBatchAsync(LetterBatch batch, CancellationToken cancellationToken)
     {
         await _store.UpdateAsync(state => _planner.PlaceBatch(state, batch), cancellationToken);
-        _waitingRoom.PublishArrival();
+        _reachableChats.PublishChange();
     }
 
-    public ValueTask RemoveMessageAsync(GroupEvent deletion, CancellationToken cancellationToken)
+    public async ValueTask RemoveMessageAsync(GroupEvent deletion, CancellationToken cancellationToken)
     {
-        return _store.UpdateAsync(state => _cleaner.RemoveMessage(state, deletion), cancellationToken);
+        await _store.UpdateAsync(state => _cleaner.RemoveMessage(state, deletion), cancellationToken);
+        // Чат, чию задачу видалили, може взяти наступну з черги.
+        _reachableChats.PublishChange();
     }
 
     public async ValueTask RemoveObsoleteAsync(IReadOnlyCollection<long> groupIds, CancellationToken cancellationToken)
     {
         await _store.UpdateAsync(state => _cleaner.RemoveObsolete(state, groupIds), cancellationToken);
-        _waitingRoom.RemoveOtherGroups(groupIds);
+        _reachableChats.RemoveOtherGroups(groupIds);
+    }
+
+    public ValueTask AssignTasksAsync(CancellationToken cancellationToken)
+    {
+        return _store.UpdateAsync(_planner.AssignTasks, cancellationToken);
+    }
+
+    public IReadOnlyList<Letter> GetUnreadLetters()
+    {
+        return _store.GetState().Letters;
     }
 
     public async ValueTask<IReadOnlyList<InboxMessage>> ReadAsync(AgentChat chat, CancellationToken cancellationToken)
@@ -61,37 +76,13 @@ internal sealed class ChatInbox : IChatInbox
             cancellationToken.ThrowIfCancellationRequested();
         }
 
+        if (letters.Count > 0)
+        {
+            // Чат звільнився: у черзі може бути задача для нього.
+            _reachableChats.PublishChange();
+        }
+
         return [.. letters.Select(x => x.Content)];
-    }
-
-    public async ValueTask<IReadOnlyList<InboxMessage>> WaitAsync(AgentChat chat, CancellationToken cancellationToken)
-    {
-        WaitingSeat seat = new() { Chat = chat };
-        _waitingRoom.Add(seat);
-        try
-        {
-            return await WaitCoreAsync(seat, cancellationToken);
-        }
-        finally
-        {
-            _waitingRoom.Remove(seat);
-        }
-    }
-
-    private async ValueTask<IReadOnlyList<InboxMessage>> WaitCoreAsync(
-        WaitingSeat seat, CancellationToken cancellationToken)
-    {
-        while (true)
-        {
-            Task arrival = _waitingRoom.GetNextArrival();
-            IReadOnlyList<InboxMessage> messages = await ReadAsync(seat.Chat, cancellationToken);
-            if (messages.Count > 0 || _waitingRoom.HasSeat(seat) is false)
-            {
-                return messages;
-            }
-
-            await arrival.WaitAsync(cancellationToken);
-        }
     }
 
     // Чат уже не слухає, тож забране повертається: інакше лист зник би непрочитаним.
@@ -100,6 +91,6 @@ internal sealed class ChatInbox : IChatInbox
         await _store.UpdateAsync(
             state => letters.Count == 0 ? state : state with { Letters = [.. state.Letters, .. letters] },
             CancellationToken.None);
-        _waitingRoom.PublishArrival();
+        _reachableChats.PublishChange();
     }
 }

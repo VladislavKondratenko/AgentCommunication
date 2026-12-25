@@ -56,14 +56,4 @@ internal sealed class AgentHostClient : IAgentHost
             session,
             cancellationToken);
     }
-
-    public ValueTask<IReadOnlyList<InboxMessage>> WaitMessagesAsync(
-        AgentSession session,
-        CancellationToken cancellationToken)
-    {
-        return _client.GetAsync<AgentSession, IReadOnlyList<InboxMessage>>(
-            ProtocolMethod.WaitMessages,
-            session,
-            cancellationToken);
-    }
 }

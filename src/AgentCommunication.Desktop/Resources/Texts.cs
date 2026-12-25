@@ -79,10 +79,10 @@ internal static class Texts
     public static string GroupSearchName => Get(nameof(GroupSearchName));
     public static string GroupSuggested => Get(nameof(GroupSuggested));
     public static string GroupsEmpty => Get(nameof(GroupsEmpty));
-    public static string Listeners => Get(nameof(Listeners));
-    public static string ListenersHint => Get(nameof(ListenersHint));
-    public static string ListenersBusy => Get(nameof(ListenersBusy));
-    public static string ListenersNone => Get(nameof(ListenersNone));
+    public static string ReachableChats => Get(nameof(ReachableChats));
+    public static string ReachableChatsHint => Get(nameof(ReachableChatsHint));
+    public static string ReachableChatsBusy => Get(nameof(ReachableChatsBusy));
+    public static string ReachableChatsNone => Get(nameof(ReachableChatsNone));
     public static string GroupsLoading => Get(nameof(GroupsLoading));
     public static string GroupsRefresh => Get(nameof(GroupsRefresh));
     public static string GroupNotSupergroup => Get(nameof(GroupNotSupergroup));

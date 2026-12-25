@@ -13,6 +13,12 @@ internal interface IDeliveryPlanner
     /// </summary>
     public DeliveryState PlaceBatch(DeliveryState state, LetterBatch batch);
 
-    /// <summary>Листи чату й задачі, адресата яких немає або він уже не чекає.</summary>
+    /// <summary>
+    /// Задачі без досяжного адресата дістаються досяжним чатам групи, по одній на чат; решта лишається в черзі. Без змін
+    /// повертає той самий об'єкт.
+    /// </summary>
+    public DeliveryState AssignTasks(DeliveryState state);
+
+    /// <summary>Листи чату й задачі, адресата яких немає, він недосяжний або надто довго їх не читає.</summary>
     public IReadOnlyList<Letter> FindLetters(DeliveryState state, AgentChat chat);
 }

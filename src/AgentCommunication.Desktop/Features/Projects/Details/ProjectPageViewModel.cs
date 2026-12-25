@@ -60,10 +60,10 @@ internal sealed class ProjectPageViewModel : HostScreenViewModel
     public string LeftText => Texts.FormatLeftToday(_usage.LeftCount);
     public string StateText => ProjectUsageText.GetStateText(_usage.State);
     public string? NoteText => ProjectUsageText.FindNoteText(_usage.State);
-    public int ListenerCount => _project.ListenerCount;
-    public string ListenersHint => ProjectChatsText.GetHint(_project);
+    public int ReachableChatCount => _project.ReachableChatCount;
+    public string ReachableChatsHint => ProjectChatsText.GetHint(_project);
     public string? RecentChatsText => ProjectChatsText.FindRecentText(_project);
-    public bool IsNobodyListening => _project is { ListenerCount: 0, RecentChatCount: 0 };
+    public bool IsNobodyReachable => _project is { ReachableChatCount: 0, RecentChatCount: 0 };
     public bool CanResume => _usage.State == ProjectUsageState.Paused;
     public bool CanAddExtra => _usage.State is ProjectUsageState.NearLimit or ProjectUsageState.LimitReached;
 

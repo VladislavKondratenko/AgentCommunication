@@ -23,10 +23,10 @@ internal sealed class SessionGuideBuilder : ISessionGuideBuilder
         string closeLine = _guide.BuildCloseLine(sessionId);
         string listLine = _guide.BuildListLine(sessionId);
         string replyLine = _guide.BuildReplyLine(sessionId);
-        string waitLine = _guide.BuildWaitLine(sessionId);
+        string inboxLine = _guide.BuildInboxLine(sessionId);
 
         return Texts.Format(
-            Texts.SessionGuide, sessionId, claimLine, closeLine, listLine, replyLine, waitLine, skillAdvice);
+            Texts.SessionGuide, sessionId, claimLine, closeLine, listLine, replyLine, inboxLine, skillAdvice);
     }
 
     private string BuildSkillAdvice()

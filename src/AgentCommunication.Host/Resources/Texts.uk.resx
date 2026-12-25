@@ -99,6 +99,9 @@
   <data name="Delivery_ProjectNotFound" xml:space="preserve">
     <value>Тека {0} не належить жодному підключеному проєкту.</value>
   </data>
+  <data name="Delivery_WakeSignal" xml:space="preserve">
+    <value>agentcomm: у групі проєкту є нове для цього чату (повідомлення {0}). Якщо тексту повідомлень немає поруч, виконай команду agentcomm inbox. Якщо й вона порожня, нічого не роби.</value>
+  </data>
   <data name="SkillForeign" xml:space="preserve">
     <value>У {0} вже є скіл Claude Code, якого утиліта не ставила. Перейменуйте або видаліть його й спробуйте ще раз: утиліта його не змінила.</value>
   </data>

@@ -1,6 +1,7 @@
 using AgentCommunication.Domain.Projects;
 using AgentCommunication.Host.Features.Claims;
 using AgentCommunication.Host.Features.Delivery.Inbox;
+using AgentCommunication.Protocol.Agents;
 
 namespace AgentCommunication.Host.Features.Delivery.Agents;
 
@@ -14,17 +15,18 @@ internal sealed class ChatActivity : IChatActivity
     // Лише в пам'яті: після перезапуску процесу «нещодавно» починається заново, а писати на диск із кожним хуком задорого.
     private readonly Dictionary<AgentChat, DateTimeOffset> _lastSeen = [];
 
-    private readonly IWaitingRoom _waitingRoom;
+    private readonly IReachableChats _reachableChats;
     private readonly TimeProvider _timeProvider;
 
-    public ChatActivity(IWaitingRoom waitingRoom, TimeProvider timeProvider)
+    public ChatActivity(IReachableChats reachableChats, TimeProvider timeProvider)
     {
-        _waitingRoom = waitingRoom;
+        _reachableChats = reachableChats;
         _timeProvider = timeProvider;
     }
 
-    public void AddSighting(AgentChat chat)
+    public void AddSighting(AgentChat chat, SessionLink? link)
     {
+        _reachableChats.UpdateLink(chat, link);
         DateTimeOffset now = _timeProvider.GetUtcNow();
         lock (_lock)
         {
@@ -40,7 +42,7 @@ internal sealed class ChatActivity : IChatActivity
         TimeSpan sinceLast = recent.Count == 0 ? TimeSpan.Zero : now - recent.Max();
         return project with
         {
-            ListenerCount = _waitingRoom.CountChats(project.GroupId),
+            ReachableChatCount = _reachableChats.CountChats(project.GroupId),
             RecentChatCount = recent.Count,
             MinutesSinceRecentChat = (int)sinceLast.TotalMinutes,
         };
@@ -54,7 +56,7 @@ internal sealed class ChatActivity : IChatActivity
             return
             [
                 .. _lastSeen
-                    .Where(x => x.Key.GroupId == groupId && _waitingRoom.IsWaiting(x.Key) is false)
+                    .Where(x => x.Key.GroupId == groupId && _reachableChats.IsReachable(x.Key) is false)
                     .Select(x => x.Value),
             ];
         }

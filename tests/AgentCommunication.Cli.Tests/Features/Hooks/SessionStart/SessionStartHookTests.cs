@@ -12,7 +12,7 @@ public sealed class SessionStartHookTests : IDisposable
     private readonly CliFixture _cli = new();
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("agentcomm cli-");
 
-    [Theory(DisplayName = "Агент отримує id чату, команду фонового очікування й пропущені повідомлення обома мовами")]
+    [Theory(DisplayName = "Агент отримує id чату, команду читання без фонового очікування й пропущені повідомлення")]
     [InlineData(CliFixture.Ukrainian, "нічого не забороняє")]
     [InlineData(CliFixture.English, "forbids nothing")]
     public async Task FindContextAsync_WhenMessagesAreUnread(string cultureName, string expectedTone)
@@ -25,8 +25,8 @@ public sealed class SessionStartHookTests : IDisposable
 
         string? context = HookOutputReader.ReadContext(result, "SessionStart");
         Assert.Contains(expectedTone, context);
-        Assert.Contains($"{CliFixture.ProgramCall} wait --session {CliFixture.SessionId}", context);
-        Assert.Contains("run_in_background: true", context);
+        Assert.Contains($"{CliFixture.ProgramCall} inbox --session {CliFixture.SessionId}", context);
+        Assert.DoesNotContain("run_in_background", context);
         Assert.Contains(AgentSamples.ReplyText, context);
     }
 

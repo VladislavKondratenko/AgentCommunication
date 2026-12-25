@@ -13,10 +13,10 @@ public sealed record class ProjectSummary
     public required bool IsPaused { get; init; }
     public bool AreHooksInstalled { get; init; }
 
-    /// <summary>Чати на цьому комп'ютері, які зараз чекають повідомлень із групи; слухачів колег утиліта не бачить.</summary>
-    public int ListenerCount { get; init; }
+    /// <summary>Відкриті чати на цьому комп'ютері, які утиліта може розбудити (X43); чатів колег вона не бачить.</summary>
+    public int ReachableChatCount { get; init; }
 
-    /// <summary>Чати, які зараз не слухають, але нещодавно зверталися до утиліти: імовірно, працюють.</summary>
+    /// <summary>Чати, яких утиліта не може розбудити, але які нещодавно зверталися до неї: імовірно, працюють.</summary>
     public int RecentChatCount { get; init; }
 
     /// <summary>Скільки хвилин тому звертався останній із них; без таких чатів — 0.</summary>

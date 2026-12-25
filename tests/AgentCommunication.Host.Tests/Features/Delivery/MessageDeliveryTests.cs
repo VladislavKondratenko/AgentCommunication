@@ -159,8 +159,8 @@ public sealed class MessageDeliveryTests : IAsyncLifetime
         Assert.Empty(second);
     }
 
-    [Fact(DisplayName = "Чат, що звертався щойно, але не чекає, задачі не тримає: її забирає перший, хто звернеться")]
-    public async Task Task_WhenNobodyWaits()
+    [Fact(DisplayName = "Чат, що звертався щойно, але без каналу, задачі не тримає: її забирає перший, хто звернеться")]
+    public async Task Task_WhenNobodyIsReachable()
     {
         await _sandbox.ReadAsync(FirstChat, _token);
         GroupMessage task = _sandbox.Group.AddMessage(FakeGroup.OwnerId, TaskText);

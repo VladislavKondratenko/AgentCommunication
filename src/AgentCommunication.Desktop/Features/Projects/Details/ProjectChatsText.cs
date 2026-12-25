@@ -3,16 +3,16 @@ using AgentCommunication.Domain.Projects;
 
 namespace AgentCommunication.Desktop.Features.Projects.Details;
 
-/// <summary>Чи почує хтось нову задачу: чати, що слухають, і чати, що нещодавно працювали (X38).</summary>
+/// <summary>Чи побачить хтось нову задачу: чати, які можна розбудити (X43), і чати, що нещодавно працювали.</summary>
 internal static class ProjectChatsText
 {
     public static string GetHint(ProjectSummary project)
     {
         return project switch
         {
-            { ListenerCount: > 0 } => Texts.ListenersHint,
-            { RecentChatCount: > 0 } => Texts.ListenersBusy,
-            _ => Texts.ListenersNone,
+            { ReachableChatCount: > 0 } => Texts.ReachableChatsHint,
+            { RecentChatCount: > 0 } => Texts.ReachableChatsBusy,
+            _ => Texts.ReachableChatsNone,
         };
     }
 

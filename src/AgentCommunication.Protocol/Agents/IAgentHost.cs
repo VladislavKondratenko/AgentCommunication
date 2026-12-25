@@ -11,5 +11,4 @@ public interface IAgentHost
     public ValueTask<IReadOnlyList<Claim>> GetActiveClaimsAsync(AgentSession session, CancellationToken cancellationToken);
     public ValueTask<IReadOnlyList<Claim>> GetOwnClaimsAsync(AgentSession session, CancellationToken cancellationToken);
     public ValueTask<IReadOnlyList<InboxMessage>> ReadNewMessagesAsync(AgentSession session, CancellationToken cancellationToken);
-    public ValueTask<IReadOnlyList<InboxMessage>> WaitMessagesAsync(AgentSession session, CancellationToken cancellationToken);
 }

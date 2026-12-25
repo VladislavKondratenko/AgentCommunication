@@ -9,12 +9,15 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
     // Точніше не треба, а запис на диск із кожним викликом хука сповільнив би агента.
     private static readonly TimeSpan PresencePrecision = TimeSpan.FromMinutes(5);
 
-    private readonly IWaitingRoom _waitingRoom;
+    // Чат міг відхилити чи відкласти сигнал: далі задачу може взяти будь-хто, щоб вона не застрягла (X43).
+    private static readonly TimeSpan TaskHoldPeriod = TimeSpan.FromMinutes(10);
+
+    private readonly IReachableChats _reachableChats;
     private readonly TimeProvider _timeProvider;
 
-    public DeliveryPlanner(IWaitingRoom waitingRoom, TimeProvider timeProvider)
+    public DeliveryPlanner(IReachableChats reachableChats, TimeProvider timeProvider)
     {
-        _waitingRoom = waitingRoom;
+        _reachableChats = reachableChats;
         _timeProvider = timeProvider;
     }
 
@@ -41,6 +44,18 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
         return batch.Source.Kind is MessageBatchKind.Edited ? renewed : PlaceNewLetters(renewed, batch);
     }
 
+    public DeliveryState AssignTasks(DeliveryState state)
+    {
+        IReadOnlyList<Letter> unassigned =
+        [
+            .. state.Letters
+                .Where(x => x.Content.Kind is InboxMessageKind.Task && IsRecipientReachable(x) is false)
+                .OrderBy(x => x.GroupId)
+                .ThenBy(x => x.Content.Message.Id),
+        ];
+        return unassigned.Aggregate(state, AssignTask);
+    }
+
     public IReadOnlyList<Letter> FindLetters(DeliveryState state, AgentChat chat)
     {
         return
@@ -52,7 +67,7 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
         ];
     }
 
-    private DeliveryState ReplaceLetters(DeliveryState state, LetterBatch batch)
+    private static DeliveryState ReplaceLetters(DeliveryState state, LetterBatch batch)
     {
         IReadOnlyList<Letter> obsolete = [.. state.Letters.Where(x => LetterFreshness.IsObsolete(x, batch.Source))];
         if (obsolete.Count == 0)
@@ -60,12 +75,26 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
             return state;
         }
 
-        IEnumerable<Letter> renewed = batch.Letters.Where(x => LetterFreshness.IsRenewal(x, obsolete));
-        DeliveryState cleaned = state with { Letters = [.. state.Letters.Except(obsolete)] };
-        return renewed.Aggregate(cleaned, PlaceLetter);
+        IEnumerable<Letter> renewed = batch.Letters
+            .Where(x => LetterFreshness.IsRenewal(x, obsolete))
+            .Select(x => SetRecipient(x, obsolete));
+        return state with { Letters = [.. state.Letters.Except(obsolete), .. renewed] };
     }
 
-    private DeliveryState PlaceNewLetters(DeliveryState state, LetterBatch batch)
+    // Чат уже міг отримати сигнал про задачу: після редагування вона лишається в нього, а не будить іншого.
+    private static Letter SetRecipient(Letter letter, IReadOnlyList<Letter> obsolete)
+    {
+        if (letter.Content.Kind is not InboxMessageKind.Task)
+        {
+            return letter;
+        }
+
+        Letter? previous = obsolete.FirstOrDefault(
+            x => x.Content.Kind is InboxMessageKind.Task && x.Content.Message.Id == letter.Content.Message.Id);
+        return previous?.SessionId is string sessionId ? letter with { SessionId = sessionId } : letter;
+    }
+
+    private static DeliveryState PlaceNewLetters(DeliveryState state, LetterBatch batch)
     {
         const long noMessages = 0;
         long groupId = batch.Source.GroupId;
@@ -81,51 +110,45 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
             ? []
             : batch.Letters.Where(x => x.Content.Message.Id > known.LastMessageId).OrderBy(x => x.Content.Message.Id);
         HandledPosition position = new() { GroupId = groupId, LastMessageId = lastMessageId };
-        DeliveryState moved = state with
+        return state with
         {
             Positions = [.. state.Positions.Where(x => x.GroupId != groupId), position],
+            Letters = [.. state.Letters, .. newLetters],
         };
-        return newLetters.Aggregate(moved, PlaceLetter);
     }
 
-    private DeliveryState PlaceLetter(DeliveryState state, Letter letter)
+    // Чат із непрочитаною задачею вже має роботу: наступна має дістатися іншому.
+    private DeliveryState AssignTask(DeliveryState state, Letter task)
     {
-        Letter addressed = letter.Content.Kind is InboxMessageKind.Task
-            ? letter with { SessionId = FindTaskRecipient(state, letter) }
-            : letter;
-        return state with { Letters = [.. state.Letters, addressed] };
-    }
-
-    // Чат, що звертався нещодавно, але не чекає, міг уже закритися: задача на нього застрягла б, тож іде в чергу.
-    private string? FindTaskRecipient(DeliveryState state, Letter task)
-    {
-        if (IsRecipientWaiting(task))
+        HashSet<string?> busyIds =
+        [
+            .. state.Letters
+                .Where(x => x.GroupId == task.GroupId && x.Content.Kind is InboxMessageKind.Task)
+                .Select(x => x.SessionId),
+        ];
+        ReachableChat? recipient = _reachableChats.FindInGroup(task.GroupId)
+            .FirstOrDefault(x => busyIds.Contains(x.Chat.SessionId) is false);
+        if (recipient is null)
         {
-            return task.SessionId;
+            return state;
         }
 
-        ChatPresence? recipient = state.Chats
-            .Where(x => x.Chat.GroupId == task.GroupId && IsReadyForTask(state, x.Chat))
-            .OrderByDescending(x => x.LastSeenAt)
-            .ThenBy(x => x.Chat.SessionId, StringComparer.Ordinal)
-            .FirstOrDefault();
-        return recipient?.Chat.SessionId;
-    }
-
-    // Чат, який уже отримав задачу, прокидається й більше не чекає: наступна має дістатися іншому.
-    private bool IsReadyForTask(DeliveryState state, AgentChat chat)
-    {
-        bool hasTask = state.Letters.Any(
-            x => x.GroupId == chat.GroupId && x.SessionId == chat.SessionId && x.Content.Kind is InboxMessageKind.Task);
-        return _waitingRoom.IsWaiting(chat) && hasTask is false;
+        Letter assigned = task with { SessionId = recipient.Chat.SessionId };
+        return state with { Letters = [.. state.Letters.Select(x => x == task ? assigned : x)] };
     }
 
     private bool IsUnclaimedTask(Letter letter)
     {
-        return letter.Content.Kind is InboxMessageKind.Task && IsRecipientWaiting(letter) is false;
+        if (letter.Content.Kind is not InboxMessageKind.Task)
+        {
+            return false;
+        }
+
+        TimeSpan age = _timeProvider.GetUtcNow() - letter.Content.Message.SentAt;
+        return age > TaskHoldPeriod || IsRecipientReachable(letter) is false;
     }
 
-    private bool IsRecipientWaiting(Letter letter)
+    private bool IsRecipientReachable(Letter letter)
     {
         if (letter.SessionId is not string sessionId)
         {
@@ -133,6 +156,6 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
         }
 
         AgentChat recipient = new() { SessionId = sessionId, GroupId = letter.GroupId };
-        return _waitingRoom.IsWaiting(recipient);
+        return _reachableChats.IsReachable(recipient);
     }
 }

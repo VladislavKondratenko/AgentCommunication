@@ -8,5 +8,5 @@ internal interface ICommandGuide
     public string BuildListLine(string sessionId);
     public string BuildReplyLine(string sessionId);
     public string BuildReplyLineTo(string sessionId, long messageId);
-    public string BuildWaitLine(string sessionId);
+    public string BuildInboxLine(string sessionId);
 }

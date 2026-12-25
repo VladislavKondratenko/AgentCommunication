@@ -99,6 +99,9 @@
   <data name="Delivery_ProjectNotFound" xml:space="preserve">
     <value>The folder {0} does not belong to a connected project.</value>
   </data>
+  <data name="Delivery_WakeSignal" xml:space="preserve">
+    <value>agentcomm: the project group has something new for this chat (message {0}). If the message text is not shown nearby, run the command agentcomm inbox. If that is empty too, do nothing.</value>
+  </data>
   <data name="SkillForeign" xml:space="preserve">
     <value>There is already a Claude Code skill in {0} that this app did not install. Rename or delete it and try again: the app did not change it.</value>
   </data>
