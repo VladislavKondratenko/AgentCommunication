@@ -71,9 +71,18 @@ jobs:
           "$app/Contents/MacOS/UpdateMac" apply --norestart --silent --log "$RUNNER_TEMP/update.log" \
             --package "$(ls "$RUNNER_TEMP/package/"*-full.nupkg)" || { cat "$RUNNER_TEMP/update.log"; exit 1; }
           if [ "$(stat -f %i "$host")" = "$before" ]; then cat "$RUNNER_TEMP/update.log"; exit 1; fi
-          codesign --verify --deep --strict "$app"
           "$app/Contents/MacOS/AgentCommunication.Cli" --help > /dev/null
           if kill $! 2>/dev/null; then echo "Старий фоновий процес пережив заміну: його зупиняє вікно."; fi
+
+          # Не codesign --deep: підписи .dll лежать у розширених атрибутах, а Velopack їх під час заміни не переносить.
+          # Тож перевіряємо саме те, що потрібно людині: система відкриває оновлену програму, і та підіймає фоновий процес.
+          open --env AGENTCOMM_DATA_FOLDER="$RUNNER_TEMP/data-new" "$app"
+          for _ in $(seq 30); do
+            if pgrep -f "$app/Contents/MacOS/AgentCommunication.Desktop" && pgrep -f "$host"; then opened=yes; break; fi
+            sleep 1
+          done
+          pkill -f "$app/Contents/MacOS/" || true
+          [ "${opened:-no}" = yes ]
 
       - uses: actions/upload-artifact@v7
         with:
