@@ -136,7 +136,10 @@ if [ "$system" = osx ]; then
   plutil -lint "$app/Contents/Info.plist"
 else
   installer="$output_dir/$pack_id-$channel-Setup.exe"
-  unzip -q "$output_dir/$pack_id-$version-full.nupkg" -d "$work_dir/expanded"
+  # tar із самої Windows читає zip; unzip у Git Bash є не скрізь (на GitHub Actions немає).
+  mkdir "$work_dir/expanded"
+  "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" -xf "$output_dir/$pack_id-$version-full.nupkg" \
+    -C "$(cygpath -w "$work_dir/expanded")"
   programs="$work_dir/expanded/lib/app"
   suffix=.exe
 fi
