@@ -84,6 +84,8 @@ internal static class Texts
     public static string HookInputEmpty => GetText(nameof(HookInputEmpty));
     public static string HookUnknown => GetText(nameof(HookUnknown));
     public static string SessionGuide => GetText(nameof(SessionGuide));
+    public static string SkillAdvice => GetText(nameof(SkillAdvice));
+    public static string SkillPathAdvice => GetText(nameof(SkillPathAdvice));
     public static string PromptReminder => GetText(nameof(PromptReminder));
 
     public static string Format(string template, params ReadOnlySpan<object?> values)

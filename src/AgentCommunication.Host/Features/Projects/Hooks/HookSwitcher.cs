@@ -39,12 +39,15 @@ internal sealed class HookSwitcher : IHookSwitcher
     {
         try
         {
-            await UpdateHooksAsync(previous, CancellationToken.None);
+            ValueTask restoring = previous.ShouldInstall
+                ? _installer.RestoreHooksAsync(previous.Folder, CancellationToken.None)
+                : _installer.RemoveHooksAsync(previous.Folder, CancellationToken.None);
+            await restoring;
         }
         catch (Exception exception)
         {
             // Людині важливіша причина, чому не збережено; ця помилка її сховала б.
-            _logger.LogError(exception, "Не вдалося повернути попередній стан хуків");
+            _logger.LogError(exception, "Не вдалося повністю повернути попередній стан хуків і скіла");
         }
     }
 

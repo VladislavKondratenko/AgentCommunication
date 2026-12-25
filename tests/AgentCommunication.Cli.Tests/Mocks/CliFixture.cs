@@ -49,6 +49,11 @@ internal sealed class CliFixture
         _languagePreference.Culture.Returns(culture);
     }
 
+    public void SetProgramPath(string path)
+    {
+        _environment.ProgramPath.Returns(path);
+    }
+
     public void SetNewMessages(params IReadOnlyList<InboxMessage> messages)
     {
         Host.ReadNewMessagesAsync(Session, Arg.Any<CancellationToken>()).Returns(messages);

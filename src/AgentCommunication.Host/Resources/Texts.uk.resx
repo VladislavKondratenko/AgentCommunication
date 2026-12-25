@@ -49,12 +49,12 @@
     <value>Не вдалося перевірити, чи відстежує git налаштування Claude Code: {0} не читається.</value>
   </data>
   <data name="GitFormatUnsupported" xml:space="preserve">
-    <value>Не вдалося перевірити, чи відстежує git файл {0}, тож утиліта його не змінила: репозиторій має розділений чи розріджений індекс або об'єкти SHA-256. Щоб прибрати хуки, видаліть їх із файлу вручну.</value>
+    <value>Не вдалося перевірити, чи відстежує git файл {0}, тож утиліта його не змінила: репозиторій має розділений чи розріджений індекс або об'єкти SHA-256. Щоб відключити агентів, видаліть хуки й скіл утиліти вручну.</value>
   </data>
   <data name="GitFolderForeign" xml:space="preserve">
     <value>{0} — посилання або не належить цьому репозиторію, тож утиліта не може приховати файл хуків від git і хуків не поставила.</value>
   </data>
-  <data name="HookSettingsBusy" xml:space="preserve">
+  <data name="FileBusy" xml:space="preserve">
     <value>Інша програма весь час змінює {0}. Спробуйте ще раз за хвилину.</value>
   </data>
   <data name="HookProgramNotFound" xml:space="preserve">
@@ -66,7 +66,7 @@
   <data name="HookSettingsLinked" xml:space="preserve">
     <value>{0} або його тека — символьне посилання. Через посилання утиліта хуків не записує.</value>
   </data>
-  <data name="HookSettingsTracked" xml:space="preserve">
+  <data name="FileTracked" xml:space="preserve">
     <value>Git відстежує {0}, тож зміна потрапила б до колег. Приберіть файл з-під git (git rm --cached) і спробуйте ще раз.</value>
   </data>
   <data name="Claims_ClaimNotFound" xml:space="preserve">
@@ -98,5 +98,14 @@
   </data>
   <data name="Delivery_ProjectNotFound" xml:space="preserve">
     <value>Тека {0} не належить жодному підключеному проєкту.</value>
+  </data>
+  <data name="SkillForeign" xml:space="preserve">
+    <value>У {0} вже є скіл Claude Code, якого утиліта не ставила. Перейменуйте або видаліть його й спробуйте ще раз: утиліта його не змінила.</value>
+  </data>
+  <data name="SkillLinked" xml:space="preserve">
+    <value>{0} або одна з його тек — посилання. Через посилання утиліта скіла не записує.</value>
+  </data>
+  <data name="SkillSourceNotFound" xml:space="preserve">
+    <value>Не знайдено файл скіла: {0}. Встановіть утиліту заново.</value>
   </data>
 </root>

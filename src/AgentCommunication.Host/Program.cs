@@ -6,10 +6,12 @@ using AgentCommunication.Host.Features.Connection.Startup;
 using AgentCommunication.Host.Features.Delivery;
 using AgentCommunication.Host.Features.Projects;
 using AgentCommunication.Host.Features.Projects.Hooks;
+using AgentCommunication.Host.Features.Projects.Skills;
 using AgentCommunication.Host.Features.Projects.Storage;
 using AgentCommunication.Protocol;
 using AgentCommunication.Protocol.Channel;
 using AgentCommunication.Protocol.Languages;
+using AgentCommunication.Protocol.Skills;
 using AgentCommunication.Telegram;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -35,6 +37,7 @@ builder.Logging.SetMinimumLevel(LogLevel.Warning).AddFilter(nameof(AgentCommunic
 builder.Services.Configure<TelegramOptions>(options => options.DataFolder = dataFolder);
 builder.Services.Configure<ProjectStoreOptions>(options => options.DataFolder = dataFolder);
 builder.Services.Configure<HookOptions>(options => options.ProgramPath = HookProgram.FindProgramPath());
+builder.Services.Configure<SkillOptions>(options => options.SourcePath = SkillLocation.BuildPath(AppContext.BaseDirectory));
 builder.Services.AddDomain().AddTelegram().AddProtocolServer();
 builder.Services.AddProjects().AddConnection().AddClaims().AddDelivery();
 

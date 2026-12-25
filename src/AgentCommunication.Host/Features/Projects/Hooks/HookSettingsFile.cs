@@ -52,7 +52,7 @@ internal sealed class HookSettingsFile : IHookSettingsFile
             }
         }
 
-        string message = Texts.Format(Texts.HookSettingsBusy, RelativePath);
+        string message = Texts.Format(Texts.FileBusy, RelativePath);
         throw new DomainException(ErrorCode.InvalidInput, message);
     }
 

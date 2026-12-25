@@ -14,6 +14,7 @@ internal static class Registrations
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IStandardInput, StandardInput>();
         services.AddSingleton<IHookJson, HookJson>();
+        services.AddSingleton<ISkillPathFinder, SkillPathFinder>();
         services.AddSingleton<ISessionGuideBuilder, SessionGuideBuilder>();
         services.AddSingleton<IClaimReminderBuilder, ClaimReminderBuilder>();
         services.AddSingleton<IHook, SessionStartHook>();

@@ -152,6 +152,11 @@ for name in Desktop Host Cli; do
     fi
   done
 done
+# Скіл Claude Code (X32): без нього утиліта відмовиться підключати агентів.
+if [ ! -f "$programs/skill/SKILL.md" ]; then
+  echo "У пакунку немає skill/SKILL.md" >&2
+  exit 1
+fi
 # Запуск саме з пакунка: ловить зіпсований підпис і нестачу файлів .NET. --help не звертається до фонового процесу.
 "$programs/AgentCommunication.Cli$suffix" --help > /dev/null
 

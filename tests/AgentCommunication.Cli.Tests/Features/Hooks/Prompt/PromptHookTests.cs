@@ -31,6 +31,7 @@ public sealed class PromptHookTests
 
         string? context = HookOutputReader.ReadContext(result, EventName);
         Assert.Contains($"{CliFixture.ProgramCall} claim --session {CliFixture.SessionId}", context);
+        Assert.Contains("скілі agentcomm", context);
         Assert.Contains("для питань не потрібно", context);
         Assert.DoesNotContain("\n", context);
         Assert.DoesNotContain(PromptText, context);

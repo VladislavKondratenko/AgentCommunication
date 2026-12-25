@@ -49,12 +49,12 @@
     <value>Could not check whether git tracks the Claude Code settings: {0} is unreadable.</value>
   </data>
   <data name="GitFormatUnsupported" xml:space="preserve">
-    <value>Could not check whether git tracks {0}, so the app did not change it: the repository uses a split or sparse index, or SHA-256 objects. To remove the hooks, delete them from the file by hand.</value>
+    <value>Could not check whether git tracks {0}, so the app did not change it: the repository uses a split or sparse index, or SHA-256 objects. To disconnect the agents, delete the app's hooks and skill by hand.</value>
   </data>
   <data name="GitFolderForeign" xml:space="preserve">
     <value>{0} is a link or does not belong to this repository, so the app cannot make git ignore the hooks file and did not install the hooks.</value>
   </data>
-  <data name="HookSettingsBusy" xml:space="preserve">
+  <data name="FileBusy" xml:space="preserve">
     <value>Another program keeps changing {0}. Try again in a minute.</value>
   </data>
   <data name="HookProgramNotFound" xml:space="preserve">
@@ -66,7 +66,7 @@
   <data name="HookSettingsLinked" xml:space="preserve">
     <value>{0} or its folder is a symbolic link. The app does not write hooks through links.</value>
   </data>
-  <data name="HookSettingsTracked" xml:space="preserve">
+  <data name="FileTracked" xml:space="preserve">
     <value>Git tracks {0}, so the change would reach your teammates. Untrack the file (git rm --cached) and try again.</value>
   </data>
   <data name="Claims_ClaimNotFound" xml:space="preserve">
@@ -98,5 +98,14 @@
   </data>
   <data name="Delivery_ProjectNotFound" xml:space="preserve">
     <value>The folder {0} does not belong to a connected project.</value>
+  </data>
+  <data name="SkillForeign" xml:space="preserve">
+    <value>There is already a Claude Code skill in {0} that this app did not install. Rename or delete it and try again: the app did not change it.</value>
+  </data>
+  <data name="SkillLinked" xml:space="preserve">
+    <value>{0} or one of its folders is a link. The app does not write the skill through links.</value>
+  </data>
+  <data name="SkillSourceNotFound" xml:space="preserve">
+    <value>The skill file was not found: {0}. Reinstall the app.</value>
   </data>
 </root>

@@ -5,21 +5,39 @@ namespace AgentCommunication.Cli.Features.Hooks.SessionStart;
 
 internal sealed class SessionGuideBuilder : ISessionGuideBuilder
 {
-    private readonly ICommandGuide _guide;
+    private const char Space = ' ';
 
-    public SessionGuideBuilder(ICommandGuide guide)
+    private readonly ICommandGuide _guide;
+    private readonly ISkillPathFinder _skillPathFinder;
+
+    public SessionGuideBuilder(ICommandGuide guide, ISkillPathFinder skillPathFinder)
     {
         _guide = guide;
+        _skillPathFinder = skillPathFinder;
     }
 
     public string BuildGuide(string sessionId)
     {
+        string skillAdvice = BuildSkillAdvice();
         string claimLine = _guide.BuildClaimLine(sessionId);
         string closeLine = _guide.BuildCloseLine(sessionId);
         string listLine = _guide.BuildListLine(sessionId);
         string replyLine = _guide.BuildReplyLine(sessionId);
         string waitLine = _guide.BuildWaitLine(sessionId);
 
-        return Texts.Format(Texts.SessionGuide, sessionId, claimLine, closeLine, listLine, replyLine, waitLine);
+        return Texts.Format(
+            Texts.SessionGuide, sessionId, claimLine, closeLine, listLine, replyLine, waitLine, skillAdvice);
+    }
+
+    private string BuildSkillAdvice()
+    {
+        string? path = _skillPathFinder.FindPath();
+        if (path is null)
+        {
+            return Texts.SkillAdvice;
+        }
+
+        string pathAdvice = Texts.Format(Texts.SkillPathAdvice, path);
+        return string.Join(Space, [Texts.SkillAdvice, pathAdvice]);
     }
 }

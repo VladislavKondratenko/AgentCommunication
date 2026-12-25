@@ -1,34 +1,39 @@
 using System.Text.Json.Nodes;
 using AgentCommunication.Domain.Errors;
 using AgentCommunication.Host.Features.Projects.Repositories;
+using AgentCommunication.Host.Features.Projects.Skills;
 using AgentCommunication.Host.Resources;
 using Microsoft.Extensions.Options;
 
 namespace AgentCommunication.Host.Features.Projects.Hooks;
 
-internal sealed class HookInstaller : IHookInstaller
+internal sealed class HookInstaller : IHookInstaller, IDisposable
 {
+    private const int SingleWriter = 1;
+
     private readonly string _programPath;
     private readonly IHookSettingsFile _file;
     private readonly IHookSettingsEditor _editor;
-    private readonly IGitFolderLocator _gitFolderLocator;
-    private readonly IGitIndexReader _indexReader;
+    private readonly IUntrackedFileGuard _guard;
     private readonly IGitExcludeWriter _excludeWriter;
+    private readonly ISkillInstaller _skillInstaller;
+    // Оновлення скіла на старті йде поруч із вікном: без черги воно могло б повернути скіл, щойно вимкнений людиною.
+    private readonly SemaphoreSlim _writeGate = new(SingleWriter, SingleWriter);
 
     public HookInstaller(
         IOptions<HookOptions> options,
         IHookSettingsFile file,
         IHookSettingsEditor editor,
-        IGitFolderLocator gitFolderLocator,
-        IGitIndexReader indexReader,
-        IGitExcludeWriter excludeWriter)
+        IUntrackedFileGuard guard,
+        IGitExcludeWriter excludeWriter,
+        ISkillInstaller skillInstaller)
     {
         _programPath = options.Value.ProgramPath;
         _file = file;
         _editor = editor;
-        _gitFolderLocator = gitFolderLocator;
-        _indexReader = indexReader;
+        _guard = guard;
         _excludeWriter = excludeWriter;
+        _skillInstaller = skillInstaller;
     }
 
     public async ValueTask<bool> HasHooksAsync(string root, CancellationToken cancellationToken)
@@ -45,7 +50,32 @@ internal sealed class HookInstaller : IHookInstaller
         }
     }
 
-    public async ValueTask AddHooksAsync(string root, CancellationToken cancellationToken)
+    public ValueTask AddHooksAsync(string root, CancellationToken cancellationToken)
+    {
+        return RunAloneAsync(token => AddHooksCoreAsync(root, token), cancellationToken);
+    }
+
+    public ValueTask RemoveHooksAsync(string root, CancellationToken cancellationToken)
+    {
+        return RunAloneAsync(token => RemoveHooksCoreAsync(root, token), cancellationToken);
+    }
+
+    public ValueTask RestoreHooksAsync(string root, CancellationToken cancellationToken)
+    {
+        return RunAloneAsync(token => RestoreHooksCoreAsync(root, token), cancellationToken);
+    }
+
+    public ValueTask UpdateSkillAsync(string root, CancellationToken cancellationToken)
+    {
+        return RunAloneAsync(token => UpdateSkillCoreAsync(root, token), cancellationToken);
+    }
+
+    public void Dispose()
+    {
+        _writeGate.Dispose();
+    }
+
+    private async ValueTask AddHooksCoreAsync(string root, CancellationToken cancellationToken)
     {
         if (File.Exists(_programPath) is false)
         {
@@ -53,26 +83,58 @@ internal sealed class HookInstaller : IHookInstaller
             throw new DomainException(ErrorCode.Internal, message);
         }
 
-        // Відмова через пошкоджений файл має статися до будь-яких змін у репозиторії.
+        // Усі відмови мають статися до будь-яких змін у репозиторії.
         await _file.LoadAsync(root, cancellationToken);
-        GitFolders folders = await GetUntrackedFoldersAsync(root, cancellationToken);
-        // Спершу ігнорування: інакше після збою лишився б файл, який легко закомітити.
-        await _excludeWriter.EnsureExcludedAsync(folders, HookSettingsFile.RelativePath, cancellationToken);
-        await _excludeWriter.EnsureExcludedAsync(folders, HookSettingsFile.TemporaryRelativePath, cancellationToken);
-        await _file.UpdateAsync(root, ReplaceHooks, cancellationToken);
+        GitFolders folders = await _guard.GetFoldersAsync(root, HookSettingsFile.RelativePath, cancellationToken);
+        SkillChange? skillChange = await _skillInstaller.FindInstallChangeAsync(root, cancellationToken);
+
+        await _skillInstaller.ApplyAsync(skillChange, token => WriteHooksAsync(folders, token), cancellationToken);
     }
 
-    public async ValueTask RemoveHooksAsync(string root, CancellationToken cancellationToken)
+    private async ValueTask RemoveHooksCoreAsync(string root, CancellationToken cancellationToken)
     {
         // Через посилання утиліта ніколи не писала, тож і прибирати там нічого.
         JsonObject? settings = _file.IsLinked(root) ? null : await _file.LoadAsync(root, cancellationToken);
-        if (settings is null || _editor.HasOwnHooks(settings) is false)
+        bool hasHooks = settings is not null && _editor.HasOwnHooks(settings);
+        if (hasHooks)
         {
-            return;
+            await _guard.GetFoldersAsync(root, HookSettingsFile.RelativePath, cancellationToken);
         }
 
-        await GetUntrackedFoldersAsync(root, cancellationToken);
-        await _file.UpdateAsync(root, _editor.RemoveHooks, cancellationToken);
+        SkillChange? skillChange = await _skillInstaller.FindRemovalChangeAsync(root, cancellationToken);
+        await _skillInstaller.ApplyAsync(skillChange, RemoveSettingsAsync, cancellationToken);
+
+        ValueTask RemoveSettingsAsync(CancellationToken token) =>
+            hasHooks ? _file.UpdateAsync(root, _editor.RemoveHooks, token) : ValueTask.CompletedTask;
+    }
+
+    private async ValueTask RestoreHooksCoreAsync(string root, CancellationToken cancellationToken)
+    {
+        GitFolders folders = await _guard.GetFoldersAsync(root, HookSettingsFile.RelativePath, cancellationToken);
+        await WriteHooksAsync(folders, cancellationToken);
+        await WriteSkillAsync(root, cancellationToken);
+    }
+
+    private async ValueTask UpdateSkillCoreAsync(string root, CancellationToken cancellationToken)
+    {
+        if (await HasHooksAsync(root, cancellationToken))
+        {
+            await WriteSkillAsync(root, cancellationToken);
+        }
+    }
+
+    private async ValueTask WriteSkillAsync(string root, CancellationToken cancellationToken)
+    {
+        SkillChange? change = await _skillInstaller.FindInstallChangeAsync(root, cancellationToken);
+        await _skillInstaller.ApplyAsync(change, _ => ValueTask.CompletedTask, cancellationToken);
+    }
+
+    private async ValueTask WriteHooksAsync(GitFolders folders, CancellationToken cancellationToken)
+    {
+        // Спершу ігнорування: інакше після збою лишився б файл, який легко закомітити.
+        await _excludeWriter.EnsureExcludedAsync(folders, HookSettingsFile.RelativePath, cancellationToken);
+        await _excludeWriter.EnsureExcludedAsync(folders, HookSettingsFile.TemporaryRelativePath, cancellationToken);
+        await _file.UpdateAsync(folders.Root, ReplaceHooks, cancellationToken);
     }
 
     private void ReplaceHooks(JsonObject settings)
@@ -84,17 +146,16 @@ internal sealed class HookInstaller : IHookInstaller
         }
     }
 
-    private async ValueTask<GitFolders> GetUntrackedFoldersAsync(string root, CancellationToken cancellationToken)
+    private async ValueTask RunAloneAsync(Func<CancellationToken, ValueTask> action, CancellationToken cancellationToken)
     {
-        GitFolders? folders = await _gitFolderLocator.FindGitFoldersAsync(root, cancellationToken);
-        if (folders is null)
+        await _writeGate.WaitAsync(cancellationToken);
+        try
         {
-            string missingMessage = Texts.Format(Texts.RepositoryNotFound, root);
-            throw new DomainException(ErrorCode.InvalidInput, missingMessage);
+            await action(cancellationToken);
         }
-
-        bool isTracked = await _indexReader.IsTrackedAsync(folders, HookSettingsFile.RelativePath, cancellationToken);
-        string trackedMessage = Texts.Format(Texts.HookSettingsTracked, HookSettingsFile.RelativePath);
-        return isTracked ? throw new DomainException(ErrorCode.InvalidInput, trackedMessage) : folders;
+        finally
+        {
+            _writeGate.Release();
+        }
     }
 }

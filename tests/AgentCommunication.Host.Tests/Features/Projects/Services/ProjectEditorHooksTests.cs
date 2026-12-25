@@ -34,9 +34,11 @@ public sealed class ProjectEditorHooksTests : IDisposable
 
         string settingsPath = Path.Combine(project.Folder, SettingsFile);
         string settings = await File.ReadAllTextAsync(settingsPath);
+        string skillPath = Path.Combine(project.Folder, SkillSandbox.SkillFile);
         Assert.True(areInstalledAfterAdding);
         Assert.False(areInstalledAfterDisabling);
         Assert.DoesNotContain("hook", settings, StringComparison.Ordinal);
+        Assert.False(File.Exists(skillPath));
     }
 
     [Fact(DisplayName = "Хуки не стали — проєкт не лишається доданим")]
@@ -94,7 +96,28 @@ public sealed class ProjectEditorHooksTests : IDisposable
         await Assert.ThrowsAnyAsync<Exception>(() => UpdateProjectAsync(change));
 
         bool areInstalled = await HasHooksAsync();
+        bool hasSkill = File.Exists(Path.Combine(project.Folder, SkillSandbox.SkillFile));
         Assert.Equal(wereInstalled, areInstalled);
+        Assert.Equal(wereInstalled, hasSkill);
+    }
+
+    [Fact(DisplayName = "Хуки стояли поруч із чужим скілом — невдале вимкнення однаково їх повертає")]
+    public async Task UpdateProject_WhenSavingFailsAndSkillIsForeign()
+    {
+        const string foreignSkill = "team rules";
+        ProjectChange change = new() { RepositoryName = ProjectsSandbox.RepositoryName, AreHooksInstalled = false };
+        NewProject project = BuildProjectWithHooks();
+        await Editor.AddProjectAsync(project, CancellationToken.None);
+        string skillPath = Path.Combine(project.Folder, SkillSandbox.SkillFile);
+        await File.WriteAllTextAsync(skillPath, foreignSkill);
+        _sandbox.AddSavingObstacle();
+
+        await Assert.ThrowsAnyAsync<Exception>(() => UpdateProjectAsync(change));
+
+        bool areInstalled = await HasHooksAsync();
+        string skill = await File.ReadAllTextAsync(skillPath);
+        Assert.True(areInstalled);
+        Assert.Equal(foreignSkill, skill);
     }
 
     [Fact(DisplayName = "Зайнята група відхиляється до того, як змінено файли репозиторію")]

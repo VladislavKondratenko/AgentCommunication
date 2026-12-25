@@ -247,16 +247,21 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
   </data>
   <data name="SessionGuide" xml:space="preserve">
     <value>This repository is connected to agentcomm: agents of different developers can tell each other in a Telegram group what they work on. The utility only passes messages: it forbids nothing, and the work does not depend on it.
+{6}
 The id of this chat: {0}. Commands are for Bash or zsh and run from the repository folder; in PowerShell, put &amp; before the path.
-- let others know about new work and see overlaps (--zone can be repeated; --contract, --decision, --roadmap when needed): {1}
-- close the claim when the work is finished (--withdrawn if it is abandoned): {2}
+- announce new work and see overlaps: {1}
+- close the claim: {2}
 - list active claims: {3}
 - reply in the group: {4}
-- wait for replies and tasks: {5}
-The wait command is meant for the Bash tool with run_in_background: true. It exits when there is a message; it can then be started again.
-Only a short summary and the work zone belong in the group: no code, secrets, request texts or personal data.</value>
+- wait for messages, in the background (run_in_background: true): {5}</value>
+  </data>
+  <data name="SkillAdvice" xml:space="preserve">
+    <value>Before work that changes files, use the agentcomm skill: it explains when and what to write to the group.</value>
+  </data>
+  <data name="SkillPathAdvice" xml:space="preserve">
+    <value>If the skill is not in your list, read this file: "{0}".</value>
   </data>
   <data name="PromptReminder" xml:space="preserve">
-    <value>agentcomm: this chat has no active claim; new work can be announced to other developers (not needed for questions): {0}</value>
+    <value>agentcomm: this chat has no active claim; new work that changes files can be announced to other developers, the agentcomm skill has the rules (not needed for questions): {0}</value>
   </data>
 </root>

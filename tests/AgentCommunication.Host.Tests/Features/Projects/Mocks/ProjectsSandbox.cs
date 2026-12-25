@@ -1,6 +1,7 @@
 using AgentCommunication.Domain.Connection;
 using AgentCommunication.Host.Features.Projects;
 using AgentCommunication.Host.Features.Projects.Hooks;
+using AgentCommunication.Host.Features.Projects.Skills;
 using AgentCommunication.Host.Features.Projects.Storage;
 using AgentCommunication.Telegram;
 using Microsoft.Extensions.DependencyInjection;
@@ -90,6 +91,7 @@ internal sealed class ProjectsSandbox : IDisposable
         services.AddSingleton(directory);
         services.Configure<ProjectStoreOptions>(options => options.DataFolder = _dataFolder);
         services.Configure<HookOptions>(options => options.ProgramPath = _programPath);
+        services.Configure<SkillOptions>(options => options.SourcePath = HookInstallerFactory.BuiltSkillPath);
         services.AddProjects();
         return services.BuildServiceProvider();
     }

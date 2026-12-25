@@ -11,6 +11,8 @@ public sealed class HookInstallerTests : IDisposable
     private const string ExcludeFile = "repo/.git/info/exclude";
     private const string ExcludeLine = "/.claude/settings.local.json";
     private const string ExcludeTemporaryLine = "/.claude/settings.local.json.agentcomm.tmp";
+    private const string ExcludeSkillLine = "/.claude/skills/agentcomm/SKILL.md";
+    private const string ExcludeTemporarySkillLine = "/.claude/skills/agentcomm/SKILL.md.agentcomm.tmp";
     private const string ForeignSettings = """
         {
           "model": "opus",
@@ -26,6 +28,9 @@ public sealed class HookInstallerTests : IDisposable
           }
         }
         """;
+
+    private static readonly string[] OwnExcludeLines =
+        [ExcludeSkillLine, ExcludeTemporarySkillLine, ExcludeLine, ExcludeTemporaryLine];
 
     private readonly TemporaryFolder _folder = new();
     private readonly string _root;
@@ -105,7 +110,7 @@ public sealed class HookInstallerTests : IDisposable
         Assert.False(areCurrentBefore);
         Assert.Equal([1, 1, 1], groupCounts);
         Assert.Equal(newProgram, command);
-        Assert.Equal([ExcludeLine, ExcludeTemporaryLine], excludeLines);
+        Assert.Equal(OwnExcludeLines, excludeLines);
     }
 
     [Fact(DisplayName = "Хук людини в нашій групі лишається після прибирання")]
@@ -139,7 +144,7 @@ public sealed class HookInstallerTests : IDisposable
         await installer.AddHooksAsync(_root, CancellationToken.None);
 
         string[] lines = File.ReadAllLines(Path.Combine(_folder.Path, ExcludeFile));
-        Assert.Equal(["*.log", ExcludeLine, ExcludeTemporaryLine], lines);
+        Assert.Equal(["*.log", .. OwnExcludeLines], lines);
     }
 
     public void Dispose()

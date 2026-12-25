@@ -32,14 +32,17 @@ internal static class Texts
     public static string ProjectPaused => GetText(nameof(ProjectPaused));
     public static string ProjectsFileBroken => GetText(nameof(ProjectsFileBroken));
     public static string RepositoryNotFound => GetText(nameof(RepositoryNotFound));
+    public static string FileBusy => GetText(nameof(FileBusy));
+    public static string FileTracked => GetText(nameof(FileTracked));
     public static string GitFolderForeign => GetText(nameof(GitFolderForeign));
     public static string GitFormatUnsupported => GetText(nameof(GitFormatUnsupported));
     public static string GitIndexUnreadable => GetText(nameof(GitIndexUnreadable));
     public static string HookProgramNotFound => GetText(nameof(HookProgramNotFound));
     public static string HookSettingsBroken => GetText(nameof(HookSettingsBroken));
-    public static string HookSettingsBusy => GetText(nameof(HookSettingsBusy));
     public static string HookSettingsLinked => GetText(nameof(HookSettingsLinked));
-    public static string HookSettingsTracked => GetText(nameof(HookSettingsTracked));
+    public static string SkillForeign => GetText(nameof(SkillForeign));
+    public static string SkillLinked => GetText(nameof(SkillLinked));
+    public static string SkillSourceNotFound => GetText(nameof(SkillSourceNotFound));
 
     public static string Format(string template, params ReadOnlySpan<object?> values)
     {
