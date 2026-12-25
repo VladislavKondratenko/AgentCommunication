@@ -8,9 +8,23 @@
 
 ## Встановлення
 
-Інсталятори для Windows і macOS з'являться на сторінці
-[Releases](https://github.com/VladislavKondratenko/AgentCommunication/releases); .NET для них ставити не треба. Який файл
-брати, що натиснути, коли система попередить про невідомого видавця, як оновити й видалити —
+Найпростіше — однією командою: вона скачує найновіший реліз, звіряє його контрольну суму й запускає інсталятор. .NET
+ставити не треба.
+
+Windows, у PowerShell з меню «Пуск» (не в терміналі застосунку Claude):
+
+```powershell
+irm https://raw.githubusercontent.com/VladislavKondratenko/AgentCommunication/main/tools/install-release.ps1 | iex
+```
+
+macOS, у Терміналі:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/VladislavKondratenko/AgentCommunication/main/tools/install-release.sh | sh
+```
+
+Або скачайте інсталятор зі сторінки [Releases](https://github.com/VladislavKondratenko/AgentCommunication/releases). Який
+файл брати, що натиснути, коли система попередить про невідомого видавця, як оновити й видалити —
 [docs/release.md](docs/release.md).
 
 Скласти з коду. Тримайте на комп'ютері лише одну з двох копій: або з інсталятора, або з коду.

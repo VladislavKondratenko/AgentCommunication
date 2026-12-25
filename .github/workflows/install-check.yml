@@ -1,0 +1,59 @@
+# Перевіряє команди встановлення на справжньому опублікованому релізі. Запускати вручну після публікації або зміни
+# tools/install-release.*: у звичайному CI вони залежали б від мережі й ліміту запитів GitHub.
+name: Install check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Windows PowerShell 5.1, а не pwsh: саме вона є в кожного.
+      - name: Install
+        shell: powershell
+        timeout-minutes: 5
+        run: Get-Content tools/install-release.ps1 -Raw -Encoding UTF8 | Invoke-Expression
+
+      - name: Programs are in place
+        shell: powershell
+        run: |
+          foreach ($name in 'Desktop', 'Host', 'Cli') {
+            Get-Item "$env:LOCALAPPDATA\AgentCommunication\current\AgentCommunication.$name.exe" -ErrorAction Stop
+          }
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Кроки інсталятора проходить людина, тож тут замість `open` перевіряємо файл: цілий і без карантину.
+      - name: Download and verify
+        run: |
+          mkdir "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/open" <<'EOF'
+          #!/bin/sh
+          set -eu
+          [ "$1" = -W ]
+          pkgutil --payload-files "$2" | grep -q AgentCommunication.app
+          if xattr "$2" | grep -q com.apple.quarantine; then exit 1; fi
+          echo "$2" > "$RUNNER_TEMP/opened"
+          EOF
+          chmod +x "$RUNNER_TEMP/bin/open"
+          PATH="$RUNNER_TEMP/bin:$PATH" sh < tools/install-release.sh
+          grep "osx-$([ "$(uname -m)" = arm64 ] && echo arm64 || echo x64)" "$RUNNER_TEMP/opened"
