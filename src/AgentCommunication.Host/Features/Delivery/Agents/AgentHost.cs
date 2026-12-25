@@ -18,6 +18,7 @@ internal sealed class AgentHost : IAgentHost
     private readonly IReplySender _replySender;
     private readonly IClaimCatalog _catalog;
     private readonly IChatInbox _inbox;
+    private readonly IChatActivity _activity;
 
     public AgentHost(
         IAgentChatFinder chatFinder,
@@ -26,7 +27,8 @@ internal sealed class AgentHost : IAgentHost
         IClaimCloser closer,
         IReplySender replySender,
         IClaimCatalog catalog,
-        IChatInbox inbox)
+        IChatInbox inbox,
+        IChatActivity activity)
     {
         _chatFinder = chatFinder;
         _connectionWaiter = connectionWaiter;
@@ -35,6 +37,7 @@ internal sealed class AgentHost : IAgentHost
         _replySender = replySender;
         _catalog = catalog;
         _inbox = inbox;
+        _activity = activity;
     }
 
     public async ValueTask<SubmitClaimResult> SubmitClaimAsync(
@@ -72,26 +75,28 @@ internal sealed class AgentHost : IAgentHost
     public async ValueTask<IReadOnlyList<Claim>> GetOwnClaimsAsync(
         AgentSession session, CancellationToken cancellationToken)
     {
-        AgentChat chat = await _chatFinder.GetChatAsync(session, cancellationToken);
+        AgentChat chat = await GetChatAsync(session, cancellationToken);
         return _catalog.GetOwnClaims(chat);
     }
 
     public async ValueTask<IReadOnlyList<InboxMessage>> ReadNewMessagesAsync(
         AgentSession session, CancellationToken cancellationToken)
     {
-        AgentChat chat = await _chatFinder.GetChatAsync(session, cancellationToken);
+        AgentChat chat = await GetChatAsync(session, cancellationToken);
         return await _inbox.ReadAsync(chat, cancellationToken);
     }
 
     public async ValueTask<IReadOnlyList<InboxMessage>> WaitMessagesAsync(
         AgentSession session, CancellationToken cancellationToken)
     {
-        AgentChat? chat = await _chatFinder.GetChatAsync(session, cancellationToken);
+        AgentChat? chat = await GetChatAsync(session, cancellationToken);
         while (chat is not null)
         {
             IReadOnlyList<InboxMessage> messages = await _inbox.WaitAsync(chat, cancellationToken);
             if (messages.Count > 0)
             {
+                // Чат прокидається й береться до роботи, хоч чекати міг кілька годин.
+                _activity.AddSighting(chat);
                 return messages;
             }
 
@@ -104,9 +109,16 @@ internal sealed class AgentHost : IAgentHost
 
     private async ValueTask<AgentChat> PrepareChatAsync(AgentSession session, CancellationToken cancellationToken)
     {
-        AgentChat chat = await _chatFinder.GetChatAsync(session, cancellationToken);
+        AgentChat chat = await GetChatAsync(session, cancellationToken);
         await _connectionWaiter.WaitConnectionAsync(cancellationToken);
         await _inbox.RegisterChatAsync(chat, cancellationToken);
+        return chat;
+    }
+
+    private async ValueTask<AgentChat> GetChatAsync(AgentSession session, CancellationToken cancellationToken)
+    {
+        AgentChat chat = await _chatFinder.GetChatAsync(session, cancellationToken);
+        _activity.AddSighting(chat);
         return chat;
     }
 }

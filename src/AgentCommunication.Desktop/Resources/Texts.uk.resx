@@ -237,6 +237,15 @@
   <data name="ListenersNone" xml:space="preserve">
     <value>Нову задачу ніхто не почує: напишіть у чат Claude Code</value>
   </data>
+  <data name="ListenersBusy" xml:space="preserve">
+    <value>Зараз ніхто не чекає: чат, що працює, побачить задачу з наступним кроком</value>
+  </data>
+  <data name="RecentChats" xml:space="preserve">
+    <value>Нещодавно працювало: {0}, останній звертався {1} хв тому</value>
+  </data>
+  <data name="RecentChatsNow" xml:space="preserve">
+    <value>Нещодавно працювало: {0}, останній звертався щойно</value>
+  </data>
   <data name="GroupsLoading" xml:space="preserve">
     <value>Завантажуємо групи…</value>
   </data>

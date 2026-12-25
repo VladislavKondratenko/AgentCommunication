@@ -15,4 +15,10 @@ public sealed record class ProjectSummary
 
     /// <summary>Чати на цьому комп'ютері, які зараз чекають повідомлень із групи; слухачів колег утиліта не бачить.</summary>
     public int ListenerCount { get; init; }
+
+    /// <summary>Чати, які зараз не слухають, але нещодавно зверталися до утиліти: імовірно, працюють.</summary>
+    public int RecentChatCount { get; init; }
+
+    /// <summary>Скільки хвилин тому звертався останній із них; без таких чатів — 0.</summary>
+    public int MinutesSinceRecentChat { get; init; }
 }

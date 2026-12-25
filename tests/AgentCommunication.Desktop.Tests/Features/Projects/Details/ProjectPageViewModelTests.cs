@@ -62,6 +62,23 @@ public sealed class ProjectPageViewModelTests : IDisposable
         Assert.Equal(Samples.Projects[0].ListenerCount, countBefore);
         Assert.Equal(0, page.ListenerCount);
         Assert.NotEqual(hintBefore, page.ListenersHint);
+        Assert.True(page.IsNobodyListening);
+    }
+
+    [Fact(DisplayName = "Ніхто не чекає, але чат нещодавно працював: попередження немає, видно, коли він звертався")]
+    public async Task Listeners_WhenChatIsBusy_ShowRecent()
+    {
+        const int minutes = 7;
+        ProjectSummary busy = Samples.Projects[0] with
+        {
+            ListenerCount = 0, RecentChatCount = 1, MinutesSinceRecentChat = minutes,
+        };
+        _desktop.SetProjects(busy);
+
+        ProjectPageViewModel page = await OpenPageAsync();
+
+        Assert.False(page.IsNobodyListening);
+        Assert.Contains($"{minutes}", page.RecentChatsText, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "«Додати 10» просить фоновий процес розширити сьогоднішній ліміт")]

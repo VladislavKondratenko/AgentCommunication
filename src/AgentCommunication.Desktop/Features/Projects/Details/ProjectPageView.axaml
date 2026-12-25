@@ -53,7 +53,8 @@
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
               <StackPanel Grid.Column="0" VerticalAlignment="Center">
                 <TextBlock Classes="heading" Text="{x:Static texts:Texts.Listeners}" />
-                <TextBlock Classes="hint" Classes.warning="{Binding !ListenerCount}" Text="{Binding ListenersHint}" />
+                <TextBlock Classes="hint" Classes.warning="{Binding IsNobodyListening}" Text="{Binding ListenersHint}" />
+                <TextBlock Classes="hint" Text="{Binding RecentChatsText}" IsVisible="{Binding RecentChatsText, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
               <TextBlock x:Name="ListenerCount" Grid.Column="1" Classes="heading" VerticalAlignment="Center" Text="{Binding ListenerCount}" AutomationProperties.Name="{x:Static texts:Texts.Listeners}" />
             </Grid>

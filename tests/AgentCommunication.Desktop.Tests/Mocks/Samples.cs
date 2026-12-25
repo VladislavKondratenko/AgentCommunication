@@ -28,6 +28,7 @@ internal static class Samples
         {
             RepositoryName = Journal, Folder = @"D:\Journal", GroupId = 2, GroupTitle = "Journal — агенти",
             DailyLimit = 50, ExtraToday = 0, SentToday = 46, IsPaused = false, AreHooksInstalled = true,
+            RecentChatCount = 1, MinutesSinceRecentChat = 2,
         },
         new()
         {

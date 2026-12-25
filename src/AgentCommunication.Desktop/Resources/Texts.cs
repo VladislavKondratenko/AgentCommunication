@@ -81,6 +81,7 @@ internal static class Texts
     public static string GroupsEmpty => Get(nameof(GroupsEmpty));
     public static string Listeners => Get(nameof(Listeners));
     public static string ListenersHint => Get(nameof(ListenersHint));
+    public static string ListenersBusy => Get(nameof(ListenersBusy));
     public static string ListenersNone => Get(nameof(ListenersNone));
     public static string GroupsLoading => Get(nameof(GroupsLoading));
     public static string GroupsRefresh => Get(nameof(GroupsRefresh));
@@ -135,6 +136,8 @@ internal static class Texts
     public static string FormatMemberCountMany(object value) => Format("MemberCountMany", value);
     public static string FormatOfCapacity(object value) => Format("OfCapacity", value);
     public static string FormatUsageShort(object first, object second) => Format("UsageShort", first, second);
+    public static string FormatRecentChats(object count, object minutes) => Format("RecentChats", count, minutes);
+    public static string FormatRecentChatsNow(object count) => Format("RecentChatsNow", count);
     public static string FormatLeftToday(object value) => Format("LeftToday", value);
     public static string FormatRemoveConfirmTitle(object value) => Format("RemoveConfirmTitle", value);
     public static string FormatRemoveConfirmText(object value) => Format("RemoveConfirmText", value);

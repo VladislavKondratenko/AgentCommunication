@@ -1,6 +1,6 @@
 using AgentCommunication.Domain.Connection;
 using AgentCommunication.Domain.Projects;
-using AgentCommunication.Host.Features.Delivery.Inbox;
+using AgentCommunication.Host.Features.Delivery.Agents;
 using AgentCommunication.Host.Features.Projects.Repositories;
 using AgentCommunication.Host.Features.Projects.Services;
 using AgentCommunication.Protocol.Window;
@@ -16,7 +16,7 @@ internal sealed class WindowHost : IWindowHost
     private readonly IRepositoryReader _repositoryReader;
     private readonly IProjectRegistry _projectRegistry;
     private readonly IProjectEditor _projectEditor;
-    private readonly IWaitingRoom _waitingRoom;
+    private readonly IChatActivity _activity;
 
     public WindowHost(
         ITelegramConnection connection,
@@ -25,7 +25,7 @@ internal sealed class WindowHost : IWindowHost
         IRepositoryReader repositoryReader,
         IProjectRegistry projectRegistry,
         IProjectEditor projectEditor,
-        IWaitingRoom waitingRoom)
+        IChatActivity activity)
     {
         _connection = connection;
         _groupDirectory = groupDirectory;
@@ -33,7 +33,7 @@ internal sealed class WindowHost : IWindowHost
         _repositoryReader = repositoryReader;
         _projectRegistry = projectRegistry;
         _projectEditor = projectEditor;
-        _waitingRoom = waitingRoom;
+        _activity = activity;
     }
 
     public ValueTask<ConnectionStatus> GetConnectionAsync(CancellationToken cancellationToken) =>
@@ -54,7 +54,7 @@ internal sealed class WindowHost : IWindowHost
     public async ValueTask<IReadOnlyList<ProjectSummary>> GetProjectsAsync(CancellationToken cancellationToken)
     {
         IReadOnlyList<ProjectSummary> projects = await _projectRegistry.GetAllWithHooksAsync(cancellationToken);
-        return [.. projects.Select(x => x with { ListenerCount = _waitingRoom.CountChats(x.GroupId) })];
+        return [.. projects.Select(_activity.FillChats)];
     }
 
     public ValueTask<RepositoryInfo> GetRepositoryAsync(string folder, CancellationToken cancellationToken) =>

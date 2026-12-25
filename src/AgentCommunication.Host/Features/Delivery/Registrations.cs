@@ -26,6 +26,7 @@ internal static class Registrations
         services.AddSingleton<IGroupSynchronizer, GroupSynchronizer>();
         services.AddSingleton<IConnectionWaiter, ConnectionWaiter>();
         services.AddSingleton<IAgentChatFinder, AgentChatFinder>();
+        services.AddSingleton<IChatActivity, ChatActivity>();
         services.AddSingleton<IAgentHost, AgentHost>();
         services.AddHostedService<DeliveryWorker>();
 
