@@ -57,6 +57,14 @@ internal sealed class WaitingRoom : IWaitingRoom
         }
     }
 
+    public int CountChats(long groupId)
+    {
+        lock (_lock)
+        {
+            return _seats.Select(x => x.Chat).Where(x => x.GroupId == groupId).Distinct().Count();
+        }
+    }
+
     public Task GetNextArrival()
     {
         lock (_lock)

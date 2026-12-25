@@ -22,6 +22,7 @@ internal static class Samples
         {
             RepositoryName = Bookstore, Folder = @"D:\Bookstore", GroupId = BookstoreGroupId, GroupTitle = "Bookstore — агенти",
             DailyLimit = 50, ExtraToday = 0, SentToday = 14, IsPaused = false, AreHooksInstalled = true,
+            ListenerCount = 2,
         },
         new()
         {

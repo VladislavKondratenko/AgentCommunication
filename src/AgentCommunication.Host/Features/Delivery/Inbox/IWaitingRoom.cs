@@ -15,6 +15,9 @@ internal interface IWaitingRoom
     public bool HasSeat(WaitingSeat seat);
     public bool IsWaiting(AgentChat chat);
 
+    /// <summary>Скільки чатів слухають групу; чат, що чекає двічі, — один слухач.</summary>
+    public int CountChats(long groupId);
+
     /// <summary>Завершиться з наступним сигналом; брати до перевірки скриньки, щоб не проґавити лист між ними.</summary>
     public Task GetNextArrival();
     public void PublishArrival();

@@ -52,6 +52,15 @@
           <Border Classes="row next">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
               <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Classes="heading" Text="{x:Static texts:Texts.Listeners}" />
+                <TextBlock Classes="hint" Classes.warning="{Binding !ListenerCount}" Text="{Binding ListenersHint}" />
+              </StackPanel>
+              <TextBlock x:Name="ListenerCount" Grid.Column="1" Classes="heading" VerticalAlignment="Center" Text="{Binding ListenerCount}" AutomationProperties.Name="{x:Static texts:Texts.Listeners}" />
+            </Grid>
+          </Border>
+          <Border Classes="row next">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <StackPanel Grid.Column="0" VerticalAlignment="Center">
                 <TextBlock Classes="heading" Text="{x:Static texts:Texts.Pause}" />
                 <TextBlock Classes="hint" Text="{x:Static texts:Texts.PauseHint}" />
               </StackPanel>

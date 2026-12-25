@@ -228,6 +228,15 @@
   <data name="GroupsEmpty" xml:space="preserve">
     <value>No such group. Create it in Telegram and refresh the list.</value>
   </data>
+  <data name="Listeners" xml:space="preserve">
+    <value>Chats listening now</value>
+  </data>
+  <data name="ListenersHint" xml:space="preserve">
+    <value>A task from the group wakes one of them</value>
+  </data>
+  <data name="ListenersNone" xml:space="preserve">
+    <value>Nobody hears a new task: write to a Claude Code chat</value>
+  </data>
   <data name="GroupsLoading" xml:space="preserve">
     <value>Loading groups…</value>
   </data>

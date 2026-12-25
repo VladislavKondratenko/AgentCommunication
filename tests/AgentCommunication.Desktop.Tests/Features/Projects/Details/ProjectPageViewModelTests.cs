@@ -4,6 +4,7 @@ using AgentCommunication.Desktop.Features.Workspace;
 using AgentCommunication.Desktop.Tests.Mocks;
 using AgentCommunication.Domain.Connection;
 using AgentCommunication.Domain.Errors;
+using AgentCommunication.Domain.Projects;
 using AgentCommunication.Protocol.Window;
 using NSubstitute;
 using Xunit;
@@ -45,6 +46,22 @@ public sealed class ProjectPageViewModelTests : IDisposable
 
         Assert.Equal(reason, page.ErrorText);
         Assert.True(page.Hooks.Value);
+    }
+
+    [Fact(DisplayName = "Чати перестали слухати: відкрита сторінка показує нуль і підказку")]
+    public async Task Listeners_WhenGone_ShowHint()
+    {
+        ProjectPageViewModel page = await OpenPageAsync();
+        int countBefore = page.ListenerCount;
+        string hintBefore = page.ListenersHint;
+        ProjectSummary withoutListeners = Samples.Projects[0] with { ListenerCount = 0 };
+        _desktop.SetProjects(withoutListeners);
+
+        await _desktop.Monitor.FetchAsync(CancellationToken.None);
+
+        Assert.Equal(Samples.Projects[0].ListenerCount, countBefore);
+        Assert.Equal(0, page.ListenerCount);
+        Assert.NotEqual(hintBefore, page.ListenersHint);
     }
 
     [Fact(DisplayName = "«Додати 10» просить фоновий процес розширити сьогоднішній ліміт")]

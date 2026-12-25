@@ -228,6 +228,15 @@
   <data name="GroupsEmpty" xml:space="preserve">
     <value>Такої групи немає. Створіть її в Telegram і оновіть список.</value>
   </data>
+  <data name="Listeners" xml:space="preserve">
+    <value>Чатів слухає зараз</value>
+  </data>
+  <data name="ListenersHint" xml:space="preserve">
+    <value>Задача з групи розбудить один із них</value>
+  </data>
+  <data name="ListenersNone" xml:space="preserve">
+    <value>Нову задачу ніхто не почує: напишіть у чат Claude Code</value>
+  </data>
   <data name="GroupsLoading" xml:space="preserve">
     <value>Завантажуємо групи…</value>
   </data>

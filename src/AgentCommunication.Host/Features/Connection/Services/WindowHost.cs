@@ -1,5 +1,6 @@
 using AgentCommunication.Domain.Connection;
 using AgentCommunication.Domain.Projects;
+using AgentCommunication.Host.Features.Delivery.Inbox;
 using AgentCommunication.Host.Features.Projects.Repositories;
 using AgentCommunication.Host.Features.Projects.Services;
 using AgentCommunication.Protocol.Window;
@@ -15,6 +16,7 @@ internal sealed class WindowHost : IWindowHost
     private readonly IRepositoryReader _repositoryReader;
     private readonly IProjectRegistry _projectRegistry;
     private readonly IProjectEditor _projectEditor;
+    private readonly IWaitingRoom _waitingRoom;
 
     public WindowHost(
         ITelegramConnection connection,
@@ -22,7 +24,8 @@ internal sealed class WindowHost : IWindowHost
         IGroupConverter groupConverter,
         IRepositoryReader repositoryReader,
         IProjectRegistry projectRegistry,
-        IProjectEditor projectEditor)
+        IProjectEditor projectEditor,
+        IWaitingRoom waitingRoom)
     {
         _connection = connection;
         _groupDirectory = groupDirectory;
@@ -30,6 +33,7 @@ internal sealed class WindowHost : IWindowHost
         _repositoryReader = repositoryReader;
         _projectRegistry = projectRegistry;
         _projectEditor = projectEditor;
+        _waitingRoom = waitingRoom;
     }
 
     public ValueTask<ConnectionStatus> GetConnectionAsync(CancellationToken cancellationToken) =>
@@ -46,8 +50,13 @@ internal sealed class WindowHost : IWindowHost
         _groupDirectory.GetGroupsAsync(cancellationToken);
     public ValueTask<GroupSummary> ConvertGroupAsync(long groupId, CancellationToken cancellationToken) =>
         _groupConverter.ConvertGroupAsync(groupId, cancellationToken);
-    public ValueTask<IReadOnlyList<ProjectSummary>> GetProjectsAsync(CancellationToken cancellationToken) =>
-        _projectRegistry.GetAllWithHooksAsync(cancellationToken);
+
+    public async ValueTask<IReadOnlyList<ProjectSummary>> GetProjectsAsync(CancellationToken cancellationToken)
+    {
+        IReadOnlyList<ProjectSummary> projects = await _projectRegistry.GetAllWithHooksAsync(cancellationToken);
+        return [.. projects.Select(x => x with { ListenerCount = _waitingRoom.CountChats(x.GroupId) })];
+    }
+
     public ValueTask<RepositoryInfo> GetRepositoryAsync(string folder, CancellationToken cancellationToken) =>
         _repositoryReader.GetRepositoryAsync(folder, cancellationToken);
     public ValueTask AddProjectAsync(NewProject project, CancellationToken cancellationToken) =>

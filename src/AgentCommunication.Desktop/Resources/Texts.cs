@@ -79,6 +79,9 @@ internal static class Texts
     public static string GroupSearchName => Get(nameof(GroupSearchName));
     public static string GroupSuggested => Get(nameof(GroupSuggested));
     public static string GroupsEmpty => Get(nameof(GroupsEmpty));
+    public static string Listeners => Get(nameof(Listeners));
+    public static string ListenersHint => Get(nameof(ListenersHint));
+    public static string ListenersNone => Get(nameof(ListenersNone));
     public static string GroupsLoading => Get(nameof(GroupsLoading));
     public static string GroupsRefresh => Get(nameof(GroupsRefresh));
     public static string GroupNotSupergroup => Get(nameof(GroupNotSupergroup));

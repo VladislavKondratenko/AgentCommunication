@@ -12,4 +12,7 @@ public sealed record class ProjectSummary
     public required int SentToday { get; init; }
     public required bool IsPaused { get; init; }
     public bool AreHooksInstalled { get; init; }
+
+    /// <summary>Чати на цьому комп'ютері, які зараз чекають повідомлень із групи; слухачів колег утиліта не бачить.</summary>
+    public int ListenerCount { get; init; }
 }

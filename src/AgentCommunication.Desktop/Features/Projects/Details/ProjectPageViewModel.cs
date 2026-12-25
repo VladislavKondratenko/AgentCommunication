@@ -60,6 +60,8 @@ internal sealed class ProjectPageViewModel : HostScreenViewModel
     public string LeftText => Texts.FormatLeftToday(_usage.LeftCount);
     public string StateText => ProjectUsageText.GetStateText(_usage.State);
     public string? NoteText => ProjectUsageText.FindNoteText(_usage.State);
+    public int ListenerCount => _project.ListenerCount;
+    public string ListenersHint => ListenerCount == 0 ? Texts.ListenersNone : Texts.ListenersHint;
     public bool CanResume => _usage.State == ProjectUsageState.Paused;
     public bool CanAddExtra => _usage.State is ProjectUsageState.NearLimit or ProjectUsageState.LimitReached;
 
