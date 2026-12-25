@@ -1,7 +1,9 @@
+using AgentCommunication.Domain.Errors;
 using AgentCommunication.Domain.Projects;
 using AgentCommunication.Host.Features.Claims;
 using AgentCommunication.Host.Features.Delivery.Inbox;
 using AgentCommunication.Protocol.Agents;
+using Microsoft.Extensions.Logging;
 
 namespace AgentCommunication.Host.Features.Delivery.Agents;
 
@@ -16,12 +18,19 @@ internal sealed class ChatActivity : IChatActivity
     private readonly Dictionary<AgentChat, DateTimeOffset> _lastSeen = [];
 
     private readonly IReachableChats _reachableChats;
+    private readonly IChatInbox _inbox;
     private readonly TimeProvider _timeProvider;
+    private readonly ILogger<ChatActivity> _logger;
 
-    public ChatActivity(IReachableChats reachableChats, TimeProvider timeProvider)
+    private bool _isStateBroken;
+
+    public ChatActivity(
+        IReachableChats reachableChats, IChatInbox inbox, TimeProvider timeProvider, ILogger<ChatActivity> logger)
     {
         _reachableChats = reachableChats;
+        _inbox = inbox;
         _timeProvider = timeProvider;
+        _logger = logger;
     }
 
     public void AddSighting(AgentChat chat, SessionLink? link)
@@ -45,7 +54,49 @@ internal sealed class ChatActivity : IChatActivity
             ReachableChatCount = _reachableChats.CountChats(project.GroupId),
             RecentChatCount = recent.Count,
             MinutesSinceRecentChat = (int)sinceLast.TotalMinutes,
+            Orchestrator = FindOrchestratorState(project.GroupId),
         };
+    }
+
+    // Файл стану доставки не потрібен для переліку проєктів: пошкоджений, він не має ховати їх у вікні.
+    private OrchestratorState FindOrchestratorState(long groupId)
+    {
+        try
+        {
+            OrchestratorState state = FindOrchestratorStateCore(groupId);
+            SetStateFailure(null);
+            return state;
+        }
+        catch (DomainException exception)
+        {
+            SetStateFailure(exception);
+            return OrchestratorState.None;
+        }
+    }
+
+    // Вікно питає про проєкти знову й знову, а запису про збій досить одного.
+    private void SetStateFailure(DomainException? failure)
+    {
+        lock (_lock)
+        {
+            if (failure is not null && _isStateBroken is false)
+            {
+                _logger.LogError(failure, "Стан доставки не читається: вікно не покаже оркестраторів");
+            }
+
+            _isStateBroken = failure is not null;
+        }
+    }
+
+    private OrchestratorState FindOrchestratorStateCore(long groupId)
+    {
+        AgentChat? orchestrator = _inbox.FindOrchestrator(groupId);
+        if (orchestrator is null)
+        {
+            return OrchestratorState.None;
+        }
+
+        return _reachableChats.IsReachable(orchestrator) ? OrchestratorState.Reachable : OrchestratorState.Unreachable;
     }
 
     private IReadOnlyList<DateTimeOffset> GetRecentTimes(long groupId, DateTimeOffset now)

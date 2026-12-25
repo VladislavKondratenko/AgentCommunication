@@ -17,6 +17,7 @@ internal static class Texts
     public static string RequestTooLarge => FindText(nameof(RequestTooLarge));
     public static string MethodUnknown => FindText(nameof(MethodUnknown));
     public static string InternalError => FindText(nameof(InternalError));
+    public static string HostUpdating => FindText(nameof(HostUpdating));
     public static string HostNotResponding => FindText(nameof(HostNotResponding));
     public static string ChannelAccessDenied => FindText(nameof(ChannelAccessDenied));
     public static string ChannelUnavailable => FindText(nameof(ChannelUnavailable));

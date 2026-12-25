@@ -1,4 +1,4 @@
-using AgentCommunication.Cli.Features.Claims.Shared;
+using AgentCommunication.Cli.Features.Shared.Claims;
 using AgentCommunication.Cli.Features.Shared.Guidance;
 using AgentCommunication.Cli.Resources;
 using AgentCommunication.Protocol.Agents;

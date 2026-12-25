@@ -8,4 +8,5 @@ public enum MessageStyle
 
     /// <summary>Цитата, яку Telegram згортає, коли вона довга.</summary>
     Quote = 2,
+    Italic = 3,
 }

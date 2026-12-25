@@ -17,9 +17,13 @@ internal static class Registrations
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IStateStore<DeliveryState>, StateStore<DeliveryState>>();
         services.AddSingleton<IReachableChats, ReachableChats>();
+        services.AddSingleton<ILetterRecipientFinder, LetterRecipientFinder>();
+        services.AddSingleton<IOrchestratorLetterFilter, OrchestratorLetterFilter>();
+        services.AddSingleton<IOrchestratorAppointer, OrchestratorAppointer>();
         services.AddSingleton<IDeliveryPlanner, DeliveryPlanner>();
         services.AddSingleton<ILetterCleaner, LetterCleaner>();
         services.AddSingleton<IChatInbox, ChatInbox>();
+        services.AddSingleton<IClaimLetterBuilder, ClaimLetterBuilder>();
         services.AddSingleton<ILetterBuilder, LetterBuilder>();
         services.AddSingleton<IMessageDispatcher, MessageDispatcher>();
         services.AddSingleton<ISyncSchedule, SyncSchedule>();
@@ -30,6 +34,7 @@ internal static class Registrations
         services.AddSingleton<IChatActivity, ChatActivity>();
         services.AddSingleton<IAgentHost, AgentHost>();
         services.AddSingleton<ISessionMessenger, SessionMessenger>();
+        services.AddSingleton<ISignalSchedule, SignalSchedule>();
         services.AddSingleton<IChatWaker, ChatWaker>();
         services.AddHostedService<DeliveryWorker>();
         services.AddHostedService<WakeWorker>();

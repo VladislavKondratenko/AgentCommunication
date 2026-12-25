@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Shared.Frames"
+             xmlns:controls="using:AgentCommunication.Desktop.Controls"
+             x:Class="AgentCommunication.Desktop.Features.Shared.Frames.TitleBar"
+             x:DataType="vm:TitleBarViewModel"
+             Height="{x:Static vm:TitleBar.StripHeight}" VerticalAlignment="Top">
+  <Panel>
+    <!-- Без вмісту всередині: macOS тягне вікно, лише коли під вказівником саме цей елемент. -->
+    <Border x:Name="DragStrip" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar" />
+    <!-- Ролі кнопок дають рідну поведінку Windows, зокрема меню розкладок на кнопці розгортання. -->
+    <StackPanel x:Name="Buttons" Classes="window-buttons" Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button x:Name="MinimizeButton" Theme="{StaticResource WindowButtonTheme}" WindowDecorationProperties.ElementRole="MinimizeButton"
+              AutomationProperties.Name="{Binding MinimizeText}" ToolTip.Tip="{Binding MinimizeText}">
+        <controls:LineIcon Width="16" Height="16" Data="{StaticResource MinusIcon}" />
+      </Button>
+      <Button x:Name="MaximizeButton" Theme="{StaticResource WindowButtonTheme}" WindowDecorationProperties.ElementRole="MaximizeButton"
+              AutomationProperties.Name="{Binding MaximizeText}" ToolTip.Tip="{Binding MaximizeText}">
+        <controls:LineIcon Width="16" Height="16" Data="{StaticResource MaximizeIcon}" />
+      </Button>
+      <Button x:Name="RestoreButton" Theme="{StaticResource WindowButtonTheme}" WindowDecorationProperties.ElementRole="MaximizeButton"
+              AutomationProperties.Name="{Binding RestoreText}" ToolTip.Tip="{Binding RestoreText}">
+        <controls:LineIcon Width="16" Height="16" Data="{StaticResource RestoreIcon}" />
+      </Button>
+      <Button x:Name="CloseButton" Classes="close" Theme="{StaticResource WindowButtonTheme}" WindowDecorationProperties.ElementRole="CloseButton"
+              AutomationProperties.Name="{Binding CloseText}" ToolTip.Tip="{Binding CloseText}">
+        <controls:LineIcon Width="16" Height="16" Data="{StaticResource CloseIcon}" />
+      </Button>
+    </StackPanel>
+  </Panel>
+</UserControl>

@@ -7,8 +7,10 @@ using AgentCommunication.Desktop.Features.Projects.Create;
 using AgentCommunication.Desktop.Features.Projects.Details;
 using AgentCommunication.Desktop.Features.Projects.Groups;
 using AgentCommunication.Desktop.Features.Shared.Dialogs;
+using AgentCommunication.Desktop.Features.Shared.Frames;
 using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Desktop.Features.Shared.Languages;
+using AgentCommunication.Desktop.Features.Shared.Themes;
 using AgentCommunication.Desktop.Features.Shell;
 using AgentCommunication.Desktop.Features.Shell.Instances;
 using AgentCommunication.Desktop.Features.Tray;
@@ -28,7 +30,7 @@ internal static class Registrations
         services.AddLogging();
         services.AddSingleton(TimeProvider.System);
 
-        return services.AddShell().AddShared().AddLogin().AddWorkspace().AddUpdates();
+        return services.AddShell().AddShared().AddAppearance().AddLogin().AddWorkspace().AddUpdates();
     }
 
     private static IServiceCollection AddShell(this IServiceCollection services)
@@ -55,6 +57,19 @@ internal static class Registrations
         services.AddSingleton<ILinkOpener, LinkOpener>();
         services.AddSingleton<IClipboardWriter, ClipboardWriter>();
         services.AddTransient<LanguagePickerViewModel>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddAppearance(this IServiceCollection services)
+    {
+        services.AddSingleton(_ => BuildThemeOptions());
+        services.AddSingleton<IThemePreference, ThemePreference>();
+        services.AddSingleton<IThemeSwitcher, ThemeSwitcher>();
+        services.AddSingleton<ThemePickerViewModel>();
+        services.AddSingleton<IWindowPlatform, WindowPlatform>();
+        services.AddSingleton<IWindowFrame, WindowFrame>();
+        services.AddSingleton<TitleBarViewModel>();
 
         return services;
     }
@@ -97,6 +112,12 @@ internal static class Registrations
         services.AddSingleton<IHostVersionKeeper, HostVersionKeeper>();
 
         return services;
+    }
+
+    private static ThemePreferenceOptions BuildThemeOptions()
+    {
+        string? overridePath = Environment.GetEnvironmentVariable(DataFolder.OverrideVariable);
+        return new() { DataFolder = DataFolder.Resolve(overridePath) };
     }
 
     private static WindowInstanceOptions BuildInstanceOptions()

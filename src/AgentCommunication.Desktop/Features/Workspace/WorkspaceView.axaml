@@ -6,7 +6,7 @@
              x:Class="AgentCommunication.Desktop.Features.Workspace.WorkspaceView"
              x:DataType="vm:WorkspaceViewModel">
   <Grid ColumnDefinitions="232,*">
-    <Border Background="{DynamicResource SideBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="12,16,12,12">
+    <Border Classes="side">
       <Grid RowDefinitions="Auto,*,Auto">
         <TextBlock Classes="hint" FontWeight="Medium" Margin="8,0,8,6" Text="{x:Static texts:Texts.Projects}" AutomationProperties.HeadingLevel="2" />
         <ScrollViewer Grid.Row="1">
@@ -61,6 +61,6 @@
         </Button>
       </Grid>
     </Border>
-    <ContentControl Grid.Column="1" Content="{Binding Page}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+    <ContentControl Grid.Column="1" Classes="page" Content="{Binding Page}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
   </Grid>
 </UserControl>

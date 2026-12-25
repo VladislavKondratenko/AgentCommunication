@@ -10,9 +10,32 @@ internal static class ProjectChatsText
     {
         return project switch
         {
+            { Orchestrator: OrchestratorState.Reachable } => Texts.ReachableChatsOrchestrator,
+            { Orchestrator: OrchestratorState.Unreachable } => Texts.ReachableChatsWaiting,
             { ReachableChatCount: > 0 } => Texts.ReachableChatsHint,
             { RecentChatCount: > 0 } => Texts.ReachableChatsBusy,
             _ => Texts.ReachableChatsNone,
+        };
+    }
+
+    public static string GetOrchestratorText(OrchestratorState state)
+    {
+        return state switch
+        {
+            OrchestratorState.Reachable => Texts.OrchestratorReachable,
+            OrchestratorState.Unreachable => Texts.OrchestratorUnreachable,
+            _ => Texts.OrchestratorNone,
+        };
+    }
+
+    // Задача чекає лише на оркестратора: інші чати на зв'язку її не побачать (X44).
+    public static bool IsTaskUnseen(ProjectSummary project)
+    {
+        return project switch
+        {
+            { Orchestrator: OrchestratorState.Reachable } => false,
+            { Orchestrator: OrchestratorState.Unreachable } => true,
+            _ => project is { ReachableChatCount: 0, RecentChatCount: 0 },
         };
     }
 

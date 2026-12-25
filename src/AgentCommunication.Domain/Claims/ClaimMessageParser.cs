@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using AgentCommunication.Domain.Messages;
 
 namespace AgentCommunication.Domain.Claims;
@@ -48,7 +50,7 @@ internal sealed class ClaimMessageParser : IClaimMessageParser
             return ClaimClosingKind.None;
         }
 
-        string header = line.TrimEnd(ClosingPunctuation);
+        string header = TrimDecoration(line).TrimEnd(ClosingPunctuation);
         if (string.Equals(header, ClaimFormat.DoneText, StringComparison.OrdinalIgnoreCase))
         {
             return ClaimClosingKind.Done;
@@ -61,13 +63,12 @@ internal sealed class ClaimMessageParser : IClaimMessageParser
 
     private static IReadOnlyList<string> ReadAgentLines(string text)
     {
-        string trimmed = text.TrimStart();
-        if (trimmed.StartsWith(AgentMark.Value, StringComparison.Ordinal) is false)
+        if (AgentMark.IsMarked(text) is false)
         {
             return [];
         }
 
-        string body = trimmed[AgentMark.Value.Length..];
+        string body = text.TrimStart()[AgentMark.Value.Length..];
 
         return [.. body.Split(LineSeparators).Select(SingleLineText.NormalizeSpaces).Where(x => x.Length > 0)];
     }
@@ -84,6 +85,24 @@ internal sealed class ClaimMessageParser : IClaimMessageParser
         return lines.Select(line => FindFieldValue(line, label)).OfType<string>();
     }
 
+    // Емоджі навколо назви поля чи закриття — лише вигляд: наступні версії зможуть їх додати, не сховавши заявку.
+    private static string TrimDecoration(string text)
+    {
+        IEnumerable<Rune> runes = text.EnumerateRunes().SkipWhile(IsDecoration).Reverse().SkipWhile(IsDecoration).Reverse();
+
+        return string.Concat(runes);
+    }
+
+    private static bool IsDecoration(Rune rune)
+    {
+        // Крім самого символу емоджі має відтінок, селектор вигляду (U+FE0F) і з'єднувач (U+200D).
+        return Rune.IsWhiteSpace(rune)
+            || Rune.GetUnicodeCategory(rune) is UnicodeCategory.OtherSymbol
+                or UnicodeCategory.ModifierSymbol
+                or UnicodeCategory.NonSpacingMark
+                or UnicodeCategory.Format;
+    }
+
     private static string? FindFieldValue(string line, string label)
     {
         int separatorIndex = line.IndexOf(ClaimFormat.LabelSeparator);
@@ -92,7 +111,7 @@ internal sealed class ClaimMessageParser : IClaimMessageParser
             return null;
         }
 
-        string lineLabel = line[..separatorIndex].TrimEnd();
+        string lineLabel = TrimDecoration(line[..separatorIndex]);
         string value = line[(separatorIndex + 1)..].TrimStart();
         bool isMatch = lineLabel.Equals(label, StringComparison.OrdinalIgnoreCase);
 

@@ -62,7 +62,52 @@ public sealed class ProjectPageViewModelTests : IDisposable
         Assert.Equal(Samples.Projects[0].ReachableChatCount, countBefore);
         Assert.Equal(0, page.ReachableChatCount);
         Assert.NotEqual(hintBefore, page.ReachableChatsHint);
-        Assert.True(page.IsNobodyReachable);
+        Assert.True(page.IsTaskUnseen);
+    }
+
+    [Theory(DisplayName = "Рядок «Оркестратор» каже, хто отримає задачу (X44)")]
+    [InlineData(OrchestratorState.None, "Не призначено: задачу отримає чат, що працював останнім")]
+    [InlineData(OrchestratorState.Reachable, "На зв'язку")]
+    [InlineData(OrchestratorState.Unreachable, "Чат закрито, задачі чекають на нього")]
+    public async Task OrchestratorText_WhenStateVaries(OrchestratorState state, string expected)
+    {
+        ProjectSummary project = Samples.Projects[0] with { Orchestrator = state };
+        _desktop.SetProjects(project);
+
+        ProjectPageViewModel page = await OpenPageAsync();
+
+        Assert.Equal(expected, page.OrchestratorText);
+    }
+
+    [Theory(DisplayName = "Підказка про чати правдива з оркестратором: будиться він, а закритого інші не замінять (X44)")]
+    [InlineData(OrchestratorState.None, 1, "що працював останнім")]
+    [InlineData(OrchestratorState.None, 0, "ніхто не побачить")]
+    [InlineData(OrchestratorState.Reachable, 1, "розбудить оркестратора")]
+    [InlineData(OrchestratorState.Unreachable, 1, "побачить лише оркестратор")]
+    [InlineData(OrchestratorState.Unreachable, 0, "побачить лише оркестратор")]
+    public async Task ReachableChatsHint_WhenOrchestratorVaries(OrchestratorState state, int reachableCount, string expected)
+    {
+        ProjectSummary project = Samples.Projects[0] with { Orchestrator = state, ReachableChatCount = reachableCount };
+        _desktop.SetProjects(project);
+
+        ProjectPageViewModel page = await OpenPageAsync();
+
+        Assert.Contains(expected, page.ReachableChatsHint, StringComparison.Ordinal);
+    }
+
+    [Theory(DisplayName = "Попередження — лише коли нову задачу зараз ніхто не побачить")]
+    [InlineData(OrchestratorState.None, 1, false)]
+    [InlineData(OrchestratorState.None, 0, true)]
+    [InlineData(OrchestratorState.Reachable, 1, false)]
+    [InlineData(OrchestratorState.Unreachable, 1, true)]
+    public async Task IsTaskUnseen_WhenOrchestratorVaries(OrchestratorState state, int reachableCount, bool expected)
+    {
+        ProjectSummary project = Samples.Projects[0] with { Orchestrator = state, ReachableChatCount = reachableCount };
+        _desktop.SetProjects(project);
+
+        ProjectPageViewModel page = await OpenPageAsync();
+
+        Assert.Equal(expected, page.IsTaskUnseen);
     }
 
     [Fact(DisplayName = "Розбудити нікого, але чат нещодавно працював: попередження немає, видно, коли він звертався")]
@@ -77,7 +122,7 @@ public sealed class ProjectPageViewModelTests : IDisposable
 
         ProjectPageViewModel page = await OpenPageAsync();
 
-        Assert.False(page.IsNobodyReachable);
+        Assert.False(page.IsTaskUnseen);
         Assert.Contains($"{minutes}", page.RecentChatsText, StringComparison.Ordinal);
     }
 

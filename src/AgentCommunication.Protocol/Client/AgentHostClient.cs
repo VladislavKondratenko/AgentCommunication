@@ -31,6 +31,11 @@ internal sealed class AgentHostClient : IAgentHost
         return _client.ExecuteAsync(ProtocolMethod.SendReply, request, cancellationToken);
     }
 
+    public ValueTask SetOrchestratorAsync(OrchestratorRequest request, CancellationToken cancellationToken)
+    {
+        return _client.ExecuteAsync(ProtocolMethod.SetOrchestrator, request, cancellationToken);
+    }
+
     public ValueTask<IReadOnlyList<Claim>> GetActiveClaimsAsync(AgentSession session, CancellationToken cancellationToken)
     {
         return _client.GetAsync<AgentSession, IReadOnlyList<Claim>>(

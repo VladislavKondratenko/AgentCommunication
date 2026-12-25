@@ -1,6 +1,6 @@
 using AgentCommunication.Domain.Claims;
 
-namespace AgentCommunication.Cli.Features.Claims.Shared;
+namespace AgentCommunication.Cli.Features.Shared.Claims;
 
 /// <summary>Показує чужі заявки й перетини, відокремивши текст їхніх авторів (A5).</summary>
 internal interface IClaimFormatter

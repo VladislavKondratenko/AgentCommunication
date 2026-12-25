@@ -5,6 +5,7 @@ using AgentCommunication.Desktop.Features.Shared.Dialogs;
 using AgentCommunication.Desktop.Tests.Mocks;
 using AgentCommunication.Domain.Connection;
 using AgentCommunication.Domain.Errors;
+using AgentCommunication.Domain.Projects;
 using NSubstitute;
 
 namespace AgentCommunication.Desktop.Tests.Screens;
@@ -67,6 +68,8 @@ internal static class ScreenOpener
             ScreenKind.GroupConversionError => FailConversionAsync(desktop),
             ScreenKind.ProjectNearLimit => OpenPageAsync(() => desktop.Navigator.OpenProject(Samples.Journal)),
             ScreenKind.ProjectPaused => OpenPageAsync(() => desktop.Navigator.OpenProject(Samples.Research)),
+            ScreenKind.ProjectOrchestrator => SetOrchestratorAsync(desktop, OrchestratorState.Reachable),
+            ScreenKind.ProjectOrchestratorClosed => SetOrchestratorAsync(desktop, OrchestratorState.Unreachable),
             ScreenKind.GroupChange => OpenPageAsync(() => desktop.Navigator.OpenGroupChange(Samples.Bookstore)),
             ScreenKind.UpdateAvailable => FindUpdateAsync(desktop),
             ScreenKind.UpdateFailed => FailUpdateAsync(desktop),
@@ -86,6 +89,13 @@ internal static class ScreenOpener
     {
         ConnectionStatus status = new() { State = state, ErrorText = errorText };
         desktop.SetStatus(status);
+        await desktop.Monitor.FetchAsync(CancellationToken.None);
+    }
+
+    private static async ValueTask SetOrchestratorAsync(DesktopFixture desktop, OrchestratorState state)
+    {
+        ProjectSummary project = Samples.Projects[0] with { Orchestrator = state };
+        desktop.SetProjects(project);
         await desktop.Monitor.FetchAsync(CancellationToken.None);
     }
 

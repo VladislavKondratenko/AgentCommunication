@@ -1,11 +1,44 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:frames="using:AgentCommunication.Desktop.Features.Shared.Frames"
         xmlns:controls="using:AgentCommunication.Desktop.Controls">
   <Style Selector="Window">
     <Setter Property="FontFamily" Value="fonts:Inter#Inter, Segoe UI, San Francisco, sans-serif" />
     <Setter Property="FontSize" Value="14" />
     <Setter Property="Background" Value="{DynamicResource GroundBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+  </Style>
+  <!-- Заголовок вікна — прозора смуга 32 поверх вмісту; класи вікна ставить WindowFrame. -->
+  <Style Selector="frames|TitleBar">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Window.title-bar frames|TitleBar">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="StackPanel.window-buttons">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Window.own-buttons StackPanel.window-buttons">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="Window.title-bar :is(Control).page">
+    <Setter Property="Margin" Value="0,32,0,0" />
+  </Style>
+  <Style Selector="Border.side">
+    <Setter Property="Background" Value="{DynamicResource SideBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
+    <Setter Property="Padding" Value="12,16,12,12" />
+  </Style>
+  <!-- macOS: ліворуч угорі рідні кольорові кнопки, вміст бічної панелі починається під ними. -->
+  <Style Selector="Window.native-buttons.title-bar Border.side">
+    <Setter Property="Padding" Value="12,44,12,12" />
+  </Style>
+  <Style Selector="StackPanel.dialog">
+    <Setter Property="Margin" Value="24" />
+  </Style>
+  <Style Selector="Window.title-bar StackPanel.dialog">
+    <Setter Property="Margin" Value="24,40,24,24" />
   </Style>
   <!-- Фокус клавіатури малюють самі теми елементів (:focus-visible): накладна рамка Avalonia виходила нульового розміру. -->
   <Style Selector=":is(Control)">

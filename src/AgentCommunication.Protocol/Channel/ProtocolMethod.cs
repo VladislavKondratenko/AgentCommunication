@@ -25,4 +25,5 @@ internal enum ProtocolMethod
     GetOwnClaims = 20,
     ConvertGroup = 21,
     StopOutdated = 22,
+    SetOrchestrator = 23,
 }

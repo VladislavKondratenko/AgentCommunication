@@ -8,7 +8,7 @@ public sealed class MarkupParserTests
     private readonly MarkupParser _parser = new();
 
     [Theory(DisplayName = "Виділене стає жирним, зірочки зникають, межі вказують саме на нього")]
-    [InlineData("**Можна.**\r\n\r\n- DTO вільні", "Можна.\n\n- DTO вільні", "Можна.")]
+    [InlineData("**Можна.**\r\n\r\n- DTO вільні", "Можна.\n\n• DTO вільні", "Можна.")]
     [InlineData("🤖 **так**, а **ні** потім", "🤖 так, а ні потім", "так|ні")]
     [InlineData("(**API**)", "(API)", "API")]
     public void Parse_WhenTextIsMarked(string source, string expectedText, string expectedParts)
@@ -30,6 +30,7 @@ public sealed class MarkupParserTests
     [InlineData("**не закрито")]
     [InlineData("**два\nрядки**")]
     [InlineData("****")]
+    [InlineData("5 - 3 і -x\n-y")]
     public void Parse_WhenStarsAreNotMarkup(string source)
     {
         StyledText result = _parser.Parse(source);

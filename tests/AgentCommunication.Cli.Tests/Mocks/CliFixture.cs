@@ -31,6 +31,9 @@ internal sealed class CliFixture
         _environment.ProgramPath.Returns(ProgramPath);
         _environment.FindVariable(AgentSessionProvider.SessionVariable).Returns(SessionId);
         SetLanguage(Ukrainian);
+        SetOwnClaims();
+        SetActiveClaims();
+        SetNewMessages();
 
         _services.AddCli();
         _services.AddSingleton(Host);
@@ -64,6 +67,11 @@ internal sealed class CliFixture
         Host.GetOwnClaimsAsync(Session, Arg.Any<CancellationToken>()).Returns(claims);
     }
 
+    public void SetActiveClaims(params IReadOnlyList<Claim> claims)
+    {
+        Host.GetActiveClaimsAsync(Session, Arg.Any<CancellationToken>()).Returns(claims);
+    }
+
     public void RemoveSessionVariable()
     {
         _environment.FindVariable(AgentSessionProvider.SessionVariable).Returns((string?)null);
@@ -71,13 +79,18 @@ internal sealed class CliFixture
 
     public void SetLinkVariables(string? address, string? token)
     {
-        _environment.FindVariable(SessionLinkProvider.AddressVariable).Returns(address);
-        _environment.FindVariable(SessionLinkProvider.TokenVariable).Returns(token);
+        _environment.FindVariable(SessionLink.AddressVariable).Returns(address);
+        _environment.FindVariable(SessionLink.TokenVariable).Returns(token);
     }
 
     public void SetExpiredTimeLimits()
     {
-        _services.AddSingleton<TimeProvider>(new ExpiredTimeProvider());
+        SetTimeProvider(new ExpiredTimeProvider());
+    }
+
+    public void SetTimeProvider(TimeProvider timeProvider)
+    {
+        _services.AddSingleton(timeProvider);
     }
 
     public void SetHostConfigurationError(Exception exception)

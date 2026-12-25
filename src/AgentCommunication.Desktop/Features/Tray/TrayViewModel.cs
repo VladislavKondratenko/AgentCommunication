@@ -1,5 +1,6 @@
 using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Desktop.Features.Shared.Languages;
+using AgentCommunication.Desktop.Resources;
 using AgentCommunication.Domain.Connection;
 using AgentCommunication.Protocol.Window;
 
@@ -8,8 +9,6 @@ namespace AgentCommunication.Desktop.Features.Tray;
 /// <summary>Стан значка й спільна пауза; працює й тоді, коли вікно сховане.</summary>
 internal sealed class TrayViewModel : HostScreenViewModel
 {
-    private const string ProductName = "AgentCommunication";
-
     private readonly IWindowHost _host;
     private readonly IHostMonitor _monitor;
 
@@ -32,7 +31,7 @@ internal sealed class TrayViewModel : HostScreenViewModel
     }
 
     public HostSetting<bool> PauseForAll { get; }
-    public string ToolTipText => $"{ProductName} — {TrayStateText.Format(_snapshot)}";
+    public string ToolTipText => $"{Product.Name} — {TrayStateText.Format(_snapshot)}";
     public bool CanPauseForAll => _snapshot.Connection?.State == ConnectionState.Connected && _snapshot.Projects.Count > 0;
 
     public void ClearError() => ReportActionError(null);

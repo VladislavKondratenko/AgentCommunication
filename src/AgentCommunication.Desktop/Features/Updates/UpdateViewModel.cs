@@ -117,7 +117,7 @@ internal sealed class UpdateViewModel : ObservableObject
         SetProgress(Downloaded);
 
         // Скачане вже перевірено: зупиняти агентів раніше означало б лишити їх без зв'язку через обрив завантаження.
-        await _versionKeeper.StopOutdatedAsync(Version, cancellationToken);
+        await _versionKeeper.StopForUpdateAsync(Version, cancellationToken);
         _client.ApplyAndRestart();
     }
 

@@ -1,4 +1,5 @@
 using AgentCommunication.Host.Features.Claims.Close;
+using AgentCommunication.Host.Features.Claims.Dialog;
 using AgentCommunication.Host.Features.Claims.History;
 using AgentCommunication.Host.Features.Claims.Reply;
 using AgentCommunication.Host.Features.Claims.Sending;
@@ -18,6 +19,7 @@ internal static class Registrations
         services.AddSingleton<IGroupHistory, GroupHistory>();
         services.AddSingleton<IClaimCatalog, ClaimCatalog>();
         services.AddSingleton<ISentMessageLog, SentMessageLog>();
+        services.AddSingleton<IDialogLimiter, DialogLimiter>();
         services.AddSingleton<IAgentMessenger, AgentMessenger>();
         services.AddSingleton<IOverlapReader, OverlapReader>();
         services.AddSingleton<IClaimSubmitter, ClaimSubmitter>();

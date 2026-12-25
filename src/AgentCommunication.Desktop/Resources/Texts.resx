@@ -232,13 +232,31 @@
     <value>Chats within reach</value>
   </data>
   <data name="ReachableChatsHint" xml:space="preserve">
-    <value>A task from the group wakes the one that worked last</value>
+    <value>Your task from the group wakes the one that worked last</value>
   </data>
   <data name="ReachableChatsNone" xml:space="preserve">
     <value>Nobody will see a new task: open a Claude Code chat and write to it</value>
   </data>
   <data name="ReachableChatsBusy" xml:space="preserve">
     <value>The chat cannot be woken: it will see a task at its next step. A newer version of Claude Code will help</value>
+  </data>
+  <data name="ReachableChatsOrchestrator" xml:space="preserve">
+    <value>Your task from the group wakes the orchestrator</value>
+  </data>
+  <data name="ReachableChatsWaiting" xml:space="preserve">
+    <value>Only the orchestrator will see a new task: open its chat and write to it</value>
+  </data>
+  <data name="Orchestrator" xml:space="preserve">
+    <value>Orchestrator</value>
+  </data>
+  <data name="OrchestratorReachable" xml:space="preserve">
+    <value>Within reach</value>
+  </data>
+  <data name="OrchestratorUnreachable" xml:space="preserve">
+    <value>The chat is closed, tasks wait for it</value>
+  </data>
+  <data name="OrchestratorNone" xml:space="preserve">
+    <value>Not set: the chat that worked last gets a task</value>
   </data>
   <data name="RecentChats" xml:space="preserve">
     <value>Working recently: {0}, last seen {1} min ago</value>
@@ -398,6 +416,33 @@
   </data>
   <data name="LanguageSystem" xml:space="preserve">
     <value>Same as system</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="ThemeHint" xml:space="preserve">
+    <value>For this window</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="WindowMinimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="WindowMaximize" xml:space="preserve">
+    <value>Maximize</value>
+  </data>
+  <data name="WindowRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="WindowClose" xml:space="preserve">
+    <value>Close</value>
   </data>
   <data name="SignInNeeded" xml:space="preserve">
     <value>Sign-in needed</value>

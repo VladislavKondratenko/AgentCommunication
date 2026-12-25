@@ -10,7 +10,7 @@ namespace AgentCommunication.Host.Tests.Features.Delivery.Wake;
 
 public sealed class WakeWorkerTests : IAsyncLifetime
 {
-    private static readonly TimeSpan CheckPeriod = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan CheckPeriod = TimeSpan.FromSeconds(10);
 
     private readonly FakeTimeProvider _time = new();
     private readonly IChatWaker _waker = Substitute.For<IChatWaker>();
@@ -61,7 +61,7 @@ public sealed class WakeWorkerTests : IAsyncLifetime
         Assert.True(elapsed < CheckPeriod);
     }
 
-    [Fact(DisplayName = "Без змін працівник усе одно перевіряє листи й канали, але не частіше ніж раз на 30 секунд")]
+    [Fact(DisplayName = "Без змін працівник усе одно перевіряє листи й канали, але не частіше ніж раз на 10 секунд")]
     public async Task Execute_WhenNothingChanges()
     {
         const int expectedCount = 2;

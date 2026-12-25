@@ -13,6 +13,7 @@ internal static class Texts
 
     public static string Claims_ClaimNotFound => GetText(nameof(Claims_ClaimNotFound));
     public static string Claims_ConnectionFailed => GetText(nameof(Claims_ConnectionFailed));
+    public static string Claims_DialogFinished => GetText(nameof(Claims_DialogFinished));
     public static string Claims_HistoryNotRead => GetText(nameof(Claims_HistoryNotRead));
     public static string Claims_NotConnected => GetText(nameof(Claims_NotConnected));
     public static string Claims_OwnedByOtherUser => GetText(nameof(Claims_OwnedByOtherUser));
@@ -20,7 +21,9 @@ internal static class Texts
     public static string Claims_ReplyIsClosing => GetText(nameof(Claims_ReplyIsClosing));
     public static string Claims_StateBroken => GetText(nameof(Claims_StateBroken));
     public static string Claims_StillConnecting => GetText(nameof(Claims_StillConnecting));
+    public static string Delivery_OrchestratorTaken => GetText(nameof(Delivery_OrchestratorTaken));
     public static string Delivery_ProjectNotFound => GetText(nameof(Delivery_ProjectNotFound));
+    public static string Delivery_WakeReminder => GetText(nameof(Delivery_WakeReminder));
     public static string Delivery_WakeSignal => GetText(nameof(Delivery_WakeSignal));
     public static string DailyLimitTooSmall => GetText(nameof(DailyLimitTooSmall));
     public static string GroupAlreadyUsed => GetText(nameof(GroupAlreadyUsed));

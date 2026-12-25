@@ -3,6 +3,7 @@ using AgentCommunication.Protocol.Channel;
 using AgentCommunication.Protocol.Client;
 using AgentCommunication.Protocol.Languages;
 using AgentCommunication.Protocol.Server;
+using AgentCommunication.Protocol.Updates;
 using AgentCommunication.Protocol.Window;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -11,11 +12,13 @@ namespace AgentCommunication.Protocol;
 
 public static class Registrations
 {
-    /// <summary>IAgentHost, IWindowHost та IHostControl через канал, ILanguagePreference; фоновий процес піднімається за першої потреби.</summary>
+    /// <summary>IAgentHost, IWindowHost та IHostControl через канал, ILanguagePreference та IUpdateMark; фоновий процес піднімається за першої потреби.</summary>
     public static IServiceCollection AddProtocolClient(this IServiceCollection services)
     {
         services.TryAddSingleton(_ => BuildChannelOptions());
         services.TryAddSingleton<ILanguagePreference, LanguagePreference>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<IUpdateMark, UpdateMark>();
         services.AddSingleton<IHostLauncher, HostLauncher>();
         services.AddSingleton<IChannelConnector, ChannelConnector>();
         services.AddSingleton<IChannelClient, ChannelClient>();

@@ -1,3 +1,4 @@
+using AgentCommunication.Host.Features.Claims;
 using AgentCommunication.Host.Features.Claims.History;
 using AgentCommunication.Telegram;
 
@@ -25,17 +26,34 @@ internal sealed class LetterCleaner : ILetterCleaner
     public DeliveryState RemoveObsolete(DeliveryState state, IReadOnlyCollection<long> groupIds)
     {
         DateTimeOffset oldest = _timeProvider.GetUtcNow() - HistoryWindow.Length;
+        IReadOnlyList<AgentChat> orchestrators =
+        [
+            .. state.Orchestrators.Where(x => groupIds.Contains(x.GroupId) && IsSeenSince(state, x, oldest)),
+        ];
+        HashSet<long> orchestratedIds = [.. orchestrators.Select(x => x.GroupId)];
         DeliveryState cleaned = new()
         {
+            Orchestrators = orchestrators,
             Positions = [.. state.Positions.Where(x => groupIds.Contains(x.GroupId))],
             Chats = [.. state.Chats.Where(x => groupIds.Contains(x.Chat.GroupId))],
-            Letters = [.. state.Letters.Where(x => groupIds.Contains(x.GroupId) && x.Content.Message.SentAt >= oldest)],
+            Letters =
+            [
+                .. state.Letters
+                    .Where(x => groupIds.Contains(x.GroupId) && x.Content.Message.SentAt >= oldest)
+                    .Where(x => x.IsForOrchestrator() is false || orchestratedIds.Contains(x.GroupId)),
+            ],
         };
 
         // Той самий об'єкт означає «без змін»: інакше файл переписувався б кожні кілька секунд.
         bool isUnchanged = cleaned.Positions.Count == state.Positions.Count
             && cleaned.Chats.Count == state.Chats.Count
+            && cleaned.Orchestrators.Count == state.Orchestrators.Count
             && cleaned.Letters.Count == state.Letters.Count;
         return isUnchanged ? state : cleaned;
+    }
+
+    private static bool IsSeenSince(DeliveryState state, AgentChat chat, DateTimeOffset oldest)
+    {
+        return state.Chats.Any(x => x.Chat == chat && x.LastSeenAt >= oldest);
     }
 }

@@ -9,4 +9,6 @@ internal sealed record class ReachableChat
     public required AgentChat Chat { get; init; }
     public required SessionLink Link { get; init; }
     public required DateTimeOffset LastSeenAt { get; init; }
+    /// <summary>Скільки разів поспіль канал не відповів.</summary>
+    public int FailureCount { get; init; }
 }

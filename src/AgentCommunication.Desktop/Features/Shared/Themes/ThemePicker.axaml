@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Shared.Themes"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
+             xmlns:controls="using:AgentCommunication.Desktop.Controls"
+             x:Class="AgentCommunication.Desktop.Features.Shared.Themes.ThemePicker"
+             x:DataType="vm:ThemePickerViewModel">
+  <StackPanel Orientation="Horizontal" Spacing="6">
+    <controls:LineIcon Width="16" Height="16" Foreground="{DynamicResource SoftBrush}" Data="{StaticResource ThemeIcon}" />
+    <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding SelectedOption}"
+              AutomationProperties.Name="{x:Static texts:Texts.Theme}">
+      <ComboBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:ThemeOption">
+          <TextBlock Text="{Binding Title}" />
+        </DataTemplate>
+      </ComboBox.ItemTemplate>
+    </ComboBox>
+  </StackPanel>
+</UserControl>

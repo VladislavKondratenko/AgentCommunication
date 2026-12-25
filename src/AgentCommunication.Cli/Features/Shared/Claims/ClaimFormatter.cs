@@ -3,7 +3,7 @@ using AgentCommunication.Cli.Features.Shared.ForeignText;
 using AgentCommunication.Cli.Resources;
 using AgentCommunication.Domain.Claims;
 
-namespace AgentCommunication.Cli.Features.Claims.Shared;
+namespace AgentCommunication.Cli.Features.Shared.Claims;
 
 internal sealed class ClaimFormatter : IClaimFormatter
 {

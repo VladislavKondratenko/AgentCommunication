@@ -44,6 +44,11 @@ internal sealed class CommandGuide : ICommandGuide
         return BuildLine(CommandNames.Inbox, sessionId, string.Empty);
     }
 
+    public string BuildOrchestratorLine(string sessionId)
+    {
+        return BuildLine(CommandNames.Orchestrator, sessionId, string.Empty);
+    }
+
     private string BuildLine(string command, string sessionId, string arguments)
     {
         return $"{_programCall} {command} {SessionOption.Name} {sessionId} {arguments}".TrimEnd();

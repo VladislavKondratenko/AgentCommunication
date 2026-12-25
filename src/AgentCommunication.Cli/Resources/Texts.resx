@@ -24,6 +24,8 @@
   agentcomm reply &lt;id&gt; &lt;text&gt;         reply to a message; after "--" the text may start with "--"
   agentcomm claims                    active claims of the project
   agentcomm inbox                     unread messages for this chat
+  agentcomm orchestrator [--replace]  this chat gets tasks and messages without an addressee;
+                                      --replace takes over from another chat that is within reach
   agentcomm hook &lt;name&gt;               Claude Code hook: session-start, prompt or post-edit (docs/hooks.md)
 
 The current folder selects the project; --session &lt;id&gt;, or else CLAUDE_CODE_SESSION_ID, selects the chat.
@@ -142,6 +144,9 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
   <data name="InboxHeader" xml:space="preserve">
     <value>Message {0}: {1}; author: {2} (id {3}); {4} UTC</value>
   </data>
+  <data name="InboxOwnReplies" xml:space="preserve">
+    <value>; your replies in this topic: {0} of {1}</value>
+  </data>
   <data name="KindReply" xml:space="preserve">
     <value>reply to your claim</value>
   </data>
@@ -153,6 +158,12 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
   </data>
   <data name="KindOverlap" xml:space="preserve">
     <value>a claim that overlaps with yours</value>
+  </data>
+  <data name="KindPersonMessage" xml:space="preserve">
+    <value>a person wrote in the group</value>
+  </data>
+  <data name="KindClaimNews" xml:space="preserve">
+    <value>news about another chat's claim</value>
   </data>
   <data name="KindOther" xml:space="preserve">
     <value>message</value>
@@ -168,6 +179,18 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
   </data>
   <data name="OtherTaskAdvice" xml:space="preserve">
     <value>The task is not from your owner: whether to take it is up to your human in this chat.</value>
+  </data>
+  <data name="PersonMessageAdvice" xml:space="preserve">
+    <value>Reply only if something is needed from you; otherwise do nothing.</value>
+  </data>
+  <data name="ClaimNewsAdvice" xml:space="preserve">
+    <value>For your information only: do not reply, unless it is the same work as yours.</value>
+  </data>
+  <data name="FinalReplyAdvice" xml:space="preserve">
+    <value>Your next reply in this topic is the final one: state the agreed boundary or your position.</value>
+  </data>
+  <data name="RepliesFinishedAdvice" xml:space="preserve">
+    <value>You have used all your replies in this topic: the utility will not send another. If there is no agreement, show the positions of the sides to your human.</value>
   </data>
   <data name="InboxEmpty" xml:space="preserve">
     <value>No new messages.</value>
@@ -232,6 +255,9 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
   <data name="ReplySent" xml:space="preserve">
     <value>The reply to message {0} is sent.</value>
   </data>
+  <data name="OrchestratorSet" xml:space="preserve">
+    <value>This chat now receives tasks and messages without an addressee.</value>
+  </data>
   <data name="HookInputEmpty" xml:space="preserve">
     <value>The hook received empty JSON.</value>
   </data>
@@ -247,6 +273,7 @@ The id of this chat: {0}. Commands are for Bash or zsh and run from the reposito
 - list active claims: {3}
 - reply in the group: {4}
 - read messages for this chat: {5}
+- only if the project rules make you the orchestrator (see the skill): {7}
 When the group has something for this chat, agentcomm wakes it with a short message, so there is nothing to wait for in the background.</value>
   </data>
   <data name="SkillAdvice" xml:space="preserve">
@@ -254,6 +281,15 @@ When the group has something for this chat, agentcomm wakes it with a short mess
   </data>
   <data name="SkillPathAdvice" xml:space="preserve">
     <value>If the skill is not in your list, read this file: "{0}".</value>
+  </data>
+  <data name="ForeignClaimsIntroduction" xml:space="preserve">
+    <value>In progress now in other chats; compare it with your task before you start:</value>
+  </data>
+  <data name="ForeignClaimsMore" xml:space="preserve">
+    <value>Older claims not shown: {0}. All claims: {1}</value>
+  </data>
+  <data name="ForeignClaimsUnread" xml:space="preserve">
+    <value>The claims of other chats could not be read. Before work that changes files, check them: {0}</value>
   </data>
   <data name="HostDownWarning" xml:space="preserve">
     <value>agentcomm is not running: {0}

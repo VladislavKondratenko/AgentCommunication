@@ -8,6 +8,7 @@ internal interface ISentMessageLog
     public SentMessage? FindMessage(long groupId, long messageId);
     public IReadOnlyList<SentMessage> FindClaims(long groupId);
     public IReadOnlySet<long> FindClaimIds(AgentChat chat);
+    public IReadOnlySet<long> FindReplyIds(AgentChat chat);
 
     /// <summary>Збій запису на диск — виняток, але зв'язок уже діє в пам'яті й збережеться з наступним записом.</summary>
     public ValueTask AddAsync(SentMessage message, CancellationToken cancellationToken);

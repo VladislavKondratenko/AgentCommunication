@@ -3,6 +3,7 @@ using AgentCommunication.Host.Features.Claims;
 using AgentCommunication.Host.Features.Delivery.Inbox;
 using AgentCommunication.Protocol.Agents;
 using Microsoft.Extensions.Time.Testing;
+using NSubstitute;
 using Xunit;
 
 namespace AgentCommunication.Host.Tests.Features.Delivery.Inbox;
@@ -23,7 +24,10 @@ public sealed class DeliveryPlannerTests
     public DeliveryPlannerTests()
     {
         _reachableChats = new(_time);
-        _planner = new(_reachableChats, _time);
+        LetterRecipientFinder recipientFinder = new(_reachableChats, _time);
+        IOrchestratorLetterFilter letterFilter = Substitute.For<IOrchestratorLetterFilter>();
+        letterFilter.RemoveUnneeded(Arg.Any<DeliveryState>(), GroupId).Returns(call => call.Arg<DeliveryState>());
+        _planner = new(_reachableChats, recipientFinder, letterFilter, _time);
     }
 
     [Fact(DisplayName = "Перша задача — чатові, що звертався останнім, друга — іншому, третя лишається в черзі")]
@@ -108,11 +112,7 @@ public sealed class DeliveryPlannerTests
         OpenChats();
         Letter task = BuildTask(FirstId);
         DeliveryState state = _planner.AssignTasks(BuildState(task));
-        GroupMessage edited = task.Content.Message with { Text = newText, EditedAt = _time.GetUtcNow() };
-        InboxMessage editedContent = task.Content with { Message = edited };
-        Letter editedLetter = task with { Content = editedContent };
-        MessageBatch source = new() { GroupId = GroupId, Kind = MessageBatchKind.Edited, Messages = [edited] };
-        LetterBatch batch = new() { Source = source, Letters = [editedLetter] };
+        LetterBatch batch = BuildEdit(task, newText);
 
         DeliveryState renewed = _planner.PlaceBatch(state, batch);
 
@@ -129,6 +129,15 @@ public sealed class DeliveryPlannerTests
     private static DeliveryState BuildState(params Letter[] letters)
     {
         return new() { Letters = letters };
+    }
+
+    private LetterBatch BuildEdit(Letter task, string text)
+    {
+        GroupMessage edited = task.Content.Message with { Text = text, EditedAt = _time.GetUtcNow() };
+        InboxMessage editedContent = task.Content with { Message = edited };
+        Letter editedLetter = task with { Content = editedContent };
+        MessageBatch source = new() { GroupId = GroupId, Kind = MessageBatchKind.Edited, Messages = [edited] };
+        return new() { Source = source, Letters = [editedLetter] };
     }
 
     private Letter BuildTask(long messageId)
@@ -154,9 +163,14 @@ public sealed class DeliveryPlannerTests
     private void OpenChats()
     {
         TimeSpan pause = TimeSpan.FromSeconds(1);
-        SessionLink link = new() { Address = "address", Token = "token" };
-        _reachableChats.UpdateLink(BuildChat(Early), link);
+        OpenChat(Early);
         _time.Advance(pause);
-        _reachableChats.UpdateLink(BuildChat(Late), link);
+        OpenChat(Late);
+    }
+
+    private void OpenChat(string sessionId)
+    {
+        SessionLink link = new() { Address = sessionId, Token = "token" };
+        _reachableChats.UpdateLink(BuildChat(sessionId), link);
     }
 }

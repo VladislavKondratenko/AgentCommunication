@@ -41,10 +41,41 @@ public sealed class ScreenTests
             SetTheme(isDark);
 
             await ScreenOpener.OpenAsync(desktop, screen);
-            MainWindow window = new() { DataContext = desktop.Shell };
+            MainWindow window = desktop.BuildWindow();
             window.Show();
             Dispatcher.UIThread.RunJobs();
             string screenName = screen.ToString();
+            ScreenShots.Save(window, FormatName(screenName, language, isDark));
+
+            Assert.Empty(TextFit.FindCutTexts(window));
+            window.Close();
+        });
+    }
+
+    [Theory(DisplayName = "Сторінка проєкту вміщає написи й у найменшому вікні")]
+    [InlineData(ScreenKind.Project, LanguageChoice.Ukrainian, false)]
+    [InlineData(ScreenKind.Project, LanguageChoice.English, false)]
+    [InlineData(ScreenKind.Project, LanguageChoice.Ukrainian, true)]
+    [InlineData(ScreenKind.ProjectOrchestrator, LanguageChoice.Ukrainian, false)]
+    [InlineData(ScreenKind.ProjectOrchestrator, LanguageChoice.English, false)]
+    [InlineData(ScreenKind.ProjectOrchestratorClosed, LanguageChoice.Ukrainian, false)]
+    [InlineData(ScreenKind.ProjectOrchestratorClosed, LanguageChoice.English, false)]
+    public async Task OpenProject_WhenWindowIsSmallest_ShowsWholeTexts(ScreenKind screen, LanguageChoice language, bool isDark)
+    {
+        await HeadlessApp.RunAsync(async () =>
+        {
+            using DesktopFixture desktop = new();
+            await desktop.Languages.SelectAsync(language, CancellationToken.None);
+            desktop.Languages.Activate();
+            SetTheme(isDark);
+
+            await ScreenOpener.OpenAsync(desktop, screen);
+            MainWindow window = desktop.BuildWindow();
+            window.Width = window.MinWidth;
+            window.Height = window.MinHeight;
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            string screenName = $"{screen}Smallest";
             ScreenShots.Save(window, FormatName(screenName, language, isDark));
 
             Assert.Empty(TextFit.FindCutTexts(window));
@@ -73,6 +104,7 @@ public sealed class ScreenTests
             string screenName = isGroupConversion ? GroupConversionName : nameof(ConfirmationWindow);
 
             ConfirmationWindow window = new() { DataContext = request };
+            desktop.Frame.Apply(window, window.TopBar);
             window.Show();
             Dispatcher.UIThread.RunJobs();
             ScreenShots.Save(window, FormatName(screenName, language, isDark));

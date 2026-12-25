@@ -1,4 +1,7 @@
+using System.Collections.Concurrent;
+using AgentCommunication.Domain.Messages;
 using AgentCommunication.Host.Features.Claims;
+using AgentCommunication.Host.Features.Claims.Dialog;
 using AgentCommunication.Host.Features.Claims.Storage;
 using AgentCommunication.Protocol.Agents;
 using AgentCommunication.Telegram;
@@ -7,26 +10,52 @@ namespace AgentCommunication.Host.Features.Delivery.Inbox;
 
 internal sealed class ChatInbox : IChatInbox
 {
+    private readonly ConcurrentDictionary<AgentChat, int> _readingCounts = [];
     private readonly IStateStore<DeliveryState> _store;
     private readonly IDeliveryPlanner _planner;
     private readonly ILetterCleaner _cleaner;
     private readonly IReachableChats _reachableChats;
+    private readonly IOrchestratorAppointer _appointer;
+    private readonly IDialogLimiter _dialogLimiter;
 
     public ChatInbox(
         IStateStore<DeliveryState> store,
         IDeliveryPlanner planner,
         ILetterCleaner cleaner,
-        IReachableChats reachableChats)
+        IReachableChats reachableChats,
+        IOrchestratorAppointer appointer,
+        IDialogLimiter dialogLimiter)
     {
         _store = store;
         _planner = planner;
         _cleaner = cleaner;
         _reachableChats = reachableChats;
+        _appointer = appointer;
+        _dialogLimiter = dialogLimiter;
     }
 
     public ValueTask RegisterChatAsync(AgentChat chat, CancellationToken cancellationToken)
     {
         return _store.UpdateAsync(state => _planner.RegisterChat(state, chat), cancellationToken);
+    }
+
+    public async ValueTask SetOrchestratorAsync(
+        OrchestratorAppointment appointment, CancellationToken cancellationToken)
+    {
+        await _store.UpdateAsync(
+            state =>
+            {
+                DeliveryState seen = _planner.RegisterChat(state, appointment.Chat);
+                return _appointer.SetOrchestrator(seen, appointment);
+            },
+            cancellationToken);
+        // Задачі з черги тепер його: сигнал про них має піти одразу.
+        _reachableChats.PublishChange();
+    }
+
+    public AgentChat? FindOrchestrator(long groupId)
+    {
+        return _store.GetState().FindOrchestrator(groupId);
     }
 
     public async ValueTask AddBatchAsync(LetterBatch batch, CancellationToken cancellationToken)
@@ -53,19 +82,23 @@ internal sealed class ChatInbox : IChatInbox
         return _store.UpdateAsync(_planner.AssignTasks, cancellationToken);
     }
 
-    public IReadOnlyList<Letter> GetUnreadLetters()
+    public IReadOnlyList<Letter> GetWakingLetters()
     {
-        return _store.GetState().Letters;
+        DeliveryState state = _store.GetState();
+        return _planner.FindWakingLetters(state);
     }
 
     public async ValueTask<IReadOnlyList<InboxMessage>> ReadAsync(AgentChat chat, CancellationToken cancellationToken)
     {
         IReadOnlyList<Letter> letters = [];
+        IReadOnlyList<InboxMessage> messages = [];
         await _store.UpdateAsync(
             state =>
             {
                 DeliveryState seen = _planner.RegisterChat(state, chat);
-                letters = _planner.FindLetters(seen, chat);
+                letters = FindPortion(seen, chat);
+                // До запису: збій тут лишає листи непрочитаними.
+                messages = BuildMessages(letters, chat);
                 return letters.Count == 0 ? seen : seen with { Letters = [.. seen.Letters.Except(letters)] };
             },
             cancellationToken);
@@ -78,11 +111,45 @@ internal sealed class ChatInbox : IChatInbox
 
         if (letters.Count > 0)
         {
-            // Чат звільнився: у черзі може бути задача для нього.
+            CountReading(chat);
+            // Чат звільнився: у черзі може бути задача для нього, а у скриньці — решта листів.
             _reachableChats.PublishChange();
         }
 
-        return [.. letters.Select(x => x.Content)];
+        return messages;
+    }
+
+    public int CountReadings(AgentChat chat)
+    {
+        return _readingCounts.GetValueOrDefault(chat);
+    }
+
+    private IReadOnlyList<Letter> FindPortion(DeliveryState state, AgentChat chat)
+    {
+        IReadOnlyList<Letter> unread = _planner.FindLetters(state, chat);
+        return LetterPortion.SelectNext(unread);
+    }
+
+    private void CountReading(AgentChat chat)
+    {
+        _readingCounts.AddOrUpdate(chat, addValue: 1, (_, count) => count + 1);
+    }
+
+    // Оркестраторові могли дістатися кілька листів про ту саму заявку: по одному від кожного закритого чату.
+    private IReadOnlyList<InboxMessage> BuildMessages(IReadOnlyList<Letter> letters, AgentChat chat)
+    {
+        return
+        [
+            .. letters
+                .Select(x => x.Content)
+                .DistinctBy(x => x.Message.Id)
+                .Select(x => AgentMark.IsMarked(x.Message.Text) ? FillReplyCount(x, chat) : x),
+        ];
+    }
+
+    private InboxMessage FillReplyCount(InboxMessage message, AgentChat chat)
+    {
+        return message with { OwnReplyCount = _dialogLimiter.CountReplies(chat, message.Message.Id) };
     }
 
     // Чат уже не слухає, тож забране повертається: інакше лист зник би непрочитаним.

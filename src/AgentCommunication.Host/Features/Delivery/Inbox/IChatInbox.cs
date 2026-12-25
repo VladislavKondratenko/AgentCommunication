@@ -8,6 +8,10 @@ namespace AgentCommunication.Host.Features.Delivery.Inbox;
 internal interface IChatInbox
 {
     public ValueTask RegisterChatAsync(AgentChat chat, CancellationToken cancellationToken);
+
+    /// <summary>Робить чат оркестратором групи; роль в іншого чату на зв'язку — помилка OrchestratorTaken (X44).</summary>
+    public ValueTask SetOrchestratorAsync(OrchestratorAppointment appointment, CancellationToken cancellationToken);
+    public AgentChat? FindOrchestrator(long groupId);
     public ValueTask AddBatchAsync(LetterBatch batch, CancellationToken cancellationToken);
 
     /// <summary>Прибирає непрочитаний лист про видалене повідомлення.</summary>
@@ -16,12 +20,20 @@ internal interface IChatInbox
     /// <summary>Прибирає застарілі листи й усе про групи поза переліком, зокрема канали їхніх чатів.</summary>
     public ValueTask RemoveObsoleteAsync(IReadOnlyCollection<long> groupIds, CancellationToken cancellationToken);
 
-    /// <summary>Призначає задачі з черги досяжним чатам.</summary>
+    /// <summary>Призначає задачі власника з черги досяжним чатам.</summary>
     public ValueTask AssignTasksAsync(CancellationToken cancellationToken);
 
-    /// <summary>Усі непрочитані листи; нічого не забирає.</summary>
-    public IReadOnlyList<Letter> GetUnreadLetters();
+    /// <summary>
+    /// Непрочитані листи, заради яких варто будити чат, з адресатами, чинними зараз; нічого не забирає.
+    /// </summary>
+    public IReadOnlyList<Letter> GetWakingLetters();
 
-    /// <summary>Забирає непрочитане. Скасований виклик нічого не забирає.</summary>
+    /// <summary>
+    /// Забирає непрочитане, про одне повідомлення — один лист. Якщо все разом завелике для виводу хука, віддає
+    /// найважливіше, а решта чекає наступного читання. Скасований виклик нічого не забирає.
+    /// </summary>
     public ValueTask<IReadOnlyList<InboxMessage>> ReadAsync(AgentChat chat, CancellationToken cancellationToken);
+
+    /// <summary>Скільки разів від запуску процесу чат забирав листи.</summary>
+    public int CountReadings(AgentChat chat);
 }

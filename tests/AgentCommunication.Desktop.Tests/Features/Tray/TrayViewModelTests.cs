@@ -14,12 +14,12 @@ public sealed class TrayViewModelTests : IDisposable
     private readonly DesktopFixture _desktop = new();
 
     [Theory(DisplayName = "Підказка каже стан словом; пауза доступна лише після входу")]
-    [InlineData(ConnectionState.Connected, "AgentCommunication — Працює", true)]
-    [InlineData(ConnectionState.Connecting, "AgentCommunication — Підключення…", false)]
-    [InlineData(ConnectionState.Failed, "AgentCommunication — Немає зв'язку", false)]
-    [InlineData(ConnectionState.NoKey, "AgentCommunication — Потрібен вхід", false)]
-    [InlineData(ConnectionState.WaitingForQrScan, "AgentCommunication — Потрібен вхід", false)]
-    [InlineData(ConnectionState.WaitingForPassword, "AgentCommunication — Потрібен вхід", false)]
+    [InlineData(ConnectionState.Connected, "Agent Communication — Працює", true)]
+    [InlineData(ConnectionState.Connecting, "Agent Communication — Підключення…", false)]
+    [InlineData(ConnectionState.Failed, "Agent Communication — Немає зв'язку", false)]
+    [InlineData(ConnectionState.NoKey, "Agent Communication — Потрібен вхід", false)]
+    [InlineData(ConnectionState.WaitingForQrScan, "Agent Communication — Потрібен вхід", false)]
+    [InlineData(ConnectionState.WaitingForPassword, "Agent Communication — Потрібен вхід", false)]
     public async Task ToolTip_ShowsState(ConnectionState state, string expectedText, bool canPause)
     {
         TrayViewModel tray = _desktop.Tray;
@@ -39,7 +39,7 @@ public sealed class TrayViewModelTests : IDisposable
 
         await _desktop.Monitor.FetchAsync(CancellationToken.None);
 
-        Assert.Equal("AgentCommunication — Немає зв'язку", tray.ToolTipText);
+        Assert.Equal("Agent Communication — Немає зв'язку", tray.ToolTipText);
         Assert.False(tray.CanPauseForAll);
     }
 
@@ -57,7 +57,7 @@ public sealed class TrayViewModelTests : IDisposable
 
         await _desktop.Host.Received(1).UpdatePauseForAllAsync(true, Arg.Any<CancellationToken>());
         Assert.True(page.PauseForAll.Value);
-        Assert.Equal("AgentCommunication — На паузі", tray.ToolTipText);
+        Assert.Equal("Agent Communication — На паузі", tray.ToolTipText);
     }
 
     [Fact(DisplayName = "Пауза не збереглася: позначка повертається, а причина лишається до відкриття вікна")]

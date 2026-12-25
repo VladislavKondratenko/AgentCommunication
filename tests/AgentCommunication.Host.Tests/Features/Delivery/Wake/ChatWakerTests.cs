@@ -1,10 +1,7 @@
 using AgentCommunication.Domain.Messages;
-using AgentCommunication.Host.Features.Delivery.Inbox;
-using AgentCommunication.Host.Features.Delivery.Wake;
 using AgentCommunication.Host.Tests.Features.Claims.Mocks;
 using AgentCommunication.Host.Tests.Features.Delivery.Mocks;
 using AgentCommunication.Protocol.Agents;
-using Microsoft.Extensions.Logging;
 using Xunit;
 
 namespace AgentCommunication.Host.Tests.Features.Delivery.Wake;
@@ -46,7 +43,7 @@ public sealed class ChatWakerTests : IAsyncLifetime
         Assert.Single(received);
     }
 
-    [Fact(DisplayName = "Кілька листів одному чатові — один сигнал з усіма ідентифікаторами, про новий лист — окремий")]
+    [Fact(DisplayName = "Кілька листів — один сигнал з усіма ідентифікаторами; про новий лист — окремий, коли попередні прочитано")]
     public async Task Wake_WhenSeveralLetters()
     {
         SubmitClaimResult claim = await _sandbox.SubmitAsync(Chat, "src", _token);
@@ -54,6 +51,7 @@ public sealed class ChatWakerTests : IAsyncLifetime
         GroupMessage first = await PublishReplyAsync(claim.ClaimId);
         GroupMessage second = await PublishReplyAsync(claim.ClaimId);
         await _sandbox.SendSignalsAsync(_token);
+        await _sandbox.OpenChatAsync(Chat, _token);
         GroupMessage third = await PublishReplyAsync(claim.ClaimId);
 
         await _sandbox.SendSignalsAsync(_token);
@@ -95,26 +93,6 @@ public sealed class ChatWakerTests : IAsyncLifetime
         Assert.Empty(_sandbox.Messenger.Sent);
     }
 
-    [Fact(DisplayName = "Чат закрито: його канал прибрано, задачу з наступного проходу отримує інший, у журналі — без помилок")]
-    public async Task Wake_WhenChatIsClosed()
-    {
-        await _sandbox.OpenChatAsync(OtherChat, _token);
-        _sandbox.AdvanceTime(TimeSpan.FromMinutes(1));
-        await _sandbox.OpenChatAsync(Chat, _token);
-        _sandbox.Messenger.ClosedAddresses.Add(Chat);
-        await PublishTaskAsync();
-        Task change = _sandbox.GetService<IReachableChats>().GetNextChange();
-
-        await _sandbox.SendSignalsAsync(_token);
-        bool isPublished = change.IsCompleted;
-        await _sandbox.SendSignalsAsync(_token);
-
-        SentSignal signal = Assert.Single(_sandbox.Messenger.Sent);
-        Assert.Equal(OtherChat, signal.Address);
-        Assert.True(isPublished);
-        Assert.All(_sandbox.Log.Levels, x => Assert.Equal(LogLevel.Debug, x));
-    }
-
     [Fact(DisplayName = "Чат відкрили знову з новим каналом: про непрочитаний лист сигналимо ще раз")]
     public async Task Wake_WhenChatIsReopened()
     {
@@ -133,19 +111,33 @@ public sealed class ChatWakerTests : IAsyncLifetime
         Assert.Equal([Chat, newAddress], addresses);
     }
 
-    [Fact(DisplayName = "Перевірка каналів прибирає лише закриті чати й нічого не пише")]
-    public async Task RemoveClosedChats_KeepsOpenChats()
+    [Fact(DisplayName = "Чат прочитав порцію: про решту — новий сигнал, текст якого відрізняється від попереднього")]
+    public async Task Wake_WhenPortionIsRead()
     {
-        IReachableChats reachableChats = _sandbox.GetService<IReachableChats>();
-        await _sandbox.OpenChatAsync(Chat, _token);
-        await _sandbox.OpenChatAsync(OtherChat, _token);
-        _sandbox.Messenger.ClosedAddresses.Add(Chat);
+        const int messageLength = 4000;
+        string longText = new('а', messageLength);
+        await _sandbox.SetOrchestratorAsync(Chat, _token);
+        GroupMessage remark = _sandbox.Group.AddMessage(FakeGroup.OwnerId, longText);
+        await _sandbox.PublishAsync(remark, _token);
+        await _sandbox.SendSignalsAsync(_token);
+        GroupMessage task = _sandbox.Group.AddMessage(FakeGroup.OwnerId, $"#задача {longText}");
+        await _sandbox.PublishAsync(task, _token);
 
-        await _sandbox.GetService<IChatWaker>().RemoveClosedChatsAsync(_token);
+        IReadOnlyList<InboxMessage> portion = await _sandbox.OpenChatAsync(Chat, _token);
+        _sandbox.AdvanceTime(TimeSpan.FromMinutes(1));
+        await _sandbox.SendSignalsAsync(_token);
+        IReadOnlyList<InboxMessage> rest = await _sandbox.OpenChatAsync(Chat, _token);
 
-        ReachableChat remaining = Assert.Single(reachableChats.GetAll());
-        Assert.Equal(OtherChat, remaining.Chat.SessionId);
-        Assert.Empty(_sandbox.Messenger.Sent);
+        string expectedIds = $"(повідомлення {remark.Id})";
+        IEnumerable<string> texts = _sandbox.Messenger.Sent.Select(x => x.Text).Distinct();
+        InboxMessage first = Assert.Single(portion);
+        InboxMessage second = Assert.Single(rest);
+        Assert.Equal(task, first.Message);
+        Assert.Equal(remark, second.Message);
+        Assert.Collection(
+            texts,
+            x => Assert.Contains(expectedIds, x, StringComparison.Ordinal),
+            x => Assert.Contains(expectedIds, x, StringComparison.Ordinal));
     }
 
     private async ValueTask<GroupMessage> PublishTaskAsync()

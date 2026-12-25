@@ -51,21 +51,80 @@ public sealed class ReachableChatsTests
         Assert.True(repeated.IsCompleted);
     }
 
-    [Fact(DisplayName = "Збій старого каналу не прибирає нового, який чат уже встиг дати")]
-    public void RemoveLink_WhenChatHasNewLink()
+    [Fact(DisplayName = "Збої старого каналу не рахуються новому, який чат уже встиг дати")]
+    public void AddFailure_WhenChatHasNewLink()
     {
         _chats.UpdateLink(_chat, Link);
         ReachableChat old = Assert.Single(_chats.GetAll());
+        _chats.AddFailure(old);
+        ReachableChat failed = Assert.Single(_chats.GetAll());
         _chats.UpdateLink(_chat, NewLink);
+
+        _chats.AddFailure(failed);
+        _chats.AddFailure(old);
+
         ReachableChat current = Assert.Single(_chats.GetAll());
+        Assert.Equal(0, current.FailureCount);
+    }
 
-        _chats.RemoveLink(old);
-        bool isKept = _chats.IsReachable(_chat);
-        _chats.RemoveLink(current);
-        bool isReachable = _chats.IsReachable(_chat);
+    [Fact(DisplayName = "Канал прибирає друга невдача поспіль; звернення чату з тим самим каналом ліку не обнуляє")]
+    public void AddFailure_WhenRepeated()
+    {
+        _chats.UpdateLink(_chat, Link);
+        ReachableChat first = Assert.Single(_chats.GetAll());
+        _chats.AddFailure(first);
+        _chats.UpdateLink(_chat, Link);
+        ReachableChat second = Assert.Single(_chats.GetAll());
+        Task change = _chats.GetNextChange();
 
-        Assert.True(isKept);
-        Assert.False(isReachable);
+        _chats.AddFailure(second);
+
+        Assert.False(_chats.IsReachable(_chat));
+        Assert.True(change.IsCompleted);
+    }
+
+    [Fact(DisplayName = "Успіх між невдачами обнуляє лік: чат лишається досяжним")]
+    public void ResetFailures_BetweenFailures()
+    {
+        _chats.UpdateLink(_chat, Link);
+        ReachableChat first = Assert.Single(_chats.GetAll());
+        _chats.AddFailure(first);
+        ReachableChat second = Assert.Single(_chats.GetAll());
+
+        _chats.ResetFailures(second);
+        ReachableChat third = Assert.Single(_chats.GetAll());
+        _chats.AddFailure(third);
+
+        Assert.True(_chats.IsReachable(_chat));
+    }
+
+    [Fact(DisplayName = "Перевірка й сигнал, що не вдалися одночасно, — одна невдача: ноутбук міг щойно прокинутися")]
+    public void AddFailure_WhenAttemptsAreSimultaneous()
+    {
+        _chats.UpdateLink(_chat, Link);
+        ReachableChat attempted = Assert.Single(_chats.GetAll());
+
+        _chats.AddFailure(attempted);
+        _chats.AddFailure(attempted);
+
+        Assert.True(_chats.IsReachable(_chat));
+    }
+
+    [Fact(DisplayName = "Наступник — лише чат із тією самою адресою, навіть якщо попередній канал уже прибрано")]
+    public void IsSuccessor_ComparesLastAddress()
+    {
+        AgentChat cleared = BuildChat("cleared", GroupId);
+        AgentChat other = BuildChat("other", GroupId);
+        _chats.UpdateLink(_chat, Link);
+        _chats.UpdateLink(_chat, null);
+        _chats.UpdateLink(cleared, Link);
+        _chats.UpdateLink(other, NewLink);
+
+        bool isClearedSuccessor = _chats.IsSuccessor(_chat, cleared);
+        bool isOtherSuccessor = _chats.IsSuccessor(_chat, other);
+
+        Assert.True(isClearedSuccessor);
+        Assert.False(isOtherSuccessor);
     }
 
     [Fact(DisplayName = "Чати групи — від найсвіжішого, за однакового часу — за ідентифікатором; чужих немає")]
@@ -83,6 +142,24 @@ public sealed class ReachableChatsTests
         IEnumerable<string> actual = _chats.FindInGroup(GroupId).Select(x => x.Chat.SessionId);
 
         Assert.Equal(expected, actual);
+    }
+
+    [Fact(DisplayName = "Після /clear та сама адреса має нову сесію: старої немає в жодній групі, інші чати лишаються")]
+    public void UpdateLink_WhenSessionIsReplaced()
+    {
+        const string newSession = "new";
+        AgentChat elsewhere = BuildChat("chat", OtherGroupId);
+        AgentChat replacing = BuildChat(newSession, GroupId);
+        AddChat("neighbor", GroupId);
+        _chats.UpdateLink(_chat, Link);
+        _chats.UpdateLink(elsewhere, Link);
+        bool wasReachable = _chats.IsReachable(_chat);
+
+        _chats.UpdateLink(replacing, Link);
+
+        IEnumerable<string> remaining = _chats.GetAll().Select(x => x.Chat.SessionId);
+        Assert.True(wasReachable);
+        Assert.Equal(["neighbor", newSession], remaining);
     }
 
     [Fact(DisplayName = "Групи поза переліком зникають, решта лишається")]
@@ -110,6 +187,7 @@ public sealed class ReachableChatsTests
     private void AddChat(string sessionId, long groupId)
     {
         AgentChat chat = BuildChat(sessionId, groupId);
-        _chats.UpdateLink(chat, Link);
+        SessionLink link = BuildLink(sessionId);
+        _chats.UpdateLink(chat, link);
     }
 }

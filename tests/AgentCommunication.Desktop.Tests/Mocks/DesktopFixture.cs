@@ -1,7 +1,9 @@
 using AgentCommunication.Desktop.Features.Login;
 using AgentCommunication.Desktop.Features.Shared.Dialogs;
+using AgentCommunication.Desktop.Features.Shared.Frames;
 using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Desktop.Features.Shared.Languages;
+using AgentCommunication.Desktop.Features.Shared.Themes;
 using AgentCommunication.Desktop.Features.Shell;
 using AgentCommunication.Desktop.Features.Tray;
 using AgentCommunication.Desktop.Features.Updates;
@@ -11,6 +13,7 @@ using AgentCommunication.Domain.Connection;
 using AgentCommunication.Domain.Errors;
 using AgentCommunication.Domain.Projects;
 using AgentCommunication.Protocol.Languages;
+using AgentCommunication.Protocol.Updates;
 using AgentCommunication.Protocol.Window;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -30,7 +33,10 @@ internal sealed class DesktopFixture : IDisposable
         services.AddSingleton(Host);
         services.AddSingleton(HostControl);
         services.AddSingleton(UpdateClient);
+        services.AddSingleton(UpdateMark);
         services.AddSingleton<ILanguagePreference>(Language);
+        services.AddSingleton<IThemePreference>(Theme);
+        services.AddSingleton(Platform);
         services.AddSingleton<TimeProvider>(Time);
         services.AddSingleton(FolderPicker);
         services.AddSingleton(ConfirmationDialog);
@@ -52,7 +58,10 @@ internal sealed class DesktopFixture : IDisposable
     public IWindowHost Host { get; } = Substitute.For<IWindowHost>();
     public IHostControl HostControl { get; } = Substitute.For<IHostControl>();
     public IUpdateClient UpdateClient { get; } = Substitute.For<IUpdateClient>();
+    public IUpdateMark UpdateMark { get; } = Substitute.For<IUpdateMark>();
     public FakeLanguagePreference Language { get; } = new();
+    public FakeThemePreference Theme { get; } = new();
+    public IWindowPlatform Platform { get; } = Substitute.For<IWindowPlatform>();
     public FakeTimeProvider Time { get; } = new();
     public IFolderPicker FolderPicker { get; } = Substitute.For<IFolderPicker>();
     public IConfirmationDialog ConfirmationDialog { get; } = Substitute.For<IConfirmationDialog>();
@@ -63,11 +72,22 @@ internal sealed class DesktopFixture : IDisposable
     public IMainWindowPresenter Presenter => _provider.GetRequiredService<IMainWindowPresenter>();
     public ShellViewModel Shell => _provider.GetRequiredService<ShellViewModel>();
     public UpdateViewModel Update => _provider.GetRequiredService<UpdateViewModel>();
+    public IHostVersionKeeper VersionKeeper => _provider.GetRequiredService<IHostVersionKeeper>();
     public LoginViewModel Login => _provider.GetRequiredService<LoginViewModel>();
     public WorkspaceViewModel Workspace => _provider.GetRequiredService<WorkspaceViewModel>();
     public IWorkspaceNavigator Navigator => _provider.GetRequiredService<IWorkspaceNavigator>();
     public ILanguageSwitcher Languages => _provider.GetRequiredService<ILanguageSwitcher>();
+    public IThemeSwitcher Themes => _provider.GetRequiredService<IThemeSwitcher>();
+    public IWindowFrame Frame => _provider.GetRequiredService<IWindowFrame>();
     public IHostMonitor Monitor => _provider.GetRequiredService<IHostMonitor>();
+
+    // Так само, як App: заголовок вікна залежить від підставної системи.
+    public MainWindow BuildWindow()
+    {
+        MainWindow window = new() { DataContext = Shell };
+        Frame.Apply(window, window.TopBar);
+        return window;
+    }
 
     public void SetStatus(ConnectionStatus status)
     {

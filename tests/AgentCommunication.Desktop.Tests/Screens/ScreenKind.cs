@@ -27,4 +27,6 @@ public enum ScreenKind
     GroupConversionError = 21,
     UpdateAvailable = 22,
     UpdateFailed = 23,
+    ProjectOrchestrator = 24,
+    ProjectOrchestratorClosed = 25,
 }

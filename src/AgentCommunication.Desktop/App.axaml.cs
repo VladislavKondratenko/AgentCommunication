@@ -1,4 +1,6 @@
+using AgentCommunication.Desktop.Features.Shared.Frames;
 using AgentCommunication.Desktop.Features.Shared.Hosting;
+using AgentCommunication.Desktop.Features.Shared.Themes;
 using AgentCommunication.Desktop.Features.Shell;
 using AgentCommunication.Desktop.Features.Shell.Instances;
 using AgentCommunication.Desktop.Features.Tray;
@@ -31,13 +33,23 @@ internal sealed partial class App : Application
         {
             // Не за останнім вікном: меню значка у Windows — теж вікно.
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
-            desktop.MainWindow = new MainWindow { DataContext = _services.GetRequiredService<ShellViewModel>() };
+            desktop.MainWindow = BuildMainWindow();
             desktop.Startup += (_, _) => StartWatching();
             desktop.Exit += (_, _) => _closing.Cancel();
             BindTray(desktop, desktop.MainWindow);
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private MainWindow BuildMainWindow()
+    {
+        // До появи вікна: інакше воно блимнуло б темою системи.
+        _services.GetRequiredService<IThemeSwitcher>().Activate();
+
+        MainWindow window = new() { DataContext = _services.GetRequiredService<ShellViewModel>() };
+        _services.GetRequiredService<IWindowFrame>().Apply(window, window.TopBar);
+        return window;
     }
 
     private void BindTray(IClassicDesktopStyleApplicationLifetime desktop, Window window)

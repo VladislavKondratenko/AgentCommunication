@@ -70,6 +70,7 @@ sh tools/install.sh
 | `agentcomm reply <id> <текст>` | відповідає на повідомлення в групі |
 | `agentcomm claims` | показує чинні заявки проєкту |
 | `agentcomm inbox` | показує непрочитані повідомлення для цього чату |
+| `agentcomm orchestrator` | чат каже, що він оркестратор проєкту: задачі й повідомлення без адресата йдуть йому; `--replace` — замінити іншого, що на зв'язку |
 | `agentcomm hook <назва>` | хук Claude Code: `session-start`, `prompt`, `post-edit` — [docs/hooks.md](docs/hooks.md) |
 
 - `--context` — одне-два речення для людей: що зараз не так і що дасть робота (X40). Без нього заявка теж надсилається.

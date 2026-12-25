@@ -18,31 +18,35 @@ public sealed class ClaimMessageFormatterTests
         string expected = string.Join(
             '\n',
             "Беру: вихід учасника із сім'ї",
-            "Контекст: зараз людину прибирає лише власник",
-            "Зона: src/Services/Families, web/src/pages/Family",
-            "Гілка: feature/leave-family",
-            "Контракти: БД Families, API",
-            "Рішення: X63, X64",
-            "ROADMAP: 1.3");
+            string.Empty,
+            "💡 Контекст: зараз людину прибирає лише власник",
+            string.Empty,
+            "📂 Зона: src/Services/Families, web/src/pages/Family",
+            "🌿 Гілка: feature/leave-family",
+            "🔌 Контракти: БД Families, API",
+            "📌 Рішення: X63, X64",
+            "🎯 ROADMAP: 1.3");
 
         string text = _formatter.FormatClaim(details).Text;
 
         Assert.Equal(expected, text);
     }
 
-    [Theory(DisplayName = "Жирний — рядок «Беру», цитата — усе від зони; контекст лишається звичайним текстом")]
-    [InlineData("")]
-    [InlineData("навіщо це")]
-    public void FormatClaim_WhenStyled(string context)
+    [Theory(DisplayName = "Жирні — «Беру» й назви полів, курсив — контекст, цитата — усе від зони")]
+    [InlineData("", "")]
+    [InlineData("навіщо це", "💡 Контекст: навіщо це")]
+    public void FormatClaim_WhenStyled(string context, string expectedItalic)
     {
         ClaimDetails details = ClaimFactory.BuildDetails("src/Foo") with { Context = context };
 
         StyledText claim = _formatter.FormatClaim(details);
 
-        string bold = ReadPart(claim, MessageStyle.Bold);
-        string quote = ReadPart(claim, MessageStyle.Quote);
-        Assert.Equal($"Беру: {details.Summary}", bold);
-        Assert.StartsWith("Зона: src/Foo\nГілка: ", quote, StringComparison.Ordinal);
+        string bold = ReadParts(claim, MessageStyle.Bold);
+        string italic = ReadParts(claim, MessageStyle.Italic);
+        string quote = ReadParts(claim, MessageStyle.Quote);
+        Assert.Equal($"Беру: {details.Summary}|📂 Зона:|🌿 Гілка:", bold);
+        Assert.Equal(expectedItalic, italic);
+        Assert.StartsWith("📂 Зона: src/Foo\n🌿 Гілка: ", quote, StringComparison.Ordinal);
         Assert.EndsWith(quote, claim.Text, StringComparison.Ordinal);
     }
 
@@ -138,12 +142,12 @@ public sealed class ClaimMessageFormatterTests
         string text = _formatter.FormatClaim(details).Text;
         string[] lines = text.Split('\n');
 
-        Assert.Contains("Зона: src/Foo", lines);
+        Assert.Contains("📂 Зона: src/Foo", lines);
     }
 
-    [Theory(DisplayName = "Закриття складається одним словом")]
-    [InlineData(ClaimClosingKind.Done, "Готово")]
-    [InlineData(ClaimClosingKind.Withdrawn, "Знято")]
+    [Theory(DisplayName = "Закриття — емоджі й одне слово")]
+    [InlineData(ClaimClosingKind.Done, "✅ Готово")]
+    [InlineData(ClaimClosingKind.Withdrawn, "🚫 Знято")]
     public void FormatClosing_WhenKindIsKnown(ClaimClosingKind kind, string expected)
     {
         string text = _formatter.FormatClosing(kind).Text;
@@ -162,11 +166,13 @@ public sealed class ClaimMessageFormatterTests
         Assert.Equal(ErrorCode.InvalidInput, exception.Code);
     }
 
-    private static string ReadPart(StyledText text, MessageStyle style)
+    private static string ReadParts(StyledText text, MessageStyle style)
     {
-        MessageSpan span = Assert.Single(text.Spans, x => x.Style == style);
+        IEnumerable<string> parts = text.Spans
+            .Where(x => x.Style == style)
+            .Select(x => text.Text.Substring(x.Offset, x.Length));
 
-        return text.Text.Substring(span.Offset, span.Length);
+        return string.Join('|', parts);
     }
 
     private static ClaimDetails BuildFullDetails()

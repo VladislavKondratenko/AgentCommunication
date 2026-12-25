@@ -1,5 +1,6 @@
 using AgentCommunication.Domain.Messages;
 using AgentCommunication.Host.Features.Claims;
+using AgentCommunication.Host.Features.Claims.Dialog;
 using AgentCommunication.Host.Features.Claims.Storage;
 using AgentCommunication.Host.Features.Delivery.Inbox;
 using AgentCommunication.Host.Tests.Features.Claims.Mocks;
@@ -40,7 +41,13 @@ public sealed class ChatInboxTests : IAsyncLifetime
         });
         ILetterCleaner cleaner = _sandbox.GetService<ILetterCleaner>();
         IStateStore<DeliveryState> store = _sandbox.GetService<IStateStore<DeliveryState>>();
-        ChatInbox cancelingInbox = new(store, cancelingPlanner, cleaner, _sandbox.GetService<IReachableChats>());
+        ChatInbox cancelingInbox = new(
+            store,
+            cancelingPlanner,
+            cleaner,
+            _sandbox.GetService<IReachableChats>(),
+            _sandbox.GetService<IOrchestratorAppointer>(),
+            _sandbox.GetService<IDialogLimiter>());
         GroupMessage task = await PublishTaskAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(

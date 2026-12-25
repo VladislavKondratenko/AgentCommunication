@@ -8,6 +8,7 @@ public interface IAgentHost
     public ValueTask<SubmitClaimResult> SubmitClaimAsync(SubmitClaimRequest request, CancellationToken cancellationToken);
     public ValueTask CloseClaimAsync(CloseClaimRequest request, CancellationToken cancellationToken);
     public ValueTask SendReplyAsync(ReplyRequest request, CancellationToken cancellationToken);
+    public ValueTask SetOrchestratorAsync(OrchestratorRequest request, CancellationToken cancellationToken);
     public ValueTask<IReadOnlyList<Claim>> GetActiveClaimsAsync(AgentSession session, CancellationToken cancellationToken);
     public ValueTask<IReadOnlyList<Claim>> GetOwnClaimsAsync(AgentSession session, CancellationToken cancellationToken);
     public ValueTask<IReadOnlyList<InboxMessage>> ReadNewMessagesAsync(AgentSession session, CancellationToken cancellationToken);

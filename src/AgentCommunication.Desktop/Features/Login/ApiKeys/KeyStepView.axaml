@@ -4,6 +4,7 @@
              xmlns:texts="using:AgentCommunication.Desktop.Resources"
              xmlns:controls="using:AgentCommunication.Desktop.Controls"
              xmlns:languages="using:AgentCommunication.Desktop.Features.Shared.Languages"
+             xmlns:themes="using:AgentCommunication.Desktop.Features.Shared.Themes"
              x:Class="AgentCommunication.Desktop.Features.Login.ApiKeys.KeyStepView"
              x:DataType="vm:KeyStepViewModel">
   <Border Classes="panel wizard">
@@ -75,10 +76,13 @@
           </StackPanel>
         </StackPanel>
       </StackPanel>
-      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+      <StackPanel Orientation="Horizontal" Spacing="24" Margin="0,0,0,12">
+        <languages:LanguagePicker Classes="quiet" DataContext="{Binding LanguagePicker}" />
+        <themes:ThemePicker Classes="quiet" DataContext="{Binding ThemePicker}" />
+      </StackPanel>
+      <Grid ColumnDefinitions="Auto,*,Auto">
         <Button Classes="quiet edge-left" Content="{x:Static texts:Texts.Back}" Command="{Binding ReturnCommand}" IsVisible="{Binding CanReturn}" />
-        <languages:LanguagePicker Grid.Column="1" Classes="quiet" DataContext="{Binding LanguagePicker}" />
-        <Button Grid.Column="3" Classes="primary" MinWidth="112" IsDefault="True" Content="{x:Static texts:Texts.Next}" Command="{Binding SubmitCommand}" />
+        <Button Grid.Column="2" Classes="primary" MinWidth="112" IsDefault="True" Content="{x:Static texts:Texts.Next}" Command="{Binding SubmitCommand}" />
       </Grid>
     </StackPanel>
   </Border>

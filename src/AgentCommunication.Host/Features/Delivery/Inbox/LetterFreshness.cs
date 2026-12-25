@@ -25,12 +25,17 @@ internal static class LetterFreshness
         return current != known && MessageVersion.IsOutdated(current, known) is false;
     }
 
-    /// <summary>Про перетин кожен чат має власний лист: хто свій уже прочитав, вдруге його не отримує.</summary>
+    /// <summary>
+    /// Про перетин кожен чат має власний лист: хто свій уже прочитав, вдруге його не отримує. Якщо ж досі це була новина для
+    /// оркестратора, перетин з'явився щойно, і його листів ще ніхто не читав.
+    /// </summary>
     public static bool IsRenewal(Letter letter, IReadOnlyList<Letter> obsolete)
     {
         bool isPersonal = letter.Content.Kind is InboxMessageKind.OverlappingClaim;
         return obsolete
             .Where(x => x.Content.Message.Id == letter.Content.Message.Id)
-            .Any(x => isPersonal is false || x.SessionId == letter.SessionId);
+            .Any(previous => isPersonal is false
+                || previous.SessionId == letter.SessionId
+                || previous.Content.Kind is InboxMessageKind.ClaimNews);
     }
 }

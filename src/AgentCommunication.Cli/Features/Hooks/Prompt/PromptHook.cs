@@ -2,6 +2,7 @@ using AgentCommunication.Cli.Features.Hooks.Contract;
 using AgentCommunication.Cli.Features.Shared.Inbox;
 using AgentCommunication.Cli.Features.Shared.Sessions;
 using AgentCommunication.Domain.Claims;
+using AgentCommunication.Domain.Errors;
 using AgentCommunication.Protocol.Agents;
 
 namespace AgentCommunication.Cli.Features.Hooks.Prompt;
@@ -41,11 +42,11 @@ internal sealed class PromptHook : IHook
         SessionLink? link = _linkProvider.FindLink();
         AgentSession session = input.MapToAgentSession(link);
         // Повідомлення читаються останніми: прочитане зникає з черги, і збій після читання його загубив би.
-        IReadOnlyList<Claim> ownClaims = await _host.GetOwnClaimsAsync(session, cancellationToken);
+        bool isClaimMissing = await IsClaimMissingAsync(session, cancellationToken);
         IReadOnlyList<InboxMessage> messages = await _host.ReadNewMessagesAsync(session, cancellationToken);
 
         List<string> parts = [];
-        if (ownClaims.Count == 0)
+        if (isClaimMissing)
         {
             string reminder = _reminderBuilder.BuildReminder(session.SessionId);
             parts.Add(reminder);
@@ -58,5 +59,19 @@ internal sealed class PromptHook : IHook
         }
 
         return parts.Count == 0 ? null : string.Join(LineBreak, parts);
+    }
+
+    private async ValueTask<bool> IsClaimMissingAsync(AgentSession session, CancellationToken cancellationToken)
+    {
+        try
+        {
+            IReadOnlyList<Claim> ownClaims = await _host.GetOwnClaimsAsync(session, cancellationToken);
+            return ownClaims.Count == 0;
+        }
+        catch (DomainException exception) when (exception.Code is ErrorCode.NotConnected)
+        {
+            // Без зв'язку власні заявки невідомі, тож пропозиції немає, а отримані раніше повідомлення однаково потрібні.
+            return false;
+        }
     }
 }

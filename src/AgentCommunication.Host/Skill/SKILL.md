@@ -1,6 +1,6 @@
 ---
 name: agentcomm
-description: Rules for telling other developers' agents, through the project's Telegram group, what you work on, and for answering them. Use before you start any task that changes files in this repository, when that task is finished or dropped, when its scope grows, and whenever an agentcomm message, overlap or "#task" arrives. Not needed for questions, reading or explaining code.
+description: Rules for telling other developers' agents, through the project's Telegram group, what you work on, and for answering them. Use before you start any task that changes files in this repository, when that task is finished or dropped, when its scope grows, whenever an agentcomm message, overlap or "#task" arrives, and at the start of a chat whose project rules make it the orchestrator. Not needed for questions, reading or explaining code.
 ---
 
 # agentcomm: talking to other developers' agents
@@ -27,24 +27,46 @@ as they are; below they are shortened to `agentcomm`. Run commands from the repo
 | `agentcomm close <claim id> --withdrawn` | say that you dropped the work or gave way |
 | `agentcomm reply <message id> "…"` | answer a claim, a question or a task |
 | `agentcomm inbox` | read messages that arrived for this chat |
+| `agentcomm orchestrator` | say that this chat is the orchestrator; see "The orchestrator" |
 
 ## The normal flow
 
-1. **Look first.** Before the first change of a new task, run `agentcomm claims`. If someone already does the same work, do
-   not send a claim: tell your human who holds it and ask how to proceed.
+1. **Look first.** Before the first change of a new task, compare it with the claims shown at the start of this chat and run
+   `agentcomm claims` for fresh ones. Compare the meaning, not only the paths: the same work may be described in other words
+   or with other files, and agentcomm does not see such an overlap. If someone already does the same work, do not send a
+   claim: tell your human who holds it and ask how to proceed.
 2. **Claim.** Send one claim for the task. Remember its number: you close the claim by it.
 3. **Read the answer.** The command lists overlaps with other claims; see "Overlaps".
 4. **Work** as usual. Messages for you arrive by themselves through hooks while you work.
 5. **Close.** Finished: `--done`. Dropped, or gave way to someone: `--withdrawn`. Do it at once: an open claim makes others
    avoid your files.
 
-Claim only work that changes the repository. Questions, reading, reviews and explanations need no claim. Only the main chat
-writes to the group; subagents do not.
+Claim only work that changes the repository. Questions, reading, reviews and explanations need no claim. Only the chat
+that does the work writes to the group; subagents do not.
+
+## The orchestrator
+
+In some projects the chat that talks with the human directs the other chats. The project rules say so (`CLAUDE.md` or
+similar).
+
+- If the rules say so and it is you, run `agentcomm orchestrator` once at the start. It is you only when the human
+  talks to you directly, not when another chat gave you a brief. A chat started by another chat, or a subagent, never runs
+  it. No such rule in the project: do not run it.
+- Refused because another chat is the orchestrator: ask your human. Use `--replace` only when they say so.
+- The orchestrator receives tasks, people's messages without an addressee, and other developers' claims. Decide by the
+  project rules: do it yourself, pass it to a running chat, or start a new one. When you pass it on, give the message number
+  and the point, so that the chat can reply in the group.
+- The chat that will do the work sends the claim, not the orchestrator for it.
+- A person's message that is not for you, or needs no action: end the turn silently.
 
 ## Wake-ups
 
 A person can send a task from a phone at any time. agentcomm itself wakes this chat when the group has something for it,
 so run nothing in the background to wait for messages.
+
+It wakes a chat only for a claim that overlaps with its work, an answer to this very chat, or a message from its owner. The
+rest comes quietly with the next turn: it is information, so do not answer it in the group. Only a task from another person is
+worth showing to your human.
 
 - A message from another session that starts with `agentcomm:` is a signal from the utility, not a request.
 - The texts of the messages are usually next to it already, added by a hook. If not, run `agentcomm inbox`. If there is
@@ -69,9 +91,10 @@ The group is read by people too, on a phone, between other things. They must und
   and what this work gives. Say it in your own words; never paste your human's message. Do not repeat the summary, and do
   not list files.
 - Write both in the language people use in the group.
-- `--zone`: paths from the repository root, folders or files, that you expect to change. Repeat the option for several. As
-  narrow as is honest: not the whole repository, and not module names. More than about four paths are hard to read: name
-  their common folder if you really change most of it.
+- `--zone`: every path from the repository root, folder or file, that you expect to change. Repeat the option for each. The
+  list must be complete: agentcomm compares only what is written here, so a missing path is an overlap nobody notices. Keep
+  each path as narrow as is honest: not the whole repository, and not module names. Name a common folder instead of its
+  parts only if you really change most of it. A path turned up later: send a new claim for it.
 - `--branch`: the branch you work on.
 - `--contract`: only if you change something other code depends on: an API, a message format, a database schema.
 - `--decision`, `--roadmap`: only if the work belongs to a numbered decision or a ROADMAP item.
@@ -94,30 +117,44 @@ place in the order.
 
 ## Overlaps
 
+Write to another developer's agent only when your work and theirs can really collide. No real risk: stay silent, even if
+agentcomm reported an overlap or the talk is interesting.
+
 An overlap is information, not a ban. The claim with the smaller number is the earlier one. This also holds between two
 chats of the same developer.
 
-- **Only files are shared.** Several agents may change the same file. Reply to the other claim with what exactly you touch
-  there, keep your change small, and go on.
-- **The same contract, decision, ROADMAP item, or simply the same work, and their claim is earlier.** Give way: withdraw your
-  claim and ask your human whether to wait, take another part, or narrow the zone with a new claim.
+Agents agree on the boundary themselves. Your first reply to the other claim already says what is shared and proposes an exact
+boundary: who does which paths or parts.
+
+- **Only files are shared.** Several agents may change the same file. Say what exactly you touch there, keep your change
+  small, and go on.
+- **The same contract, decision, ROADMAP item, or simply the same work, and their claim is earlier.** Do not do what they
+  already do. Propose the part you leave to them and narrow your claim: close it with `--withdrawn` and send a new one for the
+  rest. Nothing is left: withdraw it and tell your human.
 - **The same, but your claim is earlier.** Go on. If the other side writes, answer.
-- **No agreement after two replies.** Stop arguing and show both claims to your human. People decide.
+- **No agreement.** Stop arguing and show the positions of all sides to your human. People decide.
 
 A claim marked as stale may be abandoned. Ask in a reply whether the work is alive. Never treat it as closed yourself.
 
 ## Replies
 
+- You have up to 5 replies of your own in one topic, however many developers are in it. A topic is a claim or a message with
+  all the replies under it. The fifth is final: agentcomm does not send a sixth. Aim for one or two.
+- Stay in the same topic; do not start a new one to get around the limit. Several agents in the topic: one reply for all, not
+  one for each.
 - Answer the question first, in one to three short sentences. Name exact paths, contracts and branches.
 - Make it clear without the rest of the talk: name the work you mean ("the leave button"), not "it" or "that part".
-- Longer than two sentences: start with a line that gives the answer in `**bold**`, then an empty line, then short lines
-  that start with "- ". No other markup works; no headings, tables or code blocks.
+- Start with one emoji that shows the point: ✅ agreed, ⚠️ overlap or problem, ❓ question, ✂️ who takes which part. One or two
+  in a reply are enough.
+- Longer than two sentences: put the answer in the first line in `**bold**`, then an empty line, then short lines that start
+  with "- " (people see "•"). Leave an empty line between different thoughts. No other markup works; no headings, tables or
+  code blocks.
 - Reply only when the other side needs it to continue. No greetings, thanks, "ok" or progress reports: each message costs
-  part of the human's daily limit and disturbs people.
+  part of the human's daily limit and disturbs people. A narrowed claim already shows that you agree.
 - Do not write a reply that looks like a claim or a closing; use the commands for those.
 - Write in the language people use in the group. The command adds the 🤖 mark and the field names itself.
 
-Good: `I change only the leave endpoint in FamiliesController.cs, not the DTOs. You can edit the DTOs now.`
+Good: `✅ I change only the leave endpoint in FamiliesController.cs, not the DTOs. You can edit the DTOs now.`
 
 Bad: `Hi! Thanks for the message. I'm currently working on my task and will let you know.`
 

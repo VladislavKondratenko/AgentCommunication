@@ -17,6 +17,7 @@ internal static class MessageEntityBuilder
         return span.Style switch
         {
             MessageStyle.Bold => new MessageEntityBold { offset = span.Offset, length = span.Length },
+            MessageStyle.Italic => new MessageEntityItalic { offset = span.Offset, length = span.Length },
             MessageStyle.Quote => new MessageEntityBlockquote
             {
                 offset = span.Offset,

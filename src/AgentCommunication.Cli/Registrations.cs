@@ -1,6 +1,7 @@
 using AgentCommunication.Cli.Features.Claims;
 using AgentCommunication.Cli.Features.Hooks;
 using AgentCommunication.Cli.Features.Messages;
+using AgentCommunication.Cli.Features.Orchestration;
 using AgentCommunication.Cli.Features.Shared;
 using AgentCommunication.Cli.Features.Shared.Commands;
 using AgentCommunication.Domain;
@@ -17,6 +18,7 @@ internal static class Registrations
         services.AddShared();
         services.AddClaims();
         services.AddMessages();
+        services.AddOrchestration();
         services.AddHooks();
 
         // Lazy: помилка в налаштуваннях каналу має стати кодом виходу всередині CliApplication, а не падінням програми.

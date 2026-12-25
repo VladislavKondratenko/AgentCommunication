@@ -1,6 +1,7 @@
 using AgentCommunication.Desktop.Features.Shared.Dialogs;
 using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Desktop.Features.Shared.Languages;
+using AgentCommunication.Desktop.Features.Shared.Themes;
 using AgentCommunication.Desktop.Resources;
 using AgentCommunication.Domain.Connection;
 using AgentCommunication.Protocol.Window;
@@ -11,7 +12,6 @@ namespace AgentCommunication.Desktop.Features.Login.ApiKeys;
 internal sealed class KeyStepViewModel : LoginStepViewModel
 {
     // Назви для форми my.telegram.org погодила людина; їх не перекладаємо.
-    private const string AppTitleValue = "AgentCommunication";
     private const string ShortNameValue = "agentcomm";
 
     private static readonly Uri KeyPageAddress = new("https://my.telegram.org/apps");
@@ -34,7 +34,8 @@ internal sealed class KeyStepViewModel : LoginStepViewModel
         ILinkOpener linkOpener,
         IClipboardWriter clipboard,
         ILoginEntrySelector entrySelector,
-        LanguagePickerViewModel languagePicker)
+        LanguagePickerViewModel languagePicker,
+        ThemePickerViewModel themePicker)
         : base(runner)
     {
         _host = host;
@@ -43,7 +44,8 @@ internal sealed class KeyStepViewModel : LoginStepViewModel
         _linkOpener = linkOpener;
         _entrySelector = entrySelector;
         LanguagePicker = languagePicker;
-        AppTitle = new(AppTitleValue, clipboard, runner);
+        ThemePicker = themePicker;
+        AppTitle = new(Product.Name, clipboard, runner);
         ShortName = new(ShortNameValue, clipboard, runner);
         OpenKeyPageCommand = new(OpenKeyPageAsync);
         SubmitCommand = new(SubmitAsync);
@@ -51,6 +53,7 @@ internal sealed class KeyStepViewModel : LoginStepViewModel
     }
 
     public LanguagePickerViewModel LanguagePicker { get; }
+    public ThemePickerViewModel ThemePicker { get; }
     public CopyableValueViewModel AppTitle { get; }
     public CopyableValueViewModel ShortName { get; }
     public AsyncCommand OpenKeyPageCommand { get; }

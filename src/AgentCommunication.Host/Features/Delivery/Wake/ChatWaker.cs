@@ -1,6 +1,8 @@
 using System.Globalization;
+using AgentCommunication.Host.Features.Claims;
 using AgentCommunication.Host.Features.Delivery.Inbox;
 using AgentCommunication.Host.Resources;
+using AgentCommunication.Protocol.Agents;
 using AgentCommunication.Protocol.Languages;
 using Microsoft.Extensions.Logging;
 
@@ -10,10 +12,9 @@ internal sealed class ChatWaker : IChatWaker
 {
     private const string IdSeparator = ", ";
 
-    // Лише в пам'яті: ключ містить токен каналу, а після перезапуску каналів усе одно ще немає.
-    private readonly HashSet<SignaledLetter> _signaled = [];
     private readonly IChatInbox _inbox;
     private readonly IReachableChats _reachableChats;
+    private readonly ISignalSchedule _schedule;
     private readonly ISessionMessenger _messenger;
     private readonly ILanguagePreference _language;
     private readonly ILogger<ChatWaker> _logger;
@@ -21,12 +22,14 @@ internal sealed class ChatWaker : IChatWaker
     public ChatWaker(
         IChatInbox inbox,
         IReachableChats reachableChats,
+        ISignalSchedule schedule,
         ISessionMessenger messenger,
         ILanguagePreference language,
         ILogger<ChatWaker> logger)
     {
         _inbox = inbox;
         _reachableChats = reachableChats;
+        _schedule = schedule;
         _messenger = messenger;
         _language = language;
         _logger = logger;
@@ -35,18 +38,25 @@ internal sealed class ChatWaker : IChatWaker
     public async ValueTask SendSignalsAsync(CancellationToken cancellationToken)
     {
         await _inbox.AssignTasksAsync(cancellationToken);
-        IReadOnlyList<Letter> letters = _inbox.GetUnreadLetters();
-        _signaled.RemoveWhere(x => letters.Any(letter => IsAbout(x, letter)) is false);
+        IReadOnlyList<ReachableChat> chats = _reachableChats.GetAll();
+        _schedule.RemoveClosedChats(chats);
+        IReadOnlyList<WakeSignal> signals =
+        [
+            .. BuildMails(chats).Select(_schedule.FindDueSignal).OfType<WakeSignal>(),
+        ];
 
         // Мову людина могла змінити у вікні вже після запуску процесу.
         CultureInfo.CurrentUICulture = _language.Culture;
-        IReadOnlyList<WakeSignal> signals = BuildSignals(letters);
         IEnumerable<Task<bool>> sending = signals.Select(x => SendAsync(x, cancellationToken).AsTask());
         bool[] outcomes = await Task.WhenAll(sending);
 
         foreach ((WakeSignal signal, bool isSent) in signals.Zip(outcomes))
         {
-            SaveOutcome(signal, isSent);
+            SaveOutcome(signal.Recipient, isSent);
+            if (isSent)
+            {
+                _schedule.AddSent(signal);
+            }
         }
     }
 
@@ -58,51 +68,24 @@ internal sealed class ChatWaker : IChatWaker
 
         foreach ((ReachableChat chat, bool isAlive) in chats.Zip(outcomes))
         {
-            if (isAlive is false)
-            {
-                RemoveChat(chat);
-            }
+            SaveOutcome(chat, isAlive);
         }
     }
 
-    private static bool IsAbout(SignaledLetter signaled, Letter letter)
+    private IReadOnlyList<ChatMail> BuildMails(IReadOnlyList<ReachableChat> chats)
     {
-        return letter.GroupId == signaled.Chat.GroupId
-            && letter.SessionId == signaled.Chat.SessionId
-            && letter.Content.Message.Id == signaled.MessageId;
-    }
-
-    private static SignaledLetter BuildSignaled(ReachableChat chat, long messageId)
-    {
-        return new() { Chat = chat.Chat, Link = chat.Link, MessageId = messageId };
-    }
-
-    private IReadOnlyList<WakeSignal> BuildSignals(IReadOnlyList<Letter> letters)
-    {
-        List<WakeSignal> signals = [];
-        foreach (ReachableChat chat in _reachableChats.GetAll())
-        {
-            IReadOnlyList<long> messageIds = FindNewMessages(letters, chat);
-            if (messageIds.Count > 0)
-            {
-                WakeSignal signal = new() { Recipient = chat, MessageIds = messageIds };
-                signals.Add(signal);
-            }
-        }
-
-        return signals;
-    }
-
-    private IReadOnlyList<long> FindNewMessages(IReadOnlyList<Letter> letters, ReachableChat chat)
-    {
+        // Лік читань — раніше за листи: чат, що прочитає порцію між ними, має отримати сигнал про решту.
+        Dictionary<AgentChat, int> readingCounts = chats.ToDictionary(x => x.Chat, x => _inbox.CountReadings(x.Chat));
+        ILookup<(long GroupId, string? SessionId), Letter> letters = _inbox.GetWakingLetters()
+            .ToLookup(x => (x.GroupId, x.SessionId));
         return
         [
-            .. letters
-                .Where(x => x.GroupId == chat.Chat.GroupId && x.SessionId == chat.Chat.SessionId)
-                .Select(x => x.Content.Message.Id)
-                .Where(x => _signaled.Contains(BuildSignaled(chat, x)) is false)
-                .Distinct()
-                .Order(),
+            .. chats.Select(chat => new ChatMail
+            {
+                Chat = chat,
+                Letters = [.. letters[(chat.Chat.GroupId, chat.Chat.SessionId)]],
+                ReadingCount = readingCounts[chat.Chat],
+            }),
         ];
     }
 
@@ -110,26 +93,22 @@ internal sealed class ChatWaker : IChatWaker
     private ValueTask<bool> SendAsync(WakeSignal signal, CancellationToken cancellationToken)
     {
         string messageIds = string.Join(IdSeparator, signal.MessageIds);
-        string text = Texts.Format(Texts.Delivery_WakeSignal, messageIds);
+        string text = signal.RepeatNumber == 0
+            ? Texts.Format(Texts.Delivery_WakeSignal, messageIds)
+            : Texts.Format(Texts.Delivery_WakeReminder, messageIds, signal.RepeatNumber);
         return _messenger.TrySendAsync(signal.Recipient.Link, text, cancellationToken);
     }
 
-    private void SaveOutcome(WakeSignal signal, bool isSent)
+    private void SaveOutcome(ReachableChat chat, bool isSuccessful)
     {
-        if (isSent)
+        if (isSuccessful)
         {
-            IEnumerable<SignaledLetter> sent = signal.MessageIds.Select(x => BuildSignaled(signal.Recipient, x));
-            _signaled.UnionWith(sent);
+            _reachableChats.ResetFailures(chat);
         }
         else
         {
-            RemoveChat(signal.Recipient);
+            _reachableChats.AddFailure(chat);
+            _logger.LogDebug("Канал чату групи {GroupId} не відповів", chat.Chat.GroupId);
         }
-    }
-
-    private void RemoveChat(ReachableChat chat)
-    {
-        _reachableChats.RemoveLink(chat);
-        _logger.LogDebug("Чат групи {GroupId} недосяжний: канал прибрано", chat.Chat.GroupId);
     }
 }

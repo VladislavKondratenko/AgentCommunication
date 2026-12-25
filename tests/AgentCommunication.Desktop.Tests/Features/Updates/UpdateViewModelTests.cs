@@ -70,7 +70,7 @@ public sealed class UpdateViewModelTests : IDisposable
         Assert.Equal(isVisible, Update.IsVisible);
     }
 
-    [Fact(DisplayName = "Оновлення: скачати, зупинити старий фоновий процес, замінити — саме в такому порядку")]
+    [Fact(DisplayName = "Оновлення: скачати, не дати підняти фоновий процес, зупинити його, замінити — саме в такому порядку")]
     public async Task Update_WhenConfirmed()
     {
         SetFound(NewVersion);
@@ -81,6 +81,7 @@ public sealed class UpdateViewModelTests : IDisposable
         Received.InOrder(() =>
         {
             _desktop.UpdateClient.LoadUpdateAsync(Arg.Any<IProgress<int>>(), Arg.Any<CancellationToken>());
+            _desktop.UpdateMark.Set();
             _desktop.HostControl.StopOutdatedAsync(NewVersion, Arg.Any<CancellationToken>());
             _desktop.UpdateClient.ApplyAndRestart();
         });
@@ -98,6 +99,25 @@ public sealed class UpdateViewModelTests : IDisposable
 
         _desktop.UpdateClient.Received(1).ApplyAndRestart();
         Assert.False(Update.IsFailed);
+    }
+
+    [Theory(DisplayName = "Старт вікна: позначку оновлення прибрано до першого звернення до процесу, навіть якщо не вдалося")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task StopOutdated_WhenWindowStarts(bool isFailing)
+    {
+        if (isFailing)
+        {
+            _desktop.UpdateMark.When(x => x.Clear()).Throw<IOException>();
+        }
+
+        await _desktop.VersionKeeper.StopOutdatedAsync(NewVersion, CancellationToken.None);
+
+        Received.InOrder(() =>
+        {
+            _desktop.UpdateMark.Clear();
+            _desktop.HostControl.StopOutdatedAsync(NewVersion, Arg.Any<CancellationToken>());
+        });
     }
 
     [Fact(DisplayName = "Скачати не вдалося — процес агентів не зупинено, плашка каже про збій і дає повторити")]

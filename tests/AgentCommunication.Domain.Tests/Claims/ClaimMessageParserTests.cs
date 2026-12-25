@@ -75,10 +75,26 @@ public sealed class ClaimMessageParserTests
         Assert.Equal(expectedZone, details.Zone);
     }
 
+    [Fact(DisplayName = "Заявка без емоджі, як у старіших версій, і з будь-якими іншими читається однаково (X40)")]
+    public void ParseClaim_WhenEmojiVary()
+    {
+        const string plain = "🤖 Беру: суть\nЗона: src/Foo\nГілка: main";
+        const string decorated = "🤖 🛠️ Беру: суть\n\n📁 Зона : src/Foo\n👩‍💻 Гілка: main";
+
+        ClaimDetails? expected = _parser.ParseClaim(plain);
+        ClaimDetails? actual = _parser.ParseClaim(decorated);
+
+        Assert.NotNull(expected);
+        Assert.Equivalent(expected, actual, strict: true);
+    }
+
     [Theory(DisplayName = "Закриття — лише слово після позначки, без жодного іншого рядка")]
     [InlineData("🤖 Готово", ClaimClosingKind.Done)]
     [InlineData("  🤖готово.\r\n", ClaimClosingKind.Done)]
     [InlineData("🤖 Знято", ClaimClosingKind.Withdrawn)]
+    [InlineData("🤖 ✅ Готово", ClaimClosingKind.Done)]
+    [InlineData("🤖 Знято ↩️", ClaimClosingKind.Withdrawn)]
+    [InlineData("🤖 Готово?", ClaimClosingKind.None)]
     [InlineData("Готово", ClaimClosingKind.None)]
     [InlineData("🤖 Готово на половину", ClaimClosingKind.None)]
     [InlineData("🤖 Не знято", ClaimClosingKind.None)]

@@ -11,17 +11,20 @@ internal sealed class SessionStartHook : IHook
 
     private readonly IAgentHost _host;
     private readonly ISessionGuideBuilder _guideBuilder;
+    private readonly IForeignClaimsReader _claimsReader;
     private readonly IInboxFormatter _formatter;
     private readonly ISessionLinkProvider _linkProvider;
 
     public SessionStartHook(
         IAgentHost host,
         ISessionGuideBuilder guideBuilder,
+        IForeignClaimsReader claimsReader,
         IInboxFormatter formatter,
         ISessionLinkProvider linkProvider)
     {
         _host = host;
         _guideBuilder = guideBuilder;
+        _claimsReader = claimsReader;
         _formatter = formatter;
         _linkProvider = linkProvider;
     }
@@ -39,16 +42,23 @@ internal sealed class SessionStartHook : IHook
         // Для непідключеного репозиторію тут виняток ProjectNotFound, тож у ньому хук мовчить.
         SessionLink? link = _linkProvider.FindLink();
         AgentSession session = input.MapToAgentSession(link);
+        // Повідомлення читаються останніми: прочитане зникає з черги, і збій після читання його загубив би.
+        string? claimText = await _claimsReader.FindTextAsync(session, cancellationToken);
         IReadOnlyList<InboxMessage> messages = await _host.ReadNewMessagesAsync(session, cancellationToken);
         string guide = _guideBuilder.BuildGuide(session.SessionId);
 
-        if (messages.Count == 0)
+        List<string> parts = [guide];
+        if (messages.Count > 0)
         {
-            return guide;
+            string messageText = _formatter.FormatMessages(messages, session.SessionId);
+            parts.Add(messageText);
         }
 
-        string messageText = _formatter.FormatMessages(messages, session.SessionId);
+        if (claimText is not null)
+        {
+            parts.Add(claimText);
+        }
 
-        return string.Join(LineBreak, [guide, messageText]);
+        return string.Join(LineBreak, parts);
     }
 }

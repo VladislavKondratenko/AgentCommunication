@@ -1,6 +1,8 @@
 using AgentCommunication.Cli.Features.Shared.Commands;
 using AgentCommunication.Cli.Tests.Mocks;
+using AgentCommunication.Domain.Claims;
 using AgentCommunication.Protocol.Agents;
+using NSubstitute;
 using Xunit;
 
 namespace AgentCommunication.Cli.Tests.Features.Hooks.SessionStart;
@@ -26,6 +28,7 @@ public sealed class SessionStartHookTests : IDisposable
         string? context = HookOutputReader.ReadContext(result, "SessionStart");
         Assert.Contains(expectedTone, context);
         Assert.Contains($"{CliFixture.ProgramCall} inbox --session {CliFixture.SessionId}", context);
+        Assert.Contains($"{CliFixture.ProgramCall} orchestrator --session {CliFixture.SessionId}", context);
         Assert.DoesNotContain("run_in_background", context);
         Assert.Contains(AgentSamples.ReplyText, context);
     }
@@ -59,6 +62,29 @@ public sealed class SessionStartHookTests : IDisposable
         Assert.Contains(expectedAdvice, advice, StringComparison.Ordinal);
         Assert.Equal(isPresent, hasPath);
         Assert.Equal(isPresent, mentionsFile);
+    }
+
+    [Fact(DisplayName = "Заявки читаються до повідомлень: прочитане зникає з черги; у тексті повідомлення перші")]
+    public async Task FindContextAsync_WhenClaimsAndMessagesExist()
+    {
+        Claim claim = AgentSamples.BuildClaim(AgentSamples.ClaimId);
+        InboxMessage reply = AgentSamples.BuildReply();
+        _cli.SetActiveClaims(claim);
+        _cli.SetNewMessages(reply);
+
+        CommandResult result = await _cli.RunHookAsync("session-start", Input);
+
+        string context = HookOutputReader.ReadContext(result, "SessionStart") ?? string.Empty;
+        int claimIndex = context.IndexOf(claim.Details.Summary, StringComparison.Ordinal);
+        int messageIndex = context.IndexOf(AgentSamples.ReplyText, StringComparison.Ordinal);
+        Assert.InRange(messageIndex, 0, claimIndex);
+        Received.InOrder(() =>
+        {
+            _cli.Host.GetOwnClaimsAsync(CliFixture.Session, Arg.Any<CancellationToken>());
+            _cli.Host.GetActiveClaimsAsync(CliFixture.Session, Arg.Any<CancellationToken>());
+            _cli.Host.GetOwnClaimsAsync(CliFixture.Session, Arg.Any<CancellationToken>());
+            _cli.Host.ReadNewMessagesAsync(CliFixture.Session, Arg.Any<CancellationToken>());
+        });
     }
 
     public void Dispose()

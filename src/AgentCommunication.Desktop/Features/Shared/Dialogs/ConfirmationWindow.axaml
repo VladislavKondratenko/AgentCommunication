@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:texts="using:AgentCommunication.Desktop.Resources"
         xmlns:dialogs="using:AgentCommunication.Desktop.Features.Shared.Dialogs"
+        xmlns:frames="using:AgentCommunication.Desktop.Features.Shared.Frames"
         x:Class="AgentCommunication.Desktop.Features.Shared.Dialogs.ConfirmationWindow"
         x:DataType="dialogs:ConfirmationRequest"
         Title="{Binding Title}"
@@ -9,14 +10,17 @@
         Width="400" SizeToContent="Height" CanResize="False" CanMinimize="False" CanMaximize="False"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource PanelBrush}">
-  <StackPanel Margin="24" Spacing="24">
-    <StackPanel Spacing="4">
-      <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="1" />
-      <TextBlock Classes="hint" Text="{Binding Text}" />
+  <Panel>
+    <StackPanel Classes="dialog" Spacing="24">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="1" />
+        <TextBlock Classes="hint" Text="{Binding Text}" />
+      </StackPanel>
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button x:Name="CancelButton" Classes="quiet edge-left" Content="{x:Static texts:Texts.Cancel}" IsCancel="True" />
+        <Button x:Name="ConfirmButton" Grid.Column="2" Classes="danger" Content="{Binding ActionText}" />
+      </Grid>
     </StackPanel>
-    <Grid ColumnDefinitions="Auto,*,Auto">
-      <Button x:Name="CancelButton" Classes="quiet edge-left" Content="{x:Static texts:Texts.Cancel}" IsCancel="True" />
-      <Button x:Name="ConfirmButton" Grid.Column="2" Classes="danger" Content="{Binding ActionText}" />
-    </Grid>
-  </StackPanel>
+    <frames:TitleBar x:Name="TopBar" />
+  </Panel>
 </Window>

@@ -33,6 +33,9 @@
   <data name="HostStartFailed" xml:space="preserve">
     <value>Could not start the background process (code {0}).</value>
   </data>
+  <data name="HostUpdating" xml:space="preserve">
+    <value>agentcomm is being updated. Try again in a minute.</value>
+  </data>
   <data name="HostNotResponding" xml:space="preserve">
     <value>The background process did not respond after it was started.</value>
   </data>

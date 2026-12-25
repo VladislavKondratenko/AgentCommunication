@@ -5,8 +5,14 @@ namespace AgentCommunication.Host.Features.Delivery.Inbox;
 
 internal sealed class ReachableChats : IReachableChats
 {
+    // Одна невдача — ще не закритий чат: ноутбук міг щойно прокинутися, а процес — забаритися з відповіддю.
+    private const int MaximumFailureCount = 2;
+
     private readonly Lock _lock = new();
     private readonly Dictionary<AgentChat, ReachableChat> _chats = [];
+
+    // Адреси й прибраних чатів: лише так видно, що після /clear новий чат замінив саме цей. Токенів тут немає (A10).
+    private readonly Dictionary<AgentChat, string> _lastAddresses = [];
     private readonly TimeProvider _timeProvider;
 
     private TaskCompletionSource _change = BuildChange();
@@ -32,13 +38,20 @@ internal sealed class ReachableChats : IReachableChats
         }
     }
 
-    public void RemoveLink(ReachableChat chat)
+    public void AddFailure(ReachableChat chat)
     {
         lock (_lock)
         {
-            SessionLink? known = _chats.GetValueOrDefault(chat.Chat)?.Link;
-            if (known != chat.Link)
+            ReachableChat? known = _chats.GetValueOrDefault(chat.Chat);
+            if (known is null || known.Link != chat.Link || known.FailureCount != chat.FailureCount)
             {
+                return;
+            }
+
+            int failureCount = known.FailureCount + 1;
+            if (failureCount < MaximumFailureCount)
+            {
+                _chats[chat.Chat] = known with { FailureCount = failureCount };
                 return;
             }
 
@@ -48,14 +61,29 @@ internal sealed class ReachableChats : IReachableChats
         PublishChange();
     }
 
+    public void ResetFailures(ReachableChat chat)
+    {
+        lock (_lock)
+        {
+            ReachableChat? known = _chats.GetValueOrDefault(chat.Chat);
+            if (known is not null && known.Link == chat.Link)
+            {
+                _chats[chat.Chat] = known with { FailureCount = 0 };
+            }
+        }
+    }
+
     public void RemoveOtherGroups(IReadOnlyCollection<long> groupIds)
     {
         lock (_lock)
         {
-            IReadOnlyList<AgentChat> removed = [.. _chats.Keys.Where(x => groupIds.Contains(x.GroupId) is false)];
+            // Адресу записано для кожного чату з каналом, тож перелік повний.
+            IReadOnlyList<AgentChat> removed =
+                [.. _lastAddresses.Keys.Where(x => groupIds.Contains(x.GroupId) is false)];
             foreach (AgentChat chat in removed)
             {
                 _chats.Remove(chat);
+                _lastAddresses.Remove(chat);
             }
         }
     }
@@ -65,6 +93,15 @@ internal sealed class ReachableChats : IReachableChats
         lock (_lock)
         {
             return _chats.ContainsKey(chat);
+        }
+    }
+
+    public bool IsSuccessor(AgentChat previous, AgentChat chat)
+    {
+        lock (_lock)
+        {
+            string? address = _lastAddresses.GetValueOrDefault(previous);
+            return address is not null && _chats.GetValueOrDefault(chat)?.Link.Address == address;
         }
     }
 
@@ -126,6 +163,21 @@ internal sealed class ReachableChats : IReachableChats
         return new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 
+    // Та сама сесія в іншій групі лишається: чат перейшов до теки іншого проєкту, але живий.
+    private void RemoveReplaced(AgentChat chat, SessionLink link)
+    {
+        IReadOnlyList<AgentChat> replaced =
+        [
+            .. _chats.Values
+                .Where(x => x.Link.Address == link.Address && x.Chat.SessionId != chat.SessionId)
+                .Select(x => x.Chat),
+        ];
+        foreach (AgentChat other in replaced)
+        {
+            _chats.Remove(other);
+        }
+    }
+
     private void SetLink(AgentChat chat, SessionLink? link)
     {
         if (link is null)
@@ -134,7 +186,18 @@ internal sealed class ReachableChats : IReachableChats
         }
         else
         {
-            _chats[chat] = new() { Chat = chat, Link = link, LastSeenAt = _timeProvider.GetUtcNow() };
+            RemoveReplaced(chat, link);
+            ReachableChat? known = _chats.GetValueOrDefault(chat);
+            // Звернення доводить, що чат живий, але не що його канал відповідає.
+            int failureCount = known?.Link == link ? known.FailureCount : 0;
+            _chats[chat] = new()
+            {
+                Chat = chat,
+                Link = link,
+                LastSeenAt = _timeProvider.GetUtcNow(),
+                FailureCount = failureCount,
+            };
+            _lastAddresses[chat] = link.Address;
         }
     }
 }

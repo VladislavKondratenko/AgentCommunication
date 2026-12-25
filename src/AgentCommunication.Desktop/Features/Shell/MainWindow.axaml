@@ -2,14 +2,17 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:AgentCommunication.Desktop.Features.Shell"
         xmlns:updates="using:AgentCommunication.Desktop.Features.Updates"
+        xmlns:frames="using:AgentCommunication.Desktop.Features.Shared.Frames"
+        xmlns:texts="using:AgentCommunication.Desktop.Resources"
         x:Class="AgentCommunication.Desktop.Features.Shell.MainWindow"
         x:DataType="vm:ShellViewModel"
-        Title="AgentCommunication"
+        Title="{x:Static texts:Product.Name}"
         Icon="/Assets/icon.ico"
         Width="960" Height="680" MinWidth="720" MinHeight="480"
         WindowStartupLocation="CenterScreen">
   <Panel>
     <ContentControl Content="{Binding Content}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
     <updates:UpdateBanner DataContext="{Binding Update}" IsVisible="{Binding IsVisible}" />
+    <frames:TitleBar x:Name="TopBar" />
   </Panel>
 </Window>

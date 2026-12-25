@@ -7,36 +7,29 @@ namespace AgentCommunication.Domain.Claims;
 internal sealed class ClaimMessageFormatter : IClaimMessageFormatter
 {
     private const char LineBreak = '\n';
+    private const string ParagraphBreak = "\n\n";
     // Два-три речення: довший текст на телефоні не читають, а в групу міг би піти запит людини.
     private const int ContextMaximumLength = 400;
 
     public StyledText FormatClaim(ClaimDetails details)
     {
         string summary = ReadRequiredValue(details.Summary, Texts.SummaryEmpty);
-        string zone = FormatZone(details.Zone);
-        string branch = ReadRequiredValue(details.Branch, Texts.BranchEmpty);
-
         string headline = FormatField(ClaimFormat.SummaryLabel, summary);
         IReadOnlyList<string> context = FormatContext(details.Context);
-        string introduction = string.Join(LineBreak, [headline, .. context]);
-        List<string> lines =
-        [
-            FormatField(ClaimFormat.ZoneLabel, zone),
-            FormatField(ClaimFormat.BranchLabel, branch),
-            .. FormatOptionalField(ClaimFormat.ContractsLabel, details.Contracts),
-            .. FormatOptionalField(ClaimFormat.DecisionsLabel, details.Decisions),
-            .. FormatOptionalField(ClaimFormat.RoadmapLabel, details.RoadmapItems),
-        ];
-
+        string introduction = string.Join(ParagraphBreak, [headline, .. context]);
+        IReadOnlyList<string> lines = FormatSpecifics(details);
         string specifics = string.Join(LineBreak, lines);
+        int specificsStart = introduction.Length + ParagraphBreak.Length;
 
         return new()
         {
-            Text = $"{introduction}{LineBreak}{specifics}",
+            Text = $"{introduction}{ParagraphBreak}{specifics}",
             Spans =
             [
                 new() { Offset = 0, Length = headline.Length, Style = MessageStyle.Bold },
-                new() { Offset = introduction.Length + 1, Length = specifics.Length, Style = MessageStyle.Quote },
+                .. context.Select(x => BuildContextSpan(headline, x)),
+                new() { Offset = specificsStart, Length = specifics.Length, Style = MessageStyle.Quote },
+                .. BuildLabelSpans(lines, specificsStart),
             ],
         };
     }
@@ -45,13 +38,49 @@ internal sealed class ClaimMessageFormatter : IClaimMessageFormatter
     {
         string text = kind switch
         {
-            ClaimClosingKind.Done => ClaimFormat.DoneText,
-            ClaimClosingKind.Withdrawn => ClaimFormat.WithdrawnText,
+            ClaimClosingKind.Done => $"{ClaimFormat.DoneEmoji} {ClaimFormat.DoneText}",
+            ClaimClosingKind.Withdrawn => $"{ClaimFormat.WithdrawnEmoji} {ClaimFormat.WithdrawnText}",
             _ => throw new DomainException(ErrorCode.InvalidInput, Texts.ClosingKindMissing),
         };
         MessageSpan span = new() { Offset = 0, Length = text.Length, Style = MessageStyle.Bold };
 
         return new() { Text = text, Spans = [span] };
+    }
+
+    private static IReadOnlyList<string> FormatSpecifics(ClaimDetails details)
+    {
+        string zone = FormatZone(details.Zone);
+        string branch = ReadRequiredValue(details.Branch, Texts.BranchEmpty);
+
+        return
+        [
+            FormatField($"{ClaimFormat.ZoneEmoji} {ClaimFormat.ZoneLabel}", zone),
+            FormatField($"{ClaimFormat.BranchEmoji} {ClaimFormat.BranchLabel}", branch),
+            .. FormatOptionalField($"{ClaimFormat.ContractsEmoji} {ClaimFormat.ContractsLabel}", details.Contracts),
+            .. FormatOptionalField($"{ClaimFormat.DecisionsEmoji} {ClaimFormat.DecisionsLabel}", details.Decisions),
+            .. FormatOptionalField($"{ClaimFormat.RoadmapEmoji} {ClaimFormat.RoadmapLabel}", details.RoadmapItems),
+        ];
+    }
+
+    private static MessageSpan BuildContextSpan(string headline, string context)
+    {
+        return new()
+        {
+            Offset = headline.Length + ParagraphBreak.Length,
+            Length = context.Length,
+            Style = MessageStyle.Italic,
+        };
+    }
+
+    private static IEnumerable<MessageSpan> BuildLabelSpans(IReadOnlyList<string> lines, int start)
+    {
+        int offset = start;
+        foreach (string line in lines)
+        {
+            int labelLength = line.IndexOf(ClaimFormat.LabelSeparator) + 1;
+            yield return new() { Offset = offset, Length = labelLength, Style = MessageStyle.Bold };
+            offset += line.Length + 1;
+        }
     }
 
     private static IReadOnlyList<string> FormatContext(string context)
@@ -63,7 +92,7 @@ internal sealed class ClaimMessageFormatter : IClaimMessageFormatter
             throw new DomainException(ErrorCode.InvalidInput, message);
         }
 
-        return collapsed.Length == 0 ? [] : [FormatField(ClaimFormat.ContextLabel, collapsed)];
+        return collapsed.Length == 0 ? [] : [FormatField($"{ClaimFormat.ContextEmoji} {ClaimFormat.ContextLabel}", collapsed)];
     }
 
     private static string FormatZone(IReadOnlyList<string> zone)

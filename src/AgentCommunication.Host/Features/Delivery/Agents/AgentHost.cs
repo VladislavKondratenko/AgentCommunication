@@ -64,6 +64,17 @@ internal sealed class AgentHost : IAgentHost
         await _replySender.SendAsync(chat, request, cancellationToken);
     }
 
+    // Роль зберігається локально, тож з'єднання з Telegram не потрібне.
+    public async ValueTask SetOrchestratorAsync(OrchestratorRequest request, CancellationToken cancellationToken)
+    {
+        OrchestratorAppointment appointment = new()
+        {
+            Chat = await GetChatAsync(request.Session, cancellationToken),
+            IsReplacing = request.IsReplacing,
+        };
+        await _inbox.SetOrchestratorAsync(appointment, cancellationToken);
+    }
+
     public async ValueTask<IReadOnlyList<Claim>> GetActiveClaimsAsync(
         AgentSession session, CancellationToken cancellationToken)
     {

@@ -4,6 +4,7 @@
              xmlns:texts="using:AgentCommunication.Desktop.Resources"
              xmlns:controls="using:AgentCommunication.Desktop.Controls"
              xmlns:languages="using:AgentCommunication.Desktop.Features.Shared.Languages"
+             xmlns:themes="using:AgentCommunication.Desktop.Features.Shared.Themes"
              x:Class="AgentCommunication.Desktop.Features.Account.AccountPageView"
              x:DataType="vm:AccountPageViewModel">
   <ScrollViewer>
@@ -61,6 +62,15 @@
                 <TextBlock Classes="hint" Text="{x:Static texts:Texts.LanguageHint}" />
               </StackPanel>
               <languages:LanguagePicker Grid.Column="1" DataContext="{Binding LanguagePicker}" />
+            </Grid>
+          </Border>
+          <Border Classes="row next">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Classes="heading" Text="{x:Static texts:Texts.Theme}" />
+                <TextBlock Classes="hint" Text="{x:Static texts:Texts.ThemeHint}" />
+              </StackPanel>
+              <themes:ThemePicker Grid.Column="1" DataContext="{Binding ThemePicker}" />
             </Grid>
           </Border>
         </StackPanel>

@@ -8,4 +8,8 @@ public enum InboxMessageKind
     Task = 2,
     OverlappingClaim = 3,
     ReplyToMessage = 4,
+    /// <summary>Людина написала в групу, нікому не адресувавши; отримує оркестратор.</summary>
+    PersonMessage = 5,
+    /// <summary>Чужа заявка чи закриття без перетину; отримує оркестратор, але чат воно не будить.</summary>
+    ClaimNews = 6,
 }

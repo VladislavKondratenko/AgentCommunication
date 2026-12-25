@@ -14,11 +14,17 @@ internal interface IDeliveryPlanner
     public DeliveryState PlaceBatch(DeliveryState state, LetterBatch batch);
 
     /// <summary>
-    /// Задачі без досяжного адресата дістаються досяжним чатам групи, по одній на чат; решта лишається в черзі. Без змін
-    /// повертає той самий об'єкт.
+    /// Задачі власника без досяжного адресата дістаються досяжним чатам групи, по одній на чат; решта, зокрема чужі, яких
+    /// не варто будити заради них, лишається в черзі: їх забере перший, хто звернеться. Групи з
+    /// оркестратором не змінюються: там усі задачі — його. Без змін повертає той самий об'єкт.
     /// </summary>
     public DeliveryState AssignTasks(DeliveryState state);
 
-    /// <summary>Листи чату й задачі, адресата яких немає, він недосяжний або надто довго їх не читає.</summary>
+    /// <summary>
+    /// Листи чату; без оркестратора в групі — ще й задачі, адресата яких немає, він недосяжний або надто довго їх не читає.
+    /// </summary>
     public IReadOnlyList<Letter> FindLetters(DeliveryState state, AgentChat chat);
+
+    /// <summary>Листи, заради яких варто будити чат, з адресатами, чинними зараз (<see cref="LetterWakeRule"/>).</summary>
+    public IReadOnlyList<Letter> FindWakingLetters(DeliveryState state);
 }

@@ -38,6 +38,18 @@ internal sealed class GroupHistory : IGroupHistory
             ?? throw new DomainException(ErrorCode.NotConnected, Texts.Claims_HistoryNotRead);
     }
 
+    public IReadOnlyList<GroupMessage>? FindLoadedMessages(long groupId)
+    {
+        GroupSnapshot snapshot = GetSnapshot(groupId);
+        if (snapshot.LoadedVersion != Interlocked.Read(ref _version))
+        {
+            return null;
+        }
+
+        DateTimeOffset since = ComputeWindowStart();
+        return [.. snapshot.Messages.Values.Where(x => x.SentAt >= since)];
+    }
+
     public async ValueTask<IReadOnlyList<GroupMessage>> GetMessagesAsync(long groupId, CancellationToken cancellationToken)
     {
         bool isConnected = _connection.Status.State is ConnectionState.Connected;
@@ -78,18 +90,6 @@ internal sealed class GroupHistory : IGroupHistory
         {
             _snapshots.TryRemove(groupId, out _);
         }
-    }
-
-    private IReadOnlyList<GroupMessage>? FindLoadedMessages(long groupId)
-    {
-        GroupSnapshot snapshot = GetSnapshot(groupId);
-        if (snapshot.LoadedVersion != Interlocked.Read(ref _version))
-        {
-            return null;
-        }
-
-        DateTimeOffset since = ComputeWindowStart();
-        return [.. snapshot.Messages.Values.Where(x => x.SentAt >= since)];
     }
 
     private async ValueTask<IReadOnlyList<GroupMessage>> FetchCoreAsync(

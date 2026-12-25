@@ -9,7 +9,7 @@ namespace AgentCommunication.Telegram.Gateway;
 /// </summary>
 internal sealed class ClientSettings
 {
-    private const string DeviceModel = "AgentCommunication";
+    private const string DeviceModel = "Agent Communication";
     // Без цього значення відновлення входу звіряє номер телефону, якого ми не зберігаємо.
     private const string AnyUser = "-1";
 

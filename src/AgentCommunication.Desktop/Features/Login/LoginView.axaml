@@ -3,7 +3,7 @@
              xmlns:vm="using:AgentCommunication.Desktop.Features.Login"
              x:Class="AgentCommunication.Desktop.Features.Login.LoginView"
              x:DataType="vm:LoginViewModel">
-  <ScrollViewer>
+  <ScrollViewer Classes="page">
     <ContentControl Content="{Binding Step}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
   </ScrollViewer>
 </UserControl>

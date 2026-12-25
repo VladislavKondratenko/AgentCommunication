@@ -24,6 +24,7 @@ public sealed class SessionLinkProviderTests
     {
         AgentSession expected = BuildLinkedSession();
         _cli.SetLinkVariables(Address, Token);
+        _cli.Host.GetOwnClaimsAsync(expected, Arg.Any<CancellationToken>()).Returns([]);
 
         await _cli.RunHookAsync(hookName, Input);
 

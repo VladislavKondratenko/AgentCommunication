@@ -29,20 +29,18 @@ internal sealed class SentMessageLog : ISentMessageLog
 
     public IReadOnlyList<SentMessage> FindClaims(long groupId)
     {
-        IReadOnlyList<SentMessage> unsaved = [.. _unsaved.Keys];
-        IReadOnlyList<SentMessage> saved = _store.GetState().Messages;
-        return
-        [
-            .. unsaved
-                .Union(saved)
-                .Where(x => x.Chat.GroupId == groupId && x.Kind is SentMessageKind.Claim)
-                .OrderBy(x => x.MessageId),
-        ];
+        return FindMessages(groupId, SentMessageKind.Claim);
     }
 
     public IReadOnlySet<long> FindClaimIds(AgentChat chat)
     {
         return FindClaims(chat.GroupId).Where(x => x.Chat == chat).Select(x => x.MessageId).ToHashSet();
+    }
+
+    public IReadOnlySet<long> FindReplyIds(AgentChat chat)
+    {
+        IReadOnlyList<SentMessage> replies = FindMessages(chat.GroupId, SentMessageKind.Reply);
+        return replies.Where(x => x.Chat == chat).Select(x => x.MessageId).ToHashSet();
     }
 
     public async ValueTask AddAsync(SentMessage message, CancellationToken cancellationToken)
@@ -59,6 +57,19 @@ internal sealed class SentMessageLog : ISentMessageLog
         {
             _unsaved.TryRemove(savedMessage, out _);
         }
+    }
+
+    private IReadOnlyList<SentMessage> FindMessages(long groupId, SentMessageKind kind)
+    {
+        IReadOnlyList<SentMessage> unsaved = [.. _unsaved.Keys];
+        IReadOnlyList<SentMessage> saved = _store.GetState().Messages;
+        return
+        [
+            .. unsaved
+                .Union(saved)
+                .Where(x => x.Chat.GroupId == groupId && x.Kind == kind)
+                .OrderBy(x => x.MessageId),
+        ];
     }
 
     private static SentMessage? FindMessage(IEnumerable<SentMessage> messages, long groupId, long messageId)

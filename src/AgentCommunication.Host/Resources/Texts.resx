@@ -96,8 +96,17 @@
   <data name="Claims_StateBroken" xml:space="preserve">
     <value>The state file is damaged: {0}. Delete it: active claims will be read from the group again, but unread messages will be lost.</value>
   </data>
+  <data name="Claims_DialogFinished" xml:space="preserve">
+    <value>This chat has already sent all {0} replies allowed in this topic, so this one was not sent. Show the positions of all sides to the person: people decide from here.</value>
+  </data>
+  <data name="Delivery_OrchestratorTaken" xml:space="preserve">
+    <value>The orchestrator role in this project belongs to another chat that is open or was working less than 15 minutes ago. Ask the person; if they agree, replace it with --replace.</value>
+  </data>
   <data name="Delivery_ProjectNotFound" xml:space="preserve">
     <value>The folder {0} does not belong to a connected project.</value>
+  </data>
+  <data name="Delivery_WakeReminder" xml:space="preserve">
+    <value>agentcomm: reminder {1}: the project group still has something unread for this chat (message {0}). If the message text is not shown nearby, run the command agentcomm inbox. If that is empty too, do nothing.</value>
   </data>
   <data name="Delivery_WakeSignal" xml:space="preserve">
     <value>agentcomm: the project group has something new for this chat (message {0}). If the message text is not shown nearby, run the command agentcomm inbox. If that is empty too, do nothing.</value>

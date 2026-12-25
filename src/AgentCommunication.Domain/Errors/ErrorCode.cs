@@ -17,4 +17,6 @@ public enum ErrorCode
     HostUnavailable = 11,
     TelegramFailed = 12,
     Internal = 13,
+    OrchestratorTaken = 14,
+    DialogFinished = 15,
 }

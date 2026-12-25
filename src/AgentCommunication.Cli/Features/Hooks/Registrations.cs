@@ -16,6 +16,7 @@ internal static class Registrations
         services.AddSingleton<IHookJson, HookJson>();
         services.AddSingleton<ISkillPathFinder, SkillPathFinder>();
         services.AddSingleton<ISessionGuideBuilder, SessionGuideBuilder>();
+        services.AddSingleton<IForeignClaimsReader, ForeignClaimsReader>();
         services.AddSingleton<IClaimReminderBuilder, ClaimReminderBuilder>();
         services.AddSingleton<IFailureWarningBuilder, FailureWarningBuilder>();
         services.AddSingleton<IHook, SessionStartHook>();

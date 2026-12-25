@@ -1,4 +1,5 @@
 using AgentCommunication.Domain.Connection;
+using AgentCommunication.Domain.Messages;
 using AgentCommunication.Host.Features.Claims;
 using AgentCommunication.Host.Features.Claims.History;
 using AgentCommunication.Host.Features.Claims.Sending;
@@ -12,6 +13,7 @@ internal sealed class MessageDispatcher : IMessageDispatcher
     private readonly ITelegramConnection _connection;
     private readonly IAgentMessenger _messenger;
     private readonly IClaimCatalog _catalog;
+    private readonly IGroupHistory _history;
     private readonly ILetterBuilder _letterBuilder;
     private readonly IChatInbox _inbox;
 
@@ -19,12 +21,14 @@ internal sealed class MessageDispatcher : IMessageDispatcher
         ITelegramConnection connection,
         IAgentMessenger messenger,
         IClaimCatalog catalog,
+        IGroupHistory history,
         ILetterBuilder letterBuilder,
         IChatInbox inbox)
     {
         _connection = connection;
         _messenger = messenger;
         _catalog = catalog;
+        _history = history;
         _letterBuilder = letterBuilder;
         _inbox = inbox;
     }
@@ -39,10 +43,12 @@ internal sealed class MessageDispatcher : IMessageDispatcher
             await _messenger.WaitForSendingAsync(batch.GroupId, cancellationToken);
         }
 
+        IReadOnlyList<GroupMessage> history = await _history.GetMessagesAsync(batch.GroupId, cancellationToken);
         RoutingContext context = new()
         {
             OwnerId = ownerId,
             ActiveClaims = await _catalog.GetActiveClaimsAsync(batch.GroupId, cancellationToken),
+            History = history,
         };
         LetterBatch letterBatch = new()
         {

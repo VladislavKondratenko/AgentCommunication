@@ -1,8 +1,10 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using AgentCommunication.Domain.Errors;
+using AgentCommunication.Protocol.Agents;
 using AgentCommunication.Protocol.Channel;
 using AgentCommunication.Protocol.Resources;
+using AgentCommunication.Protocol.Updates;
 
 namespace AgentCommunication.Protocol.Client;
 
@@ -14,19 +16,28 @@ internal sealed class HostLauncher : IHostLauncher
     private const string UnixLaunchScript = """exec 2>/dev/null; set -m; nohup "$0" </dev/null >/dev/null 2>&1 &""";
 
     private readonly ChannelOptions _options;
+    private readonly IUpdateMark _updateMark;
 
-    public HostLauncher(ChannelOptions options)
+    public HostLauncher(ChannelOptions options, IUpdateMark updateMark)
     {
         _options = options;
+        _updateMark = updateMark;
     }
 
     public void Launch()
     {
+        if (_updateMark.IsActive)
+        {
+            throw new DomainException(ErrorCode.HostUnavailable, Texts.HostUpdating);
+        }
+
         if (File.Exists(_options.HostPath) is false)
         {
             throw new DomainException(ErrorCode.HostUnavailable, Texts.FormatHostFileMissing(_options.HostPath));
         }
 
+        // Фоновий процес успадкував би токен каналу того чату, що його підняв, і тримав би його весь час (A10).
+        Environment.SetEnvironmentVariable(SessionLink.TokenVariable, null);
         ProcessStartInfo startInfo = OperatingSystem.IsWindows() ? BuildWindowsStartInfo() : BuildUnixStartInfo();
         try
         {

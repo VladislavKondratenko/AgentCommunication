@@ -55,6 +55,8 @@ public sealed class CliApplicationTests
     [InlineData(ErrorCode.TelegramFailed, ExitCodes.Unavailable)]
     [InlineData(ErrorCode.ProjectNotFound, ExitCodes.Failure)]
     [InlineData(ErrorCode.LimitReached, ExitCodes.Failure)]
+    [InlineData(ErrorCode.OrchestratorTaken, ExitCodes.Failure)]
+    [InlineData(ErrorCode.DialogFinished, ExitCodes.Failure)]
     public async Task RunAsync_WhenHostRefuses(ErrorCode code, int expectedExitCode)
     {
         const string reason = "Причина відмови.";

@@ -9,6 +9,9 @@ internal interface IGroupHistory
     /// <summary>Лише з пам'яті, без очікування. Історію ще не прочитано — NotConnected, а не порожній список.</summary>
     public IReadOnlyList<GroupMessage> GetLoadedMessages(long groupId);
 
+    /// <summary>Лише з пам'яті, навіть без зв'язку; <c>null</c> — історію ще не прочитано.</summary>
+    public IReadOnlyList<GroupMessage>? FindLoadedMessages(long groupId);
+
     /// <summary>Без мережі, якщо з'єднання живе, а історію вже прочитано.</summary>
     public ValueTask<IReadOnlyList<GroupMessage>> GetMessagesAsync(long groupId, CancellationToken cancellationToken);
 

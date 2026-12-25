@@ -96,8 +96,17 @@
   <data name="Claims_StateBroken" xml:space="preserve">
     <value>Файл стану пошкоджено: {0}. Видаліть його: активні заявки знову прочитаються з групи, але непрочитані повідомлення буде втрачено.</value>
   </data>
+  <data name="Claims_DialogFinished" xml:space="preserve">
+    <value>Цей чат уже вичерпав {0} відповідей у цій темі, тож цю не надіслано. Покажи людині позиції всіх сторін: далі вирішують люди.</value>
+  </data>
+  <data name="Delivery_OrchestratorTaken" xml:space="preserve">
+    <value>Роль оркестратора в цьому проєкті має інший чат: він відкритий або працював менш як 15 хвилин тому. Запитай людину; якщо вона згодна, заміни його з --replace.</value>
+  </data>
   <data name="Delivery_ProjectNotFound" xml:space="preserve">
     <value>Тека {0} не належить жодному підключеному проєкту.</value>
+  </data>
+  <data name="Delivery_WakeReminder" xml:space="preserve">
+    <value>agentcomm: нагадування {1}: у групі проєкту досі є непрочитане для цього чату (повідомлення {0}). Якщо тексту повідомлень немає поруч, виконай команду agentcomm inbox. Якщо й вона порожня, нічого не роби.</value>
   </data>
   <data name="Delivery_WakeSignal" xml:space="preserve">
     <value>agentcomm: у групі проєкту є нове для цього чату (повідомлення {0}). Якщо тексту повідомлень немає поруч, виконай команду agentcomm inbox. Якщо й вона порожня, нічого не роби.</value>

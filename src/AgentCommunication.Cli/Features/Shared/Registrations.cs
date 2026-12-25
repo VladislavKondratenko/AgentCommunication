@@ -1,4 +1,5 @@
 using AgentCommunication.Cli.Features.Shared.Arguments;
+using AgentCommunication.Cli.Features.Shared.Claims;
 using AgentCommunication.Cli.Features.Shared.Errors;
 using AgentCommunication.Cli.Features.Shared.ForeignText;
 using AgentCommunication.Cli.Features.Shared.Guidance;
@@ -20,6 +21,7 @@ internal static class Registrations
         services.AddSingleton<IAgentSessionProvider, AgentSessionProvider>();
         services.AddSingleton<ITextSanitizer, TextSanitizer>();
         services.AddSingleton<IForeignTextFormatter, ForeignTextFormatter>();
+        services.AddSingleton<IClaimFormatter, ClaimFormatter>();
         services.AddSingleton<IErrorDescriber, ErrorDescriber>();
         services.AddSingleton<IProgramCallBuilder, ProgramCallBuilder>();
         services.AddSingleton<ICommandGuide, CommandGuide>();

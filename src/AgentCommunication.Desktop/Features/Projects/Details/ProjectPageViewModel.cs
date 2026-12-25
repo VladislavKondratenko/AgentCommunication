@@ -63,7 +63,8 @@ internal sealed class ProjectPageViewModel : HostScreenViewModel
     public int ReachableChatCount => _project.ReachableChatCount;
     public string ReachableChatsHint => ProjectChatsText.GetHint(_project);
     public string? RecentChatsText => ProjectChatsText.FindRecentText(_project);
-    public bool IsNobodyReachable => _project is { ReachableChatCount: 0, RecentChatCount: 0 };
+    public string OrchestratorText => ProjectChatsText.GetOrchestratorText(_project.Orchestrator);
+    public bool IsTaskUnseen => ProjectChatsText.IsTaskUnseen(_project);
     public bool CanResume => _usage.State == ProjectUsageState.Paused;
     public bool CanAddExtra => _usage.State is ProjectUsageState.NearLimit or ProjectUsageState.LimitReached;
 

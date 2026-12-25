@@ -33,6 +33,9 @@
   <data name="HostStartFailed" xml:space="preserve">
     <value>Не вдалося запустити фоновий процес (код {0}).</value>
   </data>
+  <data name="HostUpdating" xml:space="preserve">
+    <value>agentcomm саме оновлюється. Спробуй ще раз за хвилину.</value>
+  </data>
   <data name="HostNotResponding" xml:space="preserve">
     <value>Фоновий процес не відповів після запуску.</value>
   </data>

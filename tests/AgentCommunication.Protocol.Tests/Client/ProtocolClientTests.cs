@@ -38,17 +38,20 @@ public sealed class ProtocolClientTests
         channel.Launcher.DidNotReceive().Launch();
     }
 
-    [Theory(DisplayName = "Закриття заявки й відповідь доходять до своїх реалізацій"), AutoData]
-    public async Task AgentActions_WhenServerRuns(CloseClaimRequest closing, ReplyRequest reply)
+    [Theory(DisplayName = "Закриття заявки, відповідь і роль оркестратора доходять до своїх реалізацій"), AutoData]
+    public async Task AgentActions_WhenServerRuns(
+        CloseClaimRequest closing, ReplyRequest reply, OrchestratorRequest orchestrator)
     {
         await using TestChannel channel = new();
         channel.StartServer();
 
         await channel.AgentClient.CloseClaimAsync(closing, channel.Token);
         await channel.AgentClient.SendReplyAsync(reply, channel.Token);
+        await channel.AgentClient.SetOrchestratorAsync(orchestrator, channel.Token);
 
         await channel.AgentHost.Received(Once).CloseClaimAsync(closing, Arg.Any<CancellationToken>());
         await channel.AgentHost.Received(Once).SendReplyAsync(reply, Arg.Any<CancellationToken>());
+        await channel.AgentHost.Received(Once).SetOrchestratorAsync(orchestrator, Arg.Any<CancellationToken>());
     }
 
     [Theory(DisplayName = "Активні й власні заявки повертаються без втрат і не плутаються між собою"), AutoData]

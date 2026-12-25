@@ -11,8 +11,9 @@
              xmlns:create="using:AgentCommunication.Desktop.Features.Projects.Create"
              xmlns:account="using:AgentCommunication.Desktop.Features.Account"
              xmlns:controls="using:AgentCommunication.Desktop.Controls"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
              x:Class="AgentCommunication.Desktop.App"
-             Name="AgentCommunication"
+             Name="{x:Static texts:Product.Name}"
              RequestedThemeVariant="Default">
   <Application.Resources>
     <ResourceDictionary>

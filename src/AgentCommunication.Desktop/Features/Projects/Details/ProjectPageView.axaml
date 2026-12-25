@@ -53,11 +53,17 @@
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
               <StackPanel Grid.Column="0" VerticalAlignment="Center">
                 <TextBlock Classes="heading" Text="{x:Static texts:Texts.ReachableChats}" />
-                <TextBlock Classes="hint" Classes.warning="{Binding IsNobodyReachable}" Text="{Binding ReachableChatsHint}" />
+                <TextBlock Classes="hint" Classes.warning="{Binding IsTaskUnseen}" Text="{Binding ReachableChatsHint}" />
                 <TextBlock Classes="hint" Text="{Binding RecentChatsText}" IsVisible="{Binding RecentChatsText, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
               <TextBlock x:Name="ReachableChatCount" Grid.Column="1" Classes="heading" VerticalAlignment="Center" Text="{Binding ReachableChatCount}" AutomationProperties.Name="{x:Static texts:Texts.ReachableChats}" />
             </Grid>
+          </Border>
+          <Border Classes="row next">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Classes="heading" Text="{x:Static texts:Texts.Orchestrator}" />
+              <TextBlock Classes="hint" Text="{Binding OrchestratorText}" />
+            </StackPanel>
           </Border>
           <Border Classes="row next">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">

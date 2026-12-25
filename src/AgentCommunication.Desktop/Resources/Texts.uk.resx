@@ -232,13 +232,31 @@
     <value>Чатів на зв'язку</value>
   </data>
   <data name="ReachableChatsHint" xml:space="preserve">
-    <value>Задача з групи розбудить той, що працював останнім</value>
+    <value>Ваша задача з групи розбудить той, що працював останнім</value>
   </data>
   <data name="ReachableChatsNone" xml:space="preserve">
     <value>Нову задачу ніхто не побачить: відкрийте чат Claude Code і напишіть у нього</value>
   </data>
   <data name="ReachableChatsBusy" xml:space="preserve">
     <value>Розбудити чат не вийде: він побачить задачу з наступним кроком. Допоможе новіша версія Claude Code</value>
+  </data>
+  <data name="ReachableChatsOrchestrator" xml:space="preserve">
+    <value>Ваша задача з групи розбудить оркестратора</value>
+  </data>
+  <data name="ReachableChatsWaiting" xml:space="preserve">
+    <value>Нову задачу побачить лише оркестратор: відкрийте його чат і напишіть у нього</value>
+  </data>
+  <data name="Orchestrator" xml:space="preserve">
+    <value>Оркестратор</value>
+  </data>
+  <data name="OrchestratorReachable" xml:space="preserve">
+    <value>На зв'язку</value>
+  </data>
+  <data name="OrchestratorUnreachable" xml:space="preserve">
+    <value>Чат закрито, задачі чекають на нього</value>
+  </data>
+  <data name="OrchestratorNone" xml:space="preserve">
+    <value>Не призначено: задачу отримає чат, що працював останнім</value>
   </data>
   <data name="RecentChats" xml:space="preserve">
     <value>Нещодавно працювало: {0}, останній звертався {1} хв тому</value>
@@ -398,6 +416,33 @@
   </data>
   <data name="LanguageSystem" xml:space="preserve">
     <value>Як у системі</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="ThemeHint" xml:space="preserve">
+    <value>Для цього вікна</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Як у системі</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Світла</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Темна</value>
+  </data>
+  <data name="WindowMinimize" xml:space="preserve">
+    <value>Згорнути</value>
+  </data>
+  <data name="WindowMaximize" xml:space="preserve">
+    <value>Розгорнути</value>
+  </data>
+  <data name="WindowRestore" xml:space="preserve">
+    <value>Відновити</value>
+  </data>
+  <data name="WindowClose" xml:space="preserve">
+    <value>Закрити</value>
   </data>
   <data name="SignInNeeded" xml:space="preserve">
     <value>Потрібен вхід</value>

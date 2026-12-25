@@ -24,6 +24,8 @@
   agentcomm reply &lt;id&gt; &lt;текст&gt;        відповісти на повідомлення; після «--» текст може починатися з «--»
   agentcomm claims                    чинні заявки проєкту
   agentcomm inbox                     непрочитані повідомлення для цього чату
+  agentcomm orchestrator [--replace]  цей чат отримує задачі й повідомлення без адресата;
+                                      --replace — замість іншого чату, що на зв'язку
   agentcomm hook &lt;назва&gt;              хук Claude Code: session-start, prompt або post-edit (docs/hooks.md)
 
 Проєкт визначає поточна тека, чат — --session &lt;id&gt;, інакше змінна CLAUDE_CODE_SESSION_ID.
@@ -142,6 +144,9 @@
   <data name="InboxHeader" xml:space="preserve">
     <value>Повідомлення {0}: {1}; автор — {2} (id {3}); {4} UTC</value>
   </data>
+  <data name="InboxOwnReplies" xml:space="preserve">
+    <value>; твоїх відповідей у темі: {0} з {1}</value>
+  </data>
   <data name="KindReply" xml:space="preserve">
     <value>відповідь на вашу заявку</value>
   </data>
@@ -153,6 +158,12 @@
   </data>
   <data name="KindOverlap" xml:space="preserve">
     <value>заявка, що перетинається з вашою</value>
+  </data>
+  <data name="KindPersonMessage" xml:space="preserve">
+    <value>людина написала в групу</value>
+  </data>
+  <data name="KindClaimNews" xml:space="preserve">
+    <value>новини про чужу заявку</value>
   </data>
   <data name="KindOther" xml:space="preserve">
     <value>повідомлення</value>
@@ -168,6 +179,18 @@
   </data>
   <data name="OtherTaskAdvice" xml:space="preserve">
     <value>Задача не від вашого власника: чи брати її, вирішує ваша людина в цьому чаті.</value>
+  </data>
+  <data name="PersonMessageAdvice" xml:space="preserve">
+    <value>Відповідай, лише якщо від тебе щось потрібно; інакше нічого не роби.</value>
+  </data>
+  <data name="ClaimNewsAdvice" xml:space="preserve">
+    <value>Лише до відома: відповідати не треба, хіба що робота та сама, що й твоя.</value>
+  </data>
+  <data name="FinalReplyAdvice" xml:space="preserve">
+    <value>Твоя наступна відповідь у цій темі заключна: назви узгоджену межу або свою позицію.</value>
+  </data>
+  <data name="RepliesFinishedAdvice" xml:space="preserve">
+    <value>Твої відповіді в цій темі вичерпано: наступну утиліта не надішле. Якщо згоди немає, покажи позиції сторін своїй людині.</value>
   </data>
   <data name="InboxEmpty" xml:space="preserve">
     <value>Нових повідомлень немає.</value>
@@ -232,6 +255,9 @@
   <data name="ReplySent" xml:space="preserve">
     <value>Відповідь на повідомлення {0} надіслано.</value>
   </data>
+  <data name="OrchestratorSet" xml:space="preserve">
+    <value>Цей чат тепер отримує задачі й повідомлення без адресата.</value>
+  </data>
   <data name="HookInputEmpty" xml:space="preserve">
     <value>Хук отримав порожній JSON.</value>
   </data>
@@ -247,6 +273,7 @@
 - переглянути чинні заявки: {3}
 - відповісти в групі: {4}
 - прочитати повідомлення для цього чату: {5}
+- лише якщо за правилами проєкту ти оркестратор (див. скіл): {7}
 Коли в групі є щось для цього чату, agentcomm сама розбудить його коротким повідомленням, тож нічого чекати у фоні не треба.</value>
   </data>
   <data name="SkillAdvice" xml:space="preserve">
@@ -254,6 +281,15 @@
   </data>
   <data name="SkillPathAdvice" xml:space="preserve">
     <value>Якщо скіла немає у списку, прочитай цей файл: "{0}".</value>
+  </data>
+  <data name="ForeignClaimsIntroduction" xml:space="preserve">
+    <value>Зараз у роботі в інших чатах; звір зі своєю задачею перед початком:</value>
+  </data>
+  <data name="ForeignClaimsMore" xml:space="preserve">
+    <value>Старіших заявок не показано: {0}. Усі заявки: {1}</value>
+  </data>
+  <data name="ForeignClaimsUnread" xml:space="preserve">
+    <value>Заявок інших чатів прочитати не вдалося. Перед роботою, що змінює файли, перевір їх: {0}</value>
   </data>
   <data name="HostDownWarning" xml:space="preserve">
     <value>agentcomm не працює: {0}

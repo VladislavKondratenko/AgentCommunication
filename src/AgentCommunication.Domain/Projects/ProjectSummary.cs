@@ -21,4 +21,5 @@ public sealed record class ProjectSummary
 
     /// <summary>Скільки хвилин тому звертався останній із них; без таких чатів — 0.</summary>
     public int MinutesSinceRecentChat { get; init; }
+    public OrchestratorState Orchestrator { get; init; }
 }

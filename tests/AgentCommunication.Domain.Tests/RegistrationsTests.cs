@@ -11,6 +11,7 @@ public sealed class RegistrationsTests
     [InlineData(typeof(IClaimMessageFormatter))]
     [InlineData(typeof(IClaimHistoryReader))]
     [InlineData(typeof(IClaimOverlapFinder))]
+    [InlineData(typeof(ITopicReplyCounter))]
     [InlineData(typeof(IMarkupParser))]
     [InlineData(typeof(ITaskMessageParser))]
     public void AddDomain_WhenCalled(Type serviceType)

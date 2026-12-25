@@ -156,6 +156,37 @@
     </Style>
   </ControlTheme>
 
+  <!-- Кнопки вікна у Windows: розмір рідних; фокус не беруть, як і рідні, — для клавіатури є Alt+F4 і системне меню Alt+пробіл. -->
+  <ControlTheme x:Key="WindowButtonTheme" TargetType="Button">
+    <Setter Property="Width" Value="46" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource SoftBrush}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}">
+          <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="Background" Value="{DynamicResource EdgeBrush}" />
+    </Style>
+    <Style Selector="^.close:pointerover">
+      <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource PanelBrush}" />
+    </Style>
+    <Style Selector="^.close:pressed">
+      <Setter Property="Opacity" Value="0.8" />
+    </Style>
+  </ControlTheme>
+
   <ControlTheme x:Key="SwitchTheme" TargetType="ToggleButton">
     <Setter Property="Width" Value="44" />
     <Setter Property="Height" Value="24" />

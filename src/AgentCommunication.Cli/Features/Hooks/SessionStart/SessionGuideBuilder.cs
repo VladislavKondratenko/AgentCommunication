@@ -24,9 +24,18 @@ internal sealed class SessionGuideBuilder : ISessionGuideBuilder
         string listLine = _guide.BuildListLine(sessionId);
         string replyLine = _guide.BuildReplyLine(sessionId);
         string inboxLine = _guide.BuildInboxLine(sessionId);
+        string orchestratorLine = _guide.BuildOrchestratorLine(sessionId);
 
         return Texts.Format(
-            Texts.SessionGuide, sessionId, claimLine, closeLine, listLine, replyLine, inboxLine, skillAdvice);
+            Texts.SessionGuide,
+            sessionId,
+            claimLine,
+            closeLine,
+            listLine,
+            replyLine,
+            inboxLine,
+            skillAdvice,
+            orchestratorLine);
     }
 
     private string BuildSkillAdvice()

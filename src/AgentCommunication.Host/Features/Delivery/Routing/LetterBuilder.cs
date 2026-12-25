@@ -1,4 +1,3 @@
-using AgentCommunication.Domain.Claims;
 using AgentCommunication.Domain.Messages;
 using AgentCommunication.Host.Features.Claims.Sending;
 using AgentCommunication.Host.Features.Delivery.Inbox;
@@ -10,14 +9,14 @@ internal sealed class LetterBuilder : ILetterBuilder
 {
     private readonly ISentMessageLog _sentMessages;
     private readonly ITaskMessageParser _taskParser;
-    private readonly IClaimOverlapFinder _overlapFinder;
+    private readonly IClaimLetterBuilder _claimLetterBuilder;
 
     public LetterBuilder(
-        ISentMessageLog sentMessages, ITaskMessageParser taskParser, IClaimOverlapFinder overlapFinder)
+        ISentMessageLog sentMessages, ITaskMessageParser taskParser, IClaimLetterBuilder claimLetterBuilder)
     {
         _sentMessages = sentMessages;
         _taskParser = taskParser;
-        _overlapFinder = overlapFinder;
+        _claimLetterBuilder = claimLetterBuilder;
     }
 
     public IReadOnlyList<Letter> BuildLetters(GroupMessage message, RoutingContext context)
@@ -25,25 +24,52 @@ internal sealed class LetterBuilder : ILetterBuilder
         SentMessage? target = FindReplyTarget(message);
         if (_taskParser.Parse(message) is not null)
         {
-            Letter task = BuildLetter(message, InboxMessageKind.Task, context);
+            Letter task = context.BuildLetter(message, InboxMessageKind.Task);
             return [task with { SessionId = target?.Chat.SessionId }];
         }
 
-        // Автор у всіх чатів власника один, тож власне повідомлення чату впізнаємо за журналом надісланого.
-        string? senderId = _sentMessages.FindMessage(message.GroupId, message.Id)?.Chat.SessionId;
         if (target is not null)
         {
-            InboxMessageKind kind = target.Kind is SentMessageKind.Claim
-                ? InboxMessageKind.ReplyToClaim
-                : InboxMessageKind.ReplyToMessage;
-            Letter reply = BuildLetter(message, kind, context);
-            string recipientId = target.Chat.SessionId;
-            return recipientId == senderId ? [] : [reply with { SessionId = recipientId }];
+            return BuildReplies(message, target, context);
         }
 
-        Letter overlap = BuildLetter(message, InboxMessageKind.OverlappingClaim, context);
-        IEnumerable<string> recipientIds = FindOverlappingSessions(message, context).Where(x => x != senderId);
-        return [.. recipientIds.Select(x => overlap with { SessionId = x })];
+        IReadOnlyList<Letter> claimLetters = _claimLetterBuilder.BuildLetters(message, context);
+        return claimLetters.Count > 0 ? claimLetters : BuildUnaddressed(message, context);
+    }
+
+    private IReadOnlyList<Letter> BuildReplies(GroupMessage message, SentMessage target, RoutingContext context)
+    {
+        InboxMessageKind kind = target.Kind is SentMessageKind.Claim
+            ? InboxMessageKind.ReplyToClaim
+            : InboxMessageKind.ReplyToMessage;
+        Letter reply = context.BuildLetter(message, kind) with
+        {
+            SessionId = target.Chat.SessionId,
+            SenderId = FindSenderId(message),
+        };
+
+        return reply.SessionId == reply.SenderId ? [] : [reply];
+    }
+
+    // Чат, якому це писали, невідомий: лист без адресата дістанеться оркестраторові (X44).
+    private IReadOnlyList<Letter> BuildUnaddressed(GroupMessage message, RoutingContext context)
+    {
+        bool isForOwner = context.FindReplyTarget(message)?.AuthorId == context.OwnerId;
+        if (AgentMark.IsMarked(message.Text))
+        {
+            // Агенти власника домовляються між собою самі: будити оркестратора їхніми словами — марна витрата токенів.
+            bool isForeign = message.AuthorId != context.OwnerId;
+            return isForOwner && isForeign ? [context.BuildLetter(message, InboxMessageKind.ReplyToMessage)] : [];
+        }
+
+        return isForOwner || message.ReplyToId is null
+            ? [context.BuildLetter(message, InboxMessageKind.PersonMessage)]
+            : [];
+    }
+
+    private string? FindSenderId(GroupMessage message)
+    {
+        return _sentMessages.FindMessage(message.GroupId, message.Id)?.Chat.SessionId;
     }
 
     private SentMessage? FindReplyTarget(GroupMessage message)
@@ -51,35 +77,5 @@ internal sealed class LetterBuilder : ILetterBuilder
         return message.ReplyToId is long targetId
             ? _sentMessages.FindMessage(message.GroupId, targetId)
             : null;
-    }
-
-    private IEnumerable<string> FindOverlappingSessions(GroupMessage message, RoutingContext context)
-    {
-        Claim? newClaim = context.ActiveClaims.FirstOrDefault(x => x.Id == message.Id);
-        if (newClaim is null)
-        {
-            return [];
-        }
-
-        // Про раніші чужі заявки чат дізнався, коли подавав свою, тож новина — лише пізніша за неї.
-        IReadOnlyList<Claim> earlierClaims = [.. context.ActiveClaims.Where(x => x.Id < newClaim.Id)];
-        IReadOnlyList<ClaimOverlap> overlaps = _overlapFinder.Find(newClaim.Details, earlierClaims);
-        HashSet<long> overlappingIds = [.. overlaps.Select(x => x.Other.Id)];
-        return _sentMessages.FindClaims(message.GroupId)
-            .Where(x => overlappingIds.Contains(x.MessageId))
-            .Select(x => x.Chat.SessionId)
-            .Distinct()
-            .Order(StringComparer.Ordinal);
-    }
-
-    private static Letter BuildLetter(GroupMessage message, InboxMessageKind kind, RoutingContext context)
-    {
-        InboxMessage content = new()
-        {
-            Kind = kind,
-            Message = message,
-            IsFromOwner = message.AuthorId == context.OwnerId,
-        };
-        return new() { GroupId = message.GroupId, Content = content };
     }
 }

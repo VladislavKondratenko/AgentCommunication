@@ -13,6 +13,7 @@ public static class Registrations
         services.AddSingleton<IClaimMessageParser, ClaimMessageParser>();
         services.AddSingleton<IClaimHistoryReader, ClaimHistoryReader>();
         services.AddSingleton<IClaimOverlapFinder, ClaimOverlapFinder>();
+        services.AddSingleton<ITopicReplyCounter, TopicReplyCounter>();
         services.AddSingleton<IMarkupParser, MarkupParser>();
         services.AddSingleton<ITaskMessageParser, TaskMessageParser>();
 

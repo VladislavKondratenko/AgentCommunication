@@ -33,14 +33,13 @@ internal sealed class ReplySender : IReplySender
             Kind = SentMessageKind.Reply,
             ReplyToId = request.MessageId,
         };
-        await _messenger.SendAsync(post, cancellationToken);
+        await _messenger.SendReplyAsync(post, cancellationToken);
     }
 
     private void CheckText(string text)
     {
         // Межа не подвоює позначки, яку агент уже поставив сам, тож перевіряємо те, що справді побачить група.
-        bool isMarked = text.TrimStart().StartsWith(AgentMark.Value, StringComparison.Ordinal);
-        string markedText = isMarked ? text : $"{AgentMark.Value} {text}";
+        string markedText = AgentMark.IsMarked(text) ? text : $"{AgentMark.Value} {text}";
         if (_parser.ParseClaim(markedText) is not null)
         {
             throw new DomainException(ErrorCode.InvalidInput, Texts.Claims_ReplyIsClaim);

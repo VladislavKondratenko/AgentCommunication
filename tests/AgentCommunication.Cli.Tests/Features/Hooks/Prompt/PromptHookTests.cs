@@ -81,10 +81,25 @@ public sealed class PromptHookTests
         Assert.Contains(AgentSamples.ReplyText, context);
     }
 
+    [Fact(DisplayName = "Telegram без зв'язку: отримані раніше повідомлення однаково показано, пропозиції немає")]
+    public async Task FindContextAsync_WhenNotConnected()
+    {
+        DomainException exception = new(ErrorCode.NotConnected, "немає зв'язку");
+        InboxMessage reply = AgentSamples.BuildReply();
+        _cli.Host.GetOwnClaimsAsync(CliFixture.Session, Arg.Any<CancellationToken>()).ThrowsAsync(exception);
+        _cli.SetNewMessages(reply);
+
+        CommandResult result = await _cli.RunHookAsync(HookName, Input);
+
+        string? context = HookOutputReader.ReadContext(result, EventName);
+        Assert.Contains(AgentSamples.ReplyText, context);
+        Assert.DoesNotContain(ReminderMark, context);
+    }
+
     [Fact(DisplayName = "Заявки невідомі через збій: хук мовчить, а повідомлення лишаються в черзі")]
     public async Task FindContextAsync_WhenOwnClaimsFail()
     {
-        DomainException exception = new(ErrorCode.NotConnected, "збій");
+        DomainException exception = new(ErrorCode.Internal, "збій");
         _cli.Host.GetOwnClaimsAsync(CliFixture.Session, Arg.Any<CancellationToken>()).ThrowsAsync(exception);
 
         CommandResult result = await _cli.RunHookAsync(HookName, Input);
