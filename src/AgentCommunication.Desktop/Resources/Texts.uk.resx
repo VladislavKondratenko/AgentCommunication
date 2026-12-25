@@ -226,10 +226,13 @@
     <value>Схожа назва</value>
   </data>
   <data name="GroupsEmpty" xml:space="preserve">
-    <value>Такої групи немає. Створіть її в Telegram.</value>
+    <value>Такої групи немає. Створіть її в Telegram і оновіть список.</value>
   </data>
   <data name="GroupsLoading" xml:space="preserve">
     <value>Завантажуємо групи…</value>
+  </data>
+  <data name="GroupsRefresh" xml:space="preserve">
+    <value>Оновити список</value>
   </data>
   <data name="GroupNotSupergroup" xml:space="preserve">
     <value>Звичайна група: потрібна супергрупа</value>

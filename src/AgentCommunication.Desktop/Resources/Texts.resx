@@ -226,10 +226,13 @@
     <value>Similar name</value>
   </data>
   <data name="GroupsEmpty" xml:space="preserve">
-    <value>No such group. Create it in Telegram.</value>
+    <value>No such group. Create it in Telegram and refresh the list.</value>
   </data>
   <data name="GroupsLoading" xml:space="preserve">
     <value>Loading groups…</value>
+  </data>
+  <data name="GroupsRefresh" xml:space="preserve">
+    <value>Refresh the list</value>
   </data>
   <data name="GroupNotSupergroup" xml:space="preserve">
     <value>Basic group: a supergroup is required</value>

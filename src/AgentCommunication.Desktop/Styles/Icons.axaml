@@ -12,5 +12,6 @@
   <StreamGeometry x:Key="KeyIcon">M8 11.500a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12.500l8-8M16 7.500l3 3</StreamGeometry>
   <StreamGeometry x:Key="CopyIcon">M9 9h10v10H9zM15 9V5H5v10h4</StreamGeometry>
   <StreamGeometry x:Key="GlobeIcon">M12 3.5a8.5 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM3.500 12h17M12 3.500c2.500 2.300 3.500 5.200 3.500 8.500s-1 6.200-3.500 8.500c-2.500-2.300-3.500-5.200-3.500-8.500s1-6.200 3.500-8.500z</StreamGeometry>
+  <StreamGeometry x:Key="RefreshIcon">M19.5 12a7.5 7.5 0 1 1-2.2-5.300L19.5 9M19.5 4.500V9H15</StreamGeometry>
   <StreamGeometry x:Key="DownIcon">M6 9l6 6 6-6</StreamGeometry>
 </ResourceDictionary>

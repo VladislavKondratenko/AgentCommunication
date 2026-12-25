@@ -8,8 +8,16 @@
   <Border Classes="panel" ClipToBounds="True">
     <StackPanel>
       <StackPanel Margin="20,16,20,12">
-        <TextBlock Classes="heading" Text="{x:Static texts:Texts.GroupPickerTitle}" />
-        <TextBlock Classes="hint" Margin="0,2,0,0" Text="{x:Static texts:Texts.GroupPickerHint}" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel>
+            <TextBlock Classes="heading" Text="{x:Static texts:Texts.GroupPickerTitle}" />
+            <TextBlock Classes="hint" Margin="0,2,0,0" TextWrapping="Wrap" Text="{x:Static texts:Texts.GroupPickerHint}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="icon" VerticalAlignment="Center" Command="{Binding RefreshCommand}"
+                  AutomationProperties.Name="{x:Static texts:Texts.GroupsRefresh}" ToolTip.Tip="{x:Static texts:Texts.GroupsRefresh}">
+            <controls:LineIcon Data="{StaticResource RefreshIcon}" />
+          </Button>
+        </Grid>
         <TextBox x:Name="SearchBox" Margin="0,12,0,0" Text="{Binding Query}" PlaceholderText="{x:Static texts:Texts.GroupSearch}" AutomationProperties.Name="{x:Static texts:Texts.GroupSearchName}">
           <TextBox.InnerLeftContent>
             <controls:LineIcon Margin="12,0,-4,0" Foreground="{DynamicResource SoftBrush}" Data="{StaticResource SearchIcon}" />

@@ -23,11 +23,15 @@ internal sealed class GroupPickerViewModel : HostScreenViewModel
         _host = host;
         _rowBuilder = rowBuilder;
         LoadCommand = new(LoadAsync);
+        RefreshCommand = new(UpdateListAsync);
     }
 
     public event EventHandler? SelectionChanged;
 
     public AsyncCommand LoadCommand { get; }
+
+    /// <summary>Група, створена в Telegram уже після відкриття екрана, з'являється лише після оновлення.</summary>
+    public AsyncCommand RefreshCommand { get; }
     public GroupSummary? SelectedSupergroup => _selectedRow is { IsSupergroup: true } row ? row.Group : null;
     public bool IsUpgradeNoteVisible => _selectedRow is { IsSupergroup: false };
     public bool IsEmpty => IsLoading is false && ErrorText is null && Rows.Count == 0;
@@ -95,6 +99,37 @@ internal sealed class GroupPickerViewModel : HostScreenViewModel
         GroupRow? suggested = _allRows.FirstOrDefault(row => row.IsSuggested);
         UpdateSelection(suggested);
         IsLoading = false;
+    }
+
+    private async ValueTask UpdateListAsync(CancellationToken cancellationToken)
+    {
+        // Перше завантаження ще триває: його результат і так свіжий.
+        if (IsLoading)
+        {
+            return;
+        }
+
+        IReadOnlyList<GroupSummary> groups = [];
+
+        IsLoading = true;
+        bool isLoaded = await RunAsync(async token => groups = await _host.GetGroupsAsync(token), cancellationToken);
+        if (isLoaded)
+        {
+            _allRows = _rowBuilder.Build(groups, _repositoryTitle);
+            Rows = FilterRows();
+            GroupRow? kept = _allRows.FirstOrDefault(IsSelectedGroup) ?? _allRows.FirstOrDefault(row => row.IsSuggested);
+            UpdateSelection(kept);
+            // Рядки нові, тож список сам не позначить того, що було вибрано раніше.
+            OnPropertyChanged(nameof(SelectedRow));
+        }
+
+        IsLoading = false;
+    }
+
+    // Звичайна група й супергрупа нумеруються в Telegram окремо, тож самого id замало.
+    private bool IsSelectedGroup(GroupRow row)
+    {
+        return row.Group.Id == _selectedRow?.Group.Id && row.IsSupergroup == _selectedRow.IsSupergroup;
     }
 
     private void UpdateSelection(GroupRow? row)

@@ -80,6 +80,7 @@ internal static class Texts
     public static string GroupSuggested => Get(nameof(GroupSuggested));
     public static string GroupsEmpty => Get(nameof(GroupsEmpty));
     public static string GroupsLoading => Get(nameof(GroupsLoading));
+    public static string GroupsRefresh => Get(nameof(GroupsRefresh));
     public static string GroupNotSupergroup => Get(nameof(GroupNotSupergroup));
     public static string GroupUpgradeNote => Get(nameof(GroupUpgradeNote));
     public static string StateWorking => Get(nameof(StateWorking));
