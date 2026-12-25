@@ -1,4 +1,5 @@
 using AgentCommunication.Desktop.Features.Shared.Languages;
+using AgentCommunication.Desktop.Features.Shell.Instances;
 using AgentCommunication.Protocol;
 using Avalonia;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,11 +22,23 @@ internal static class Program
         services.AddDesktop();
 
         using ServiceProvider provider = services.BuildServiceProvider();
+        if (TryStartInstance(provider) is false)
+        {
+            return 0;
+        }
+
         provider.GetRequiredService<ILanguageSwitcher>().Activate();
 
         return AppBuilder.Configure(() => new App(provider))
             .UsePlatformDetect()
             .WithInterFont()
             .StartWithClassicDesktopLifetime(args);
+    }
+
+    // Очікування блокує потік навмисно: async Main втратив би STAThread, а вікна й диспетчера ще немає.
+    private static bool TryStartInstance(ServiceProvider provider)
+    {
+        IWindowInstance instance = provider.GetRequiredService<IWindowInstance>();
+        return instance.TryStartAsync(CancellationToken.None).AsTask().GetAwaiter().GetResult();
     }
 }

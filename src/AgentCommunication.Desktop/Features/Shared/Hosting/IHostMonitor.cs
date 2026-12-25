@@ -4,6 +4,8 @@ namespace AgentCommunication.Desktop.Features.Shared.Hosting;
 internal interface IHostMonitor
 {
     public event EventHandler<HostSnapshot>? Refreshed;
+    /// <summary>Відкрите вікно стежить щосекунди; схованому досить рідких опитувань для значка в треї.</summary>
+    public PollPace Pace { get; set; }
     public ValueTask FetchAsync(CancellationToken cancellationToken);
     public ValueTask WatchAsync(CancellationToken cancellationToken);
 }

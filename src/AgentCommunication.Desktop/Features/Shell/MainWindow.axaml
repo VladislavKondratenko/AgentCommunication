@@ -4,6 +4,7 @@
         x:Class="AgentCommunication.Desktop.Features.Shell.MainWindow"
         x:DataType="vm:ShellViewModel"
         Title="AgentCommunication"
+        Icon="/Assets/icon.ico"
         Width="960" Height="680" MinWidth="720" MinHeight="480"
         WindowStartupLocation="CenterScreen">
   <ContentControl Content="{Binding Content}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />

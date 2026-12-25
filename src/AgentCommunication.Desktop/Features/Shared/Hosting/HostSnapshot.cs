@@ -9,4 +9,5 @@ internal sealed record class HostSnapshot
     public ConnectionStatus? Connection { get; init; }
     public IReadOnlyList<ProjectSummary> Projects { get; init; } = [];
     public string? ErrorText { get; init; }
+    public bool IsEveryProjectPaused => Projects.Count > 0 && Projects.All(project => project.IsPaused);
 }

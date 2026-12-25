@@ -50,8 +50,7 @@ internal sealed class AccountPageViewModel : HostScreenViewModel
     public void Apply(HostSnapshot snapshot)
     {
         _snapshot = snapshot;
-        bool isEveryPaused = HasProjects && snapshot.Projects.All(project => project.IsPaused);
-        PauseForAll.Apply(isEveryPaused);
+        PauseForAll.Apply(snapshot.IsEveryProjectPaused);
         ReportStatusError(snapshot.Connection?.ErrorText);
         OnPropertyChanged(string.Empty);
     }

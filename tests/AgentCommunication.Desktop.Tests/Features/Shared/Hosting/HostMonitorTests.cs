@@ -1,3 +1,4 @@
+using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Desktop.Tests.Mocks;
 using NSubstitute;
 using Xunit;
@@ -23,6 +24,24 @@ public sealed class HostMonitorTests : IDisposable
         await watching;
 
         await _desktop.Host.Received(expectedPolls).GetConnectionAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact(DisplayName = "Сховане вікно опитує процес раз на десять секунд, а не щосекунди")]
+    public async Task Watch_WhenInTray_PollsRarely()
+    {
+        const int firstPoll = 1;
+        TimeSpan almostTrayInterval = TimeSpan.FromSeconds(9);
+        using CancellationTokenSource closing = new();
+        Task watching = _desktop.Monitor.WatchAsync(closing.Token).AsTask();
+        _desktop.Monitor.Pace = PollPace.Tray;
+
+        _desktop.Time.Advance(almostTrayInterval);
+        await _desktop.Host.Received(firstPoll).GetConnectionAsync(Arg.Any<CancellationToken>());
+        await AdvanceToPollAsync(firstPoll + 1);
+        await closing.CancelAsync();
+        await watching;
+
+        Assert.Equal(PollPace.Tray, _desktop.Monitor.Pace);
     }
 
     public void Dispose() => _desktop.Dispose();

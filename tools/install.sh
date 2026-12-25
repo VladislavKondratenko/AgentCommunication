@@ -13,7 +13,7 @@ target=${1:-"$HOME/.agentcomm-app"}
 for project in Host Cli Desktop; do
   echo "==> AgentCommunication.$project"
   if ! dotnet publish "src/AgentCommunication.$project" -c Release -o "$target" --nologo -v quiet; then
-    echo "Не вдалося. Якщо утиліта зараз працює, закрийте вікно й завершіть AgentCommunication.Host, тоді повторіть." >&2
+    echo "Не вдалося. Якщо утиліта зараз працює, виберіть «Вийти» в меню значка в треї й завершіть AgentCommunication.Host, тоді повторіть." >&2
     exit 1
   fi
 done

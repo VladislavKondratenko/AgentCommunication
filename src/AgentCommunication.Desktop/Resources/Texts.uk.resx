@@ -366,4 +366,13 @@
   <data name="LanguageSystem" xml:space="preserve">
     <value>Як у системі</value>
   </data>
+  <data name="SignInNeeded" xml:space="preserve">
+    <value>Потрібен вхід</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Відкрити</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Вийти (агенти працюють далі)</value>
+  </data>
 </root>

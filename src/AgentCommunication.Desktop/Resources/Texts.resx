@@ -366,4 +366,13 @@
   <data name="LanguageSystem" xml:space="preserve">
     <value>Same as system</value>
   </data>
+  <data name="SignInNeeded" xml:space="preserve">
+    <value>Sign-in needed</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Quit (agents keep working)</value>
+  </data>
 </root>

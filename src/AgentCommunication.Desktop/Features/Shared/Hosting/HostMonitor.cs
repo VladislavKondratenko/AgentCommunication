@@ -7,13 +7,17 @@ namespace AgentCommunication.Desktop.Features.Shared.Hosting;
 
 internal sealed class HostMonitor : IHostMonitor, IDisposable
 {
-    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan WindowInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan TrayInterval = TimeSpan.FromSeconds(10);
 
     private readonly IWindowHost _host;
     private readonly IHostActionRunner _runner;
     private readonly TimeProvider _timeProvider;
     // Опитування за розкладом і після дії не накладаються: інакше старіша відповідь могла б затерти новішу.
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
+
+    private PollPace _pace = PollPace.Window;
+    private PeriodicTimer? _timer;
 
     public HostMonitor(IWindowHost host, IHostActionRunner runner, TimeProvider timeProvider)
     {
@@ -23,6 +27,19 @@ internal sealed class HostMonitor : IHostMonitor, IDisposable
     }
 
     public event EventHandler<HostSnapshot>? Refreshed;
+
+    public PollPace Pace
+    {
+        get => _pace;
+        set
+        {
+            _pace = value;
+            if (_timer is not null)
+            {
+                _timer.Period = FindInterval(value);
+            }
+        }
+    }
 
     public async ValueTask FetchAsync(CancellationToken cancellationToken)
     {
@@ -56,9 +73,13 @@ internal sealed class HostMonitor : IHostMonitor, IDisposable
 
     public void Dispose() => _refreshLock.Dispose();
 
+    private static TimeSpan FindInterval(PollPace pace) => pace == PollPace.Tray ? TrayInterval : WindowInterval;
+
     private async ValueTask WatchCoreAsync(CancellationToken cancellationToken)
     {
-        using PeriodicTimer timer = new(PollInterval, _timeProvider);
+        TimeSpan interval = FindInterval(_pace);
+        using PeriodicTimer timer = new(interval, _timeProvider);
+        _timer = timer;
         do
         {
             await FetchAsync(cancellationToken);

@@ -12,9 +12,7 @@ internal static class ChannelOptionsBuilder
 
         return new ChannelOptions
         {
-            PipeName = OperatingSystem.IsWindows()
-                ? PipeNameBuilder.BuildWindowsName(folder)
-                : PipeNameBuilder.BuildUnixPath(folder),
+            PipeName = PipeNameBuilder.Build(folder, PipeRole.Host),
             DataFolder = folder,
             HostPath = BuildHostPath(hostPath),
         };

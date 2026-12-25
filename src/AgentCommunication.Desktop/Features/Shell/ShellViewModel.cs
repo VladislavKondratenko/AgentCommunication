@@ -17,6 +17,7 @@ internal sealed class ShellViewModel : ObservableObject
 
     private HostSnapshot _snapshot = new();
     private object? _content;
+    private bool _isUnloaded;
 
     public ShellViewModel(
         IHostMonitor monitor,
@@ -42,6 +43,17 @@ internal sealed class ShellViewModel : ObservableObject
         private set => SetProperty(ref _content, value);
     }
 
+    // Вікно сховано в трей: QR-код, код входу, пароль і ключ не мають чекати там на того, хто відкриє його наступним.
+    public void Unload()
+    {
+        _isUnloaded = true;
+        _entrySelector.Reset();
+        _login.Reset();
+    }
+
+    // Вміст оновить наступне опитування.
+    public void Resume() => _isUnloaded = false;
+
     // Тексти читаються, коли екран будується: новий вигляд над тією самою моделлю дає нову мову без втрати введеного.
     private void ReopenContent()
     {
@@ -52,7 +64,15 @@ internal sealed class ShellViewModel : ObservableObject
 
     private void Apply(HostSnapshot snapshot)
     {
-        _snapshot = snapshot;
+        if (_isUnloaded is false)
+        {
+            _snapshot = snapshot;
+            OpenContent(snapshot);
+        }
+    }
+
+    private void OpenContent(HostSnapshot snapshot)
+    {
         if (snapshot.Connection is not { } connection)
         {
             _unavailable.ErrorText = snapshot.ErrorText;

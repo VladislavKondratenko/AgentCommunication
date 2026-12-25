@@ -1,8 +1,12 @@
 using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Desktop.Features.Shell;
+using AgentCommunication.Desktop.Features.Shell.Instances;
+using AgentCommunication.Desktop.Features.Tray;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AgentCommunication.Desktop;
@@ -23,12 +27,53 @@ internal sealed partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            IHostMonitor monitor = _services.GetRequiredService<IHostMonitor>();
+            // Не за останнім вікном: меню значка у Windows — теж вікно.
+            desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
             desktop.MainWindow = new MainWindow { DataContext = _services.GetRequiredService<ShellViewModel>() };
-            desktop.MainWindow.Opened += async (_, _) => await monitor.WatchAsync(_closing.Token);
+            desktop.Startup += (_, _) => StartWatching();
             desktop.Exit += (_, _) => _closing.Cancel();
+            BindTray(desktop, desktop.MainWindow);
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private void BindTray(IClassicDesktopStyleApplicationLifetime desktop, Window window)
+    {
+        IMainWindowPresenter presenter = _services.GetRequiredService<IMainWindowPresenter>();
+        presenter.Track(window);
+
+        ITrayIcon trayIcon = _services.GetRequiredService<ITrayIcon>();
+        trayIcon.OpenRequested += (_, _) => presenter.Open();
+        // Окремою дією диспетчера: меню, з якого прийшла команда, має спершу закритися.
+        trayIcon.ExitRequested += (_, _) => Dispatcher.UIThread.Post(() => desktop.TryShutdown());
+        trayIcon.Start();
+
+        IWindowInstance instance = _services.GetRequiredService<IWindowInstance>();
+        instance.OpenRequested += (_, _) => presenter.Open();
+
+        // macOS: клік по значку в Dock, коли вікно сховане.
+        if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activation)
+        {
+            activation.Activated += (_, args) => OpenOnReopen(presenter, args);
+        }
+    }
+
+    private static void OpenOnReopen(IMainWindowPresenter presenter, ActivatedEventArgs args)
+    {
+        if (args.Kind == ActivationKind.Reopen)
+        {
+            presenter.Open();
+        }
+    }
+
+    // async void: неочікуваний виняток має дійти до диспетчера, а не загубитися в Task.
+    private async void StartWatching()
+    {
+        IHostMonitor monitor = _services.GetRequiredService<IHostMonitor>();
+        IWindowInstance instance = _services.GetRequiredService<IWindowInstance>();
+        Task watchingHost = monitor.WatchAsync(_closing.Token).AsTask();
+        Task watchingInstances = instance.WatchAsync(_closing.Token).AsTask();
+        await Task.WhenAll(watchingHost, watchingInstances);
     }
 }

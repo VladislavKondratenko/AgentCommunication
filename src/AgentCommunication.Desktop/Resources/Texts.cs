@@ -117,6 +117,9 @@ internal static class Texts
     public static string Language => Get(nameof(Language));
     public static string LanguageHint => Get(nameof(LanguageHint));
     public static string LanguageSystem => Get(nameof(LanguageSystem));
+    public static string SignInNeeded => Get(nameof(SignInNeeded));
+    public static string TrayOpen => Get(nameof(TrayOpen));
+    public static string TrayExit => Get(nameof(TrayExit));
 
     public static string FormatGroupPageTitle(object value) => Format("GroupPageTitle", value);
     public static string FormatMemberCountOne(object value) => Format("MemberCountOne", value);

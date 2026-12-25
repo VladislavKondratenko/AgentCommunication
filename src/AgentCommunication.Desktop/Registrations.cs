@@ -10,8 +10,11 @@ using AgentCommunication.Desktop.Features.Shared.Dialogs;
 using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Desktop.Features.Shared.Languages;
 using AgentCommunication.Desktop.Features.Shell;
+using AgentCommunication.Desktop.Features.Shell.Instances;
+using AgentCommunication.Desktop.Features.Tray;
 using AgentCommunication.Desktop.Features.Workspace;
 using AgentCommunication.Desktop.Features.Workspace.Navigation;
+using AgentCommunication.Protocol.Channel;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AgentCommunication.Desktop;
@@ -23,10 +26,21 @@ internal static class Registrations
     {
         services.AddLogging();
         services.AddSingleton(TimeProvider.System);
+
+        return services.AddShell().AddShared().AddLogin().AddWorkspace();
+    }
+
+    private static IServiceCollection AddShell(this IServiceCollection services)
+    {
         services.AddSingleton<ShellViewModel>();
         services.AddSingleton<UnavailableViewModel>();
+        services.AddSingleton<IMainWindowPresenter, MainWindowPresenter>();
+        services.AddSingleton<TrayViewModel>();
+        services.AddSingleton<ITrayIcon, TrayIconPresenter>();
+        services.AddSingleton(_ => BuildInstanceOptions());
+        services.AddSingleton<IWindowInstance, WindowInstance>();
 
-        return services.AddShared().AddLogin().AddWorkspace();
+        return services;
     }
 
     private static IServiceCollection AddShared(this IServiceCollection services)
@@ -73,5 +87,11 @@ internal static class Registrations
         services.AddTransient<AccountPageViewModel>();
 
         return services;
+    }
+
+    private static WindowInstanceOptions BuildInstanceOptions()
+    {
+        string? dataFolder = Environment.GetEnvironmentVariable(DataFolder.OverrideVariable);
+        return WindowInstanceOptionsBuilder.Build(dataFolder);
     }
 }

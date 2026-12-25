@@ -10,6 +10,7 @@ set -eu
 # записано в хуках Claude Code, тож зміна назви зламала б їх у всіх, хто вже встановив.
 pack_id=AgentCommunication
 main_program=AgentCommunication.Desktop
+icon_dir=src/AgentCommunication.Desktop/Assets
 
 if [ $# -lt 2 ] || [ $# -gt 3 ]; then
   echo "Використання: sh tools/package.sh <версія> <тека> [win-x64|osx-arm64|osx-x64]" >&2
@@ -79,7 +80,8 @@ if [ "$system" = osx ]; then
   # Номери в Info.plist — лише цифри; повна версія лежить у файлі самого Velopack.
   plain_version=${version%%-*}
   plist="$work_dir/Info.plist"
-  # Власний файл, бо створений Velopack не має CFBundleLocalizations. DefaultApp.icns — типовий значок Velopack.
+  # Власний файл, бо створений Velopack не має CFBundleLocalizations. Файл із --icon Velopack кладе в
+  # Contents/Resources під його власною назвою, і CFBundleIconFile має її повторювати.
   cat > "$plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -98,7 +100,7 @@ if [ "$system" = osx ]; then
   <key>CFBundleExecutable</key>
   <string>$main_program</string>
   <key>CFBundleIconFile</key>
-  <string>DefaultApp.icns</string>
+  <string>icon.icns</string>
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleLocalizations</key>
@@ -115,10 +117,10 @@ if [ "$system" = osx ]; then
 PLIST
   # «-» — тимчасовий (ad-hoc) підпис без сертифіката. Без цього параметра Velopack не підписує .app зовсім, а підписати
   # заздалегідь не можна: він додає в .app свої файли, і підпис став би недійсним.
-  set -- "$@" --mainExe "$main_program" --plist "$plist" --signAppIdentity -
+  set -- "$@" --mainExe "$main_program" --plist "$plist" --icon "$icon_dir/icon.icns" --signAppIdentity -
 else
   channel=win
-  set -- "$@" --mainExe "$main_program.exe"
+  set -- "$@" --mainExe "$main_program.exe" --icon "$icon_dir/icon.ico"
 fi
 
 echo "==> Velopack"
@@ -134,6 +136,11 @@ if [ "$system" = osx ]; then
   suffix=""
   codesign --verify --deep --strict "$app"
   plutil -lint "$app/Contents/Info.plist"
+  icon_name=$(plutil -extract CFBundleIconFile raw "$app/Contents/Info.plist")
+  if ! cmp -s "$icon_dir/icon.icns" "$app/Contents/Resources/$icon_name"; then
+    echo "У пакунку немає значка $icon_name" >&2
+    exit 1
+  fi
 else
   installer="$output_dir/$pack_id-$channel-Setup.exe"
   # tar із самої Windows читає zip; unzip у Git Bash є не скрізь (на GitHub Actions немає).

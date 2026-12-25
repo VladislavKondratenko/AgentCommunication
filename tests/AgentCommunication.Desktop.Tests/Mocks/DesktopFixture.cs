@@ -3,6 +3,7 @@ using AgentCommunication.Desktop.Features.Shared.Dialogs;
 using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Desktop.Features.Shared.Languages;
 using AgentCommunication.Desktop.Features.Shell;
+using AgentCommunication.Desktop.Features.Tray;
 using AgentCommunication.Desktop.Features.Workspace;
 using AgentCommunication.Desktop.Features.Workspace.Navigation;
 using AgentCommunication.Domain.Connection;
@@ -32,8 +33,10 @@ internal sealed class DesktopFixture : IDisposable
         services.AddSingleton(ConfirmationDialog);
         services.AddSingleton(LinkOpener);
         services.AddSingleton(Clipboard);
+        services.AddSingleton(TrayIcon);
         _provider = services.BuildServiceProvider();
 
+        TrayIcon.IsAvailable.Returns(true);
         SetStatus(Samples.BuildStatus(ConnectionState.Connected));
         SetProjects([.. Samples.Projects]);
         Host.GetGroupsAsync(Arg.Any<CancellationToken>()).Returns(Samples.Groups);
@@ -50,6 +53,9 @@ internal sealed class DesktopFixture : IDisposable
     public IConfirmationDialog ConfirmationDialog { get; } = Substitute.For<IConfirmationDialog>();
     public ILinkOpener LinkOpener { get; } = Substitute.For<ILinkOpener>();
     public IClipboardWriter Clipboard { get; } = Substitute.For<IClipboardWriter>();
+    public ITrayIcon TrayIcon { get; } = Substitute.For<ITrayIcon>();
+    public TrayViewModel Tray => _provider.GetRequiredService<TrayViewModel>();
+    public IMainWindowPresenter Presenter => _provider.GetRequiredService<IMainWindowPresenter>();
     public ShellViewModel Shell => _provider.GetRequiredService<ShellViewModel>();
     public LoginViewModel Login => _provider.GetRequiredService<LoginViewModel>();
     public WorkspaceViewModel Workspace => _provider.GetRequiredService<WorkspaceViewModel>();
