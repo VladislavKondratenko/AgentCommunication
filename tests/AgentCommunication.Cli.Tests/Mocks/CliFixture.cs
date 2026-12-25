@@ -1,0 +1,91 @@
+using System.Globalization;
+using AgentCommunication.Cli.Features.Hooks;
+using AgentCommunication.Cli.Features.Shared.Commands;
+using AgentCommunication.Cli.Features.Shared.Sessions;
+using AgentCommunication.Domain.Claims;
+using AgentCommunication.Protocol.Agents;
+using AgentCommunication.Protocol.Languages;
+using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
+
+namespace AgentCommunication.Cli.Tests.Mocks;
+
+/// <summary>Уся утиліта з дублером фонового процесу: ні каналу, ні Telegram (T5).</summary>
+internal sealed class CliFixture
+{
+    public const string SessionId = "session-1";
+    public const string ProgramPath = "/opt/agent tools/AgentCommunication.Cli";
+    public const string ProgramCall = "'/opt/agent tools/AgentCommunication.Cli'";
+    public const string Folder = "/work/family-app";
+    public const string Ukrainian = "uk";
+    public const string English = "en";
+
+    private readonly IProcessEnvironment _environment = Substitute.For<IProcessEnvironment>();
+    private readonly IStandardInput _standardInput = Substitute.For<IStandardInput>();
+    private readonly ILanguagePreference _languagePreference = Substitute.For<ILanguagePreference>();
+    private readonly ServiceCollection _services = new();
+
+    public CliFixture()
+    {
+        _environment.CurrentFolder.Returns(Folder);
+        _environment.ProgramPath.Returns(ProgramPath);
+        _environment.FindVariable(AgentSessionProvider.SessionVariable).Returns(SessionId);
+        SetLanguage(Ukrainian);
+
+        _services.AddCli();
+        _services.AddSingleton(Host);
+        _services.AddSingleton(_environment);
+        _services.AddSingleton(_standardInput);
+        _services.AddSingleton(_languagePreference);
+    }
+
+    public IAgentHost Host { get; } = Substitute.For<IAgentHost>();
+
+    public static AgentSession Session { get; } = new() { SessionId = SessionId, Folder = Folder };
+
+    public void SetLanguage(string cultureName)
+    {
+        CultureInfo culture = CultureInfo.GetCultureInfo(cultureName);
+        _languagePreference.Culture.Returns(culture);
+    }
+
+    public void SetNewMessages(params IReadOnlyList<InboxMessage> messages)
+    {
+        Host.ReadNewMessagesAsync(Session, Arg.Any<CancellationToken>()).Returns(messages);
+    }
+
+    public void SetOwnClaims(params IReadOnlyList<Claim> claims)
+    {
+        Host.GetOwnClaimsAsync(Session, Arg.Any<CancellationToken>()).Returns(claims);
+    }
+
+    public void RemoveSessionVariable()
+    {
+        _environment.FindVariable(AgentSessionProvider.SessionVariable).Returns((string?)null);
+    }
+
+    public void SetExpiredTimeLimits()
+    {
+        _services.AddSingleton<TimeProvider>(new ExpiredTimeProvider());
+    }
+
+    public void SetHostConfigurationError(Exception exception)
+    {
+        _services.AddSingleton<IAgentHost>(_ => throw exception);
+    }
+
+    public async ValueTask<CommandResult> RunAsync(params string[] arguments)
+    {
+        await using ServiceProvider provider = _services.BuildServiceProvider();
+        ICliApplication application = provider.GetRequiredService<ICliApplication>();
+
+        return await application.RunAsync(arguments, CancellationToken.None);
+    }
+
+    public async ValueTask<CommandResult> RunHookAsync(string hookName, string inputJson)
+    {
+        _standardInput.ReadAllAsync(Arg.Any<CancellationToken>()).Returns(inputJson);
+
+        return await RunAsync("hook", hookName);
+    }
+}

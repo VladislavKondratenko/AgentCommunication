@@ -1,0 +1,96 @@
+using AgentCommunication.Desktop.Features.Login.ApiKeys;
+using AgentCommunication.Desktop.Features.Login.QrCodes;
+using AgentCommunication.Desktop.Features.Projects.Create;
+using AgentCommunication.Desktop.Tests.Mocks;
+using AgentCommunication.Domain.Connection;
+
+namespace AgentCommunication.Desktop.Tests.Screens;
+
+/// <summary>Доводить вікно до потрібного екрана тими самими діями, що й людина.</summary>
+internal static class ScreenOpener
+{
+    private const string UnavailableText = "Не вдалося запустити фоновий процес.";
+    private const string PasswordErrorText = "Пароль не підійшов. Спробуйте ще раз.";
+    private const string FailedText = "Telegram не відповідає. Перевірте інтернет.";
+
+    public static async ValueTask OpenAsync(DesktopFixture desktop, ScreenKind screen)
+    {
+        if (screen == ScreenKind.Unavailable)
+        {
+            _ = desktop.Shell;
+            desktop.SetHostUnavailable(UnavailableText);
+            await desktop.Monitor.FetchAsync(CancellationToken.None);
+            return;
+        }
+
+        if (screen == ScreenKind.Empty)
+        {
+            desktop.SetProjects();
+        }
+
+        await desktop.OpenAsync(FindState(screen));
+        await PrepareAsync(desktop, screen);
+    }
+
+    private static ConnectionState FindState(ScreenKind screen)
+    {
+        return screen switch
+        {
+            ScreenKind.Connecting => ConnectionState.Connecting,
+            ScreenKind.Key or ScreenKind.KeyHelp => ConnectionState.NoKey,
+            ScreenKind.QrCode or ScreenKind.KeyReplacement => ConnectionState.WaitingForQrScan,
+            ScreenKind.Phone => ConnectionState.WaitingForPhone,
+            ScreenKind.Code => ConnectionState.WaitingForCode,
+            ScreenKind.Password or ScreenKind.PasswordError => ConnectionState.WaitingForPassword,
+            ScreenKind.Failed => ConnectionState.Failed,
+            _ => ConnectionState.Connected,
+        };
+    }
+
+    private static async ValueTask PrepareAsync(DesktopFixture desktop, ScreenKind screen)
+    {
+        ValueTask preparation = screen switch
+        {
+            ScreenKind.KeyHelp => desktop.GetStep<KeyStepViewModel>().OpenKeyPageCommand.ExecuteAsync(CancellationToken.None),
+            ScreenKind.KeyReplacement => OpenPageAsync(() => desktop.GetStep<QrStepViewModel>().ReturnCommand.Execute(null)),
+            ScreenKind.PasswordError => ReportErrorAsync(desktop, ConnectionState.WaitingForPassword, PasswordErrorText),
+            ScreenKind.Failed => ReportErrorAsync(desktop, ConnectionState.Failed, FailedText),
+            ScreenKind.NewProject => OpenPageAsync(desktop.Navigator.OpenNewProject),
+            ScreenKind.NewProjectGroups => PickFolderAsync(desktop),
+            ScreenKind.NewProjectBasicGroup => SelectBasicGroupAsync(desktop),
+            ScreenKind.ProjectNearLimit => OpenPageAsync(() => desktop.Navigator.OpenProject(Samples.Journal)),
+            ScreenKind.ProjectPaused => OpenPageAsync(() => desktop.Navigator.OpenProject(Samples.Research)),
+            ScreenKind.GroupChange => OpenPageAsync(() => desktop.Navigator.OpenGroupChange(Samples.Bookstore)),
+            ScreenKind.Account => OpenPageAsync(desktop.Navigator.OpenAccount),
+            _ => ValueTask.CompletedTask,
+        };
+        await preparation;
+    }
+
+    private static ValueTask OpenPageAsync(Action open)
+    {
+        open();
+        return ValueTask.CompletedTask;
+    }
+
+    private static async ValueTask ReportErrorAsync(DesktopFixture desktop, ConnectionState state, string errorText)
+    {
+        ConnectionStatus status = new() { State = state, ErrorText = errorText };
+        desktop.SetStatus(status);
+        await desktop.Monitor.FetchAsync(CancellationToken.None);
+    }
+
+    private static async ValueTask PickFolderAsync(DesktopFixture desktop)
+    {
+        desktop.Navigator.OpenNewProject();
+        NewProjectViewModel page = desktop.GetPage<NewProjectViewModel>();
+        await page.PickFolderCommand.ExecuteAsync(CancellationToken.None);
+    }
+
+    private static async ValueTask SelectBasicGroupAsync(DesktopFixture desktop)
+    {
+        await PickFolderAsync(desktop);
+        NewProjectViewModel page = desktop.GetPage<NewProjectViewModel>();
+        page.Picker.SelectedRow = page.Picker.Rows.Single(row => row.Group.Id == Samples.BasicGroupId);
+    }
+}

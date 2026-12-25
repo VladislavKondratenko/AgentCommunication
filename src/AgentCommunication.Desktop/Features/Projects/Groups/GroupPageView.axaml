@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Projects.Groups"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
+             x:Class="AgentCommunication.Desktop.Features.Projects.Groups.GroupPageView"
+             x:DataType="vm:GroupPageViewModel">
+  <ScrollViewer>
+    <StackPanel MaxWidth="680" Margin="24,16,24,24" Spacing="16">
+      <Border MinHeight="44">
+        <TextBlock Classes="title" VerticalAlignment="Center" Text="{Binding Title}" AutomationProperties.HeadingLevel="1" />
+      </Border>
+      <vm:GroupPickerView DataContext="{Binding Picker}" />
+      <TextBlock Classes="error" Text="{Binding ErrorText}" IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Classes="quiet" Content="{x:Static texts:Texts.Cancel}" Command="{Binding CancelCommand}" />
+        <Button Grid.Column="2" Classes="primary" Content="{x:Static texts:Texts.Save}" Command="{Binding SaveCommand}" />
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

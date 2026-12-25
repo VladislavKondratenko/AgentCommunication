@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Projects.Details"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
+             xmlns:controls="using:AgentCommunication.Desktop.Controls"
+             x:Class="AgentCommunication.Desktop.Features.Projects.Details.ProjectPageView"
+             x:DataType="vm:ProjectPageViewModel">
+  <ScrollViewer>
+    <StackPanel MaxWidth="680" Margin="24,16,24,24" Spacing="16">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="44">
+        <TextBlock Classes="title" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Title}" AutomationProperties.HeadingLevel="1" />
+        <Border Grid.Column="1" Classes="pill" Classes.warning="{Binding Usage.IsWarning}">
+          <TextBlock Text="{Binding StateText}" />
+        </Border>
+      </Grid>
+      <TextBlock Classes="error" Text="{Binding ErrorText}" IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <Border Classes="panel" Padding="20">
+        <StackPanel>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel>
+              <TextBlock Classes="hint" Text="{x:Static texts:Texts.SentToday}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock x:Name="SentCount" Classes="number" Text="{Binding Usage.SentCount}" />
+                <TextBlock FontSize="16" LineHeight="24" Margin="0,0,0,2" VerticalAlignment="Bottom" Foreground="{DynamicResource SoftBrush}"
+                           Text="{Binding CapacityText}" />
+              </StackPanel>
+            </StackPanel>
+            <TextBlock Grid.Column="1" Classes="hint" VerticalAlignment="Bottom" Text="{Binding LeftText}" />
+          </Grid>
+          <ProgressBar Margin="0,16,0,0" Maximum="{Binding Usage.Capacity}" Value="{Binding Usage.SentCount}"
+                       Classes.warning="{Binding Usage.IsNearLimit}" AutomationProperties.Name="{x:Static texts:Texts.SentToday}" />
+          <Border Classes="note" Margin="0,16,0,0" IsVisible="{Binding NoteText, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Text="{Binding NoteText}" />
+              <Button Grid.Column="1" Classes="note" Content="{x:Static texts:Texts.AddExtra}" Command="{Binding AddExtraCommand}" IsVisible="{Binding CanAddExtra}" />
+              <Button Grid.Column="1" Classes="note" Content="{x:Static texts:Texts.Resume}" Command="{Binding ResumeCommand}" IsVisible="{Binding CanResume}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+      <Border Classes="panel">
+        <StackPanel>
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Classes="heading" Text="{x:Static texts:Texts.DailyLimit}" />
+                <TextBlock Classes="hint" Text="{x:Static texts:Texts.DailyLimitHint}" />
+              </StackPanel>
+              <controls:NumberStepper Grid.Column="1" Minimum="1" Maximum="9999" Step="5" Value="{Binding DailyLimit.Value}" AutomationProperties.Name="{x:Static texts:Texts.DailyLimit}" />
+            </Grid>
+          </Border>
+          <Border Classes="row next">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Classes="heading" Text="{x:Static texts:Texts.Pause}" />
+                <TextBlock Classes="hint" Text="{x:Static texts:Texts.PauseHint}" />
+              </StackPanel>
+              <ToggleButton Grid.Column="1" Theme="{StaticResource SwitchTheme}" Classes="pause" IsChecked="{Binding Pause.Value}" AutomationProperties.Name="{x:Static texts:Texts.Pause}" />
+            </Grid>
+          </Border>
+          <Border Classes="row next">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Classes="heading" Text="{x:Static texts:Texts.Hooks}" />
+                <TextBlock Classes="hint" Text="{x:Static texts:Texts.HooksHint}" />
+              </StackPanel>
+              <ToggleButton Grid.Column="1" Theme="{StaticResource SwitchTheme}" IsChecked="{Binding Hooks.Value}" AutomationProperties.Name="{x:Static texts:Texts.Hooks}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+      <Border Classes="panel">
+        <StackPanel>
+          <Border Classes="row">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+              <Border Classes="avatar">
+                <controls:LineIcon Data="{StaticResource FolderIcon}" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Classes="heading" Text="{x:Static texts:Texts.Repository}" />
+                <TextBlock Classes="hint" Text="{Binding Folder}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Classes="row next">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+              <Border Classes="avatar">
+                <controls:LineIcon Data="{StaticResource ChatIcon}" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Classes="heading" Text="{x:Static texts:Texts.Group}" />
+                <TextBlock Classes="hint" Text="{Binding GroupTitle}" />
+              </StackPanel>
+              <Button Grid.Column="2" Content="{x:Static texts:Texts.Change}" Command="{Binding ChangeGroupCommand}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+      <Button Classes="quiet danger" HorizontalAlignment="Left" Padding="20,0" Content="{x:Static texts:Texts.RemoveProject}" Command="{Binding RemoveCommand}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

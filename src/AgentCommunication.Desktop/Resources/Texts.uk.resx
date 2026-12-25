@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Сталася неочікувана помилка. Спробуйте ще раз.</value>
+  </data>
+  <data name="ActionCancelled" xml:space="preserve">
+    <value>Дію скасовано.</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Далі</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Змінити</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="TryAgain" xml:space="preserve">
+    <value>Спробувати ще</value>
+  </data>
+  <data name="ShowSecret" xml:space="preserve">
+    <value>Показати введене</value>
+  </data>
+  <data name="KeyTitle" xml:space="preserve">
+    <value>Ключ Telegram</value>
+  </data>
+  <data name="KeyHint" xml:space="preserve">
+    <value>Потрібен один раз і лишається на цьому комп'ютері.</value>
+  </data>
+  <data name="KeyGet" xml:space="preserve">
+    <value>Отримати ключ</value>
+  </data>
+  <data name="KeyHashPlaceholder" xml:space="preserve">
+    <value>32 символи</value>
+  </data>
+  <data name="KeyHelp" xml:space="preserve">
+    <value>Що робити на сторінці</value>
+  </data>
+  <data name="KeyHelpSignIn" xml:space="preserve">
+    <value>1. Увійдіть за номером телефону.</value>
+  </data>
+  <data name="KeyHelpOpenTools" xml:space="preserve">
+    <value>2. Відкрийте «API development tools».</value>
+  </data>
+  <data name="KeyHelpAppTitle" xml:space="preserve">
+    <value>3. App title:</value>
+  </data>
+  <data name="KeyHelpShortName" xml:space="preserve">
+    <value>4. Short name:</value>
+  </data>
+  <data name="KeyHelpCreate" xml:space="preserve">
+    <value>5. Створіть застосунок і скопіюйте api_id та api_hash.</value>
+  </data>
+  <data name="KeyCopyAppTitle" xml:space="preserve">
+    <value>Скопіювати App title</value>
+  </data>
+  <data name="KeyCopyShortName" xml:space="preserve">
+    <value>Скопіювати Short name</value>
+  </data>
+  <data name="KeyCopied" xml:space="preserve">
+    <value>Скопійовано</value>
+  </data>
+  <data name="KeyInvalidId" xml:space="preserve">
+    <value>api_id — це число зі сторінки Telegram.</value>
+  </data>
+  <data name="KeyInvalidHash" xml:space="preserve">
+    <value>api_hash — це 32 символи: цифри й літери від a до f.</value>
+  </data>
+  <data name="KeyLinkError" xml:space="preserve">
+    <value>Браузер не відкрився. Відкрийте my.telegram.org/apps самі.</value>
+  </data>
+  <data name="QrTitle" xml:space="preserve">
+    <value>Відскануйте код телефоном</value>
+  </data>
+  <data name="QrPathSettings" xml:space="preserve">
+    <value>Налаштування</value>
+  </data>
+  <data name="QrPathDevices" xml:space="preserve">
+    <value>Пристрої</value>
+  </data>
+  <data name="QrPathLink" xml:space="preserve">
+    <value>Підключити пристрій</value>
+  </data>
+  <data name="QrHint" xml:space="preserve">
+    <value>Код оновлюється сам</value>
+  </data>
+  <data name="QrName" xml:space="preserve">
+    <value>QR-код для входу в Telegram</value>
+  </data>
+  <data name="QrUsePhone" xml:space="preserve">
+    <value>Увійти за номером</value>
+  </data>
+  <data name="PhoneTitle" xml:space="preserve">
+    <value>Вхід за номером</value>
+  </data>
+  <data name="PhoneHint" xml:space="preserve">
+    <value>Telegram надішле код у застосунок або в SMS.</value>
+  </data>
+  <data name="PhoneLabel" xml:space="preserve">
+    <value>Номер телефону</value>
+  </data>
+  <data name="PhoneInvalid" xml:space="preserve">
+    <value>Введіть номер із кодом країни, наприклад +380…</value>
+  </data>
+  <data name="CodeTitle" xml:space="preserve">
+    <value>Код із Telegram</value>
+  </data>
+  <data name="CodeHint" xml:space="preserve">
+    <value>Прийшов у застосунок Telegram або в SMS.</value>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Код</value>
+  </data>
+  <data name="CodeInvalid" xml:space="preserve">
+    <value>Введіть код із повідомлення.</value>
+  </data>
+  <data name="PasswordTitle" xml:space="preserve">
+    <value>Пароль двоетапної перевірки</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>Той, що ви задали в Telegram. Ми його не зберігаємо.</value>
+  </data>
+  <data name="PasswordLabel" xml:space="preserve">
+    <value>Пароль</value>
+  </data>
+  <data name="PasswordInvalid" xml:space="preserve">
+    <value>Введіть пароль.</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Увійти</value>
+  </data>
+  <data name="ConnectingTitle" xml:space="preserve">
+    <value>Підключення до Telegram</value>
+  </data>
+  <data name="ConnectingHint" xml:space="preserve">
+    <value>Зазвичай це кілька секунд.</value>
+  </data>
+  <data name="FailedTitle" xml:space="preserve">
+    <value>Не вдалося підключитися</value>
+  </data>
+  <data name="FailedRestart" xml:space="preserve">
+    <value>Увійти заново</value>
+  </data>
+  <data name="OtherKey" xml:space="preserve">
+    <value>Інший ключ</value>
+  </data>
+  <data name="FailedHint" xml:space="preserve">
+    <value>Якщо це збій мережі, зв'язок відновиться сам.</value>
+  </data>
+  <data name="UnavailableTitle" xml:space="preserve">
+    <value>Фоновий процес не відповідає</value>
+  </data>
+  <data name="Projects" xml:space="preserve">
+    <value>Проєкти</value>
+  </data>
+  <data name="NoProjects" xml:space="preserve">
+    <value>Поки немає</value>
+  </data>
+  <data name="AddProject" xml:space="preserve">
+    <value>Додати проєкт</value>
+  </data>
+  <data name="Reconnecting" xml:space="preserve">
+    <value>Підключення…</value>
+  </data>
+  <data name="Disconnected" xml:space="preserve">
+    <value>Немає зв'язку</value>
+  </data>
+  <data name="CurrentPage" xml:space="preserve">
+    <value>Поточна сторінка</value>
+  </data>
+  <data name="EmptyTitle" xml:space="preserve">
+    <value>Додайте перший проєкт</value>
+  </data>
+  <data name="EmptyHint" xml:space="preserve">
+    <value>Репозиторій і група, у якій домовляються його агенти.</value>
+  </data>
+  <data name="NewProjectTitle" xml:space="preserve">
+    <value>Новий проєкт</value>
+  </data>
+  <data name="Repository" xml:space="preserve">
+    <value>Репозиторій</value>
+  </data>
+  <data name="RepositoryHint" xml:space="preserve">
+    <value>Тека на цьому комп'ютері</value>
+  </data>
+  <data name="PickFolder" xml:space="preserve">
+    <value>Обрати теку</value>
+  </data>
+  <data name="PickFolderTitle" xml:space="preserve">
+    <value>Тека репозиторію</value>
+  </data>
+  <data name="GroupPageTitle" xml:space="preserve">
+    <value>Група для {0}</value>
+  </data>
+  <data name="GroupPickerTitle" xml:space="preserve">
+    <value>Група Telegram</value>
+  </data>
+  <data name="GroupPickerHint" xml:space="preserve">
+    <value>Список бачите лише ви. Агенти матимуть доступ тільки до обраної.</value>
+  </data>
+  <data name="GroupSearch" xml:space="preserve">
+    <value>Пошук</value>
+  </data>
+  <data name="GroupSearchName" xml:space="preserve">
+    <value>Пошук групи</value>
+  </data>
+  <data name="GroupSuggested" xml:space="preserve">
+    <value>Схожа назва</value>
+  </data>
+  <data name="GroupsEmpty" xml:space="preserve">
+    <value>Такої групи немає. Створіть її в Telegram.</value>
+  </data>
+  <data name="GroupsLoading" xml:space="preserve">
+    <value>Завантажуємо групи…</value>
+  </data>
+  <data name="GroupNotSupergroup" xml:space="preserve">
+    <value>Звичайна група: потрібна супергрупа</value>
+  </data>
+  <data name="GroupUpgradeNote" xml:space="preserve">
+    <value>Щоб група стала супергрупою, відкрийте в її налаштуваннях історію чату для нових учасників.</value>
+  </data>
+  <data name="MemberCountOne" xml:space="preserve">
+    <value>{0} учасник</value>
+  </data>
+  <data name="MemberCountFew" xml:space="preserve">
+    <value>{0} учасники</value>
+  </data>
+  <data name="MemberCountMany" xml:space="preserve">
+    <value>{0} учасників</value>
+  </data>
+  <data name="StateWorking" xml:space="preserve">
+    <value>Працює</value>
+  </data>
+  <data name="StateNearLimit" xml:space="preserve">
+    <value>Майже ліміт</value>
+  </data>
+  <data name="StateLimitReached" xml:space="preserve">
+    <value>Ліміт вичерпано</value>
+  </data>
+  <data name="StatePaused" xml:space="preserve">
+    <value>На паузі</value>
+  </data>
+  <data name="NoteNearLimit" xml:space="preserve">
+    <value>Після ліміту агенти працюватимуть далі, але в групу не писатимуть.</value>
+  </data>
+  <data name="NoteLimitReached" xml:space="preserve">
+    <value>Агенти працюють далі, але в групу не пишуть до опівночі.</value>
+  </data>
+  <data name="NotePaused" xml:space="preserve">
+    <value>Агенти працюють далі, але в групу не пишуть.</value>
+  </data>
+  <data name="SentToday" xml:space="preserve">
+    <value>Повідомлень сьогодні</value>
+  </data>
+  <data name="OfCapacity" xml:space="preserve">
+    <value>із {0}</value>
+  </data>
+  <data name="UsageShort" xml:space="preserve">
+    <value>{0} із {1}</value>
+  </data>
+  <data name="LeftToday" xml:space="preserve">
+    <value>Лишилося {0}, оновиться опівночі</value>
+  </data>
+  <data name="AddExtra" xml:space="preserve">
+    <value>Додати 10</value>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Зняти з паузи</value>
+  </data>
+  <data name="DailyLimit" xml:space="preserve">
+    <value>Ліміт на добу</value>
+  </data>
+  <data name="DailyLimitHint" xml:space="preserve">
+    <value>Разом для всіх ваших агентів</value>
+  </data>
+  <data name="Less" xml:space="preserve">
+    <value>Менше</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>Більше</value>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Пауза</value>
+  </data>
+  <data name="PauseHint" xml:space="preserve">
+    <value>Зупиняє лише повідомлення в групу</value>
+  </data>
+  <data name="Hooks" xml:space="preserve">
+    <value>Підключити агентів Claude Code</value>
+  </data>
+  <data name="HooksHint" xml:space="preserve">
+    <value>Агенти повідомлятимуть групу про свою роботу</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Група</value>
+  </data>
+  <data name="RemoveProject" xml:space="preserve">
+    <value>Прибрати проєкт</value>
+  </data>
+  <data name="RemoveConfirmTitle" xml:space="preserve">
+    <value>Прибрати проєкт {0}?</value>
+  </data>
+  <data name="RemoveConfirmText" xml:space="preserve">
+    <value>Агенти втратять доступ до групи «{0}». Репозиторій і сама група залишаться.</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Прибрати</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>Підключено</value>
+  </data>
+  <data name="AccountHint" xml:space="preserve">
+    <value>Від цього акаунта пишуть агенти</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Вийти</value>
+  </data>
+  <data name="SignOutConfirmTitle" xml:space="preserve">
+    <value>Вийти з Telegram?</value>
+  </data>
+  <data name="SignOutConfirmText" xml:space="preserve">
+    <value>Агенти працюватимуть далі, але не писатимуть у групи, доки ви не ввійдете знову.</value>
+  </data>
+  <data name="Key" xml:space="preserve">
+    <value>Ключ</value>
+  </data>
+  <data name="ReplaceKey" xml:space="preserve">
+    <value>Замінити</value>
+  </data>
+  <data name="ReplaceKeyConfirmTitle" xml:space="preserve">
+    <value>Замінити ключ?</value>
+  </data>
+  <data name="ReplaceKeyConfirmText" xml:space="preserve">
+    <value>Доведеться ввійти в Telegram заново. До того агенти працюватимуть далі, але в групи не писатимуть.</value>
+  </data>
+  <data name="PauseForAll" xml:space="preserve">
+    <value>Пауза для всіх проєктів</value>
+  </data>
+  <data name="PauseForAllHint" xml:space="preserve">
+    <value>Агенти працюють далі, але в групи не пишуть</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Мова</value>
+  </data>
+  <data name="LanguageHint" xml:space="preserve">
+    <value>Для вікна й команд</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Як у системі</value>
+  </data>
+</root>

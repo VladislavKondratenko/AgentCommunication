@@ -1,0 +1,43 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Значення — з затвердженого макета docs/design/mockups/02-window-panels.html (X22). -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="GroundBrush" Color="#f3f6f6" />
+      <SolidColorBrush x:Key="PanelBrush" Color="#ffffff" />
+      <SolidColorBrush x:Key="SideBrush" Color="#e6ecec" />
+      <SolidColorBrush x:Key="FieldBrush" Color="#ffffff" />
+      <SolidColorBrush x:Key="InkBrush" Color="#152124" />
+      <SolidColorBrush x:Key="SoftBrush" Color="#586a6f" />
+      <SolidColorBrush x:Key="LineBrush" Color="#dde4e5" />
+      <SolidColorBrush x:Key="EdgeBrush" Color="#b3c0c3" />
+      <SolidColorBrush x:Key="AccentBrush" Color="#0a6570" />
+      <SolidColorBrush x:Key="AccentHoverBrush" Color="#084f58" />
+      <SolidColorBrush x:Key="OnAccentBrush" Color="#ffffff" />
+      <SolidColorBrush x:Key="TintBrush" Color="#e2f1f2" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#8f4700" />
+      <SolidColorBrush x:Key="WarningTintBrush" Color="#fff1e0" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#b3261e" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="GroundBrush" Color="#11171a" />
+      <SolidColorBrush x:Key="PanelBrush" Color="#1a2225" />
+      <SolidColorBrush x:Key="SideBrush" Color="#0b1012" />
+      <SolidColorBrush x:Key="FieldBrush" Color="#12191b" />
+      <SolidColorBrush x:Key="InkBrush" Color="#e9efef" />
+      <SolidColorBrush x:Key="SoftBrush" Color="#9db0b4" />
+      <SolidColorBrush x:Key="LineBrush" Color="#2c383b" />
+      <SolidColorBrush x:Key="EdgeBrush" Color="#455559" />
+      <SolidColorBrush x:Key="AccentBrush" Color="#56bfcc" />
+      <SolidColorBrush x:Key="AccentHoverBrush" Color="#7ad0da" />
+      <SolidColorBrush x:Key="OnAccentBrush" Color="#05191c" />
+      <SolidColorBrush x:Key="TintBrush" Color="#16343a" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#ffb86e" />
+      <SolidColorBrush x:Key="WarningTintBrush" Color="#38280f" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#ff9a92" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+  <!-- QR-код і повзунок перемикача однакові в обох темах. -->
+  <SolidColorBrush x:Key="QrPaperBrush" Color="#ffffff" />
+  <SolidColorBrush x:Key="QrInkBrush" Color="#152124" />
+</ResourceDictionary>

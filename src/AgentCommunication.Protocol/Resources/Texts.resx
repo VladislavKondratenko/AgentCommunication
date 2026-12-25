@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RequestNotRecognized" xml:space="preserve">
+    <value>The background process did not recognize the request.</value>
+  </data>
+  <data name="RequestPayloadInvalid" xml:space="preserve">
+    <value>The background process did not recognize the request parameters.</value>
+  </data>
+  <data name="RequestTooLarge" xml:space="preserve">
+    <value>The request is too large for the background process.</value>
+  </data>
+  <data name="MethodUnknown" xml:space="preserve">
+    <value>The background process does not support this action.</value>
+  </data>
+  <data name="InternalError" xml:space="preserve">
+    <value>Internal error in the background process.</value>
+  </data>
+  <data name="HostFileMissing" xml:space="preserve">
+    <value>The background process was not found: {0}</value>
+  </data>
+  <data name="HostStartFailed" xml:space="preserve">
+    <value>Could not start the background process (code {0}).</value>
+  </data>
+  <data name="HostNotResponding" xml:space="preserve">
+    <value>The background process did not respond after it was started.</value>
+  </data>
+  <data name="ChannelUnavailable" xml:space="preserve">
+    <value>The background process channel is unavailable. Try again.</value>
+  </data>
+  <data name="ChannelAccessDenied" xml:space="preserve">
+    <value>The background process was started as an administrator or by another user, so there is no access to it. Quit AgentCommunication.Host and try again.</value>
+  </data>
+  <data name="ResponseTooLarge" xml:space="preserve">
+    <value>The response from the background process is too large.</value>
+  </data>
+  <data name="ResponseNotRecognized" xml:space="preserve">
+    <value>The response from the background process was not recognized: its version may differ from the version of this utility.</value>
+  </data>
+  <data name="DeliveryUnknown" xml:space="preserve">
+    <value>The connection to the background process was lost: it is unknown whether the action was performed. Check the state before retrying.</value>
+  </data>
+  <data name="PathNotFull" xml:space="preserve">
+    <value>{0} must be a full path.</value>
+  </data>
+  <data name="LanguageNotSupported" xml:space="preserve">
+    <value>This language choice is not supported.</value>
+  </data>
+</root>

@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Login.QrCodes"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
+             xmlns:controls="using:AgentCommunication.Desktop.Controls"
+             x:Class="AgentCommunication.Desktop.Features.Login.QrCodes.QrStepView"
+             x:DataType="vm:QrStepViewModel">
+  <Border Classes="panel wizard">
+    <StackPanel>
+      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6" Margin="0,0,0,20" AutomationProperties.AccessibilityView="Raw">
+        <Border Grid.Column="0" Classes="step done" />
+        <Border Grid.Column="1" Classes="step done" />
+        <Border Grid.Column="2" Classes="step" />
+      </Grid>
+      <TextBlock Classes="title" HorizontalAlignment="Center" Text="{x:Static texts:Texts.QrTitle}" />
+      <StackPanel Margin="0,20,0,24" Spacing="16" HorizontalAlignment="Center">
+        <Border Width="208" Height="208" Padding="12" CornerRadius="12" BorderThickness="1" HorizontalAlignment="Center"
+                BorderBrush="{DynamicResource LineBrush}" Background="{StaticResource QrPaperBrush}">
+          <vm:QrCodeCanvas Matrix="{Binding Matrix}" CellBrush="{StaticResource QrInkBrush}"
+                           AutomationProperties.Name="{x:Static texts:Texts.QrName}" />
+        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+            <Border Classes="crumb"><TextBlock Text="{x:Static texts:Texts.QrPathSettings}" /></Border>
+            <controls:LineIcon Width="12" Height="12" Foreground="{DynamicResource SoftBrush}" Data="{StaticResource NextIcon}" />
+            <Border Classes="crumb"><TextBlock Text="{x:Static texts:Texts.QrPathDevices}" /></Border>
+            <controls:LineIcon Width="12" Height="12" Foreground="{DynamicResource SoftBrush}" Data="{StaticResource NextIcon}" />
+            <Border Classes="crumb"><TextBlock Text="{x:Static texts:Texts.QrPathLink}" /></Border>
+        </StackPanel>
+        <TextBlock Classes="hint" HorizontalAlignment="Center" Text="{x:Static texts:Texts.QrHint}" />
+        <TextBlock Classes="error" Text="{Binding ErrorText}" IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Classes="quiet edge-left" Content="{x:Static texts:Texts.Back}" Command="{Binding ReturnCommand}" />
+        <Button Grid.Column="2" Classes="quiet edge-right" Content="{x:Static texts:Texts.QrUsePhone}" Command="{Binding SelectPhoneCommand}" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+*.user
+.idea/
+__pycache__/
+.claude/settings.local.json
+.claude/worktrees/
+
+# Секрети й сесія Telegram живуть поза репозиторієм (A4, A10); це запобіжник на випадок помилки.
+.env*
+*.session
+
+# Зліпок поведінки tools/behavior-lock.sh — локальний
+.behavior-baseline/

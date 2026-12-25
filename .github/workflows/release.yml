@@ -1,0 +1,96 @@
+# Інсталятори для Windows і macOS (X31). Тег `v*` — складання й ЧЕРНЕТКА релізу: публікує її людина на GitHub.
+# Ручний запуск із гілки лише складає інсталятори й кладе їх в артефакти запуску. Порядок випуску — docs/release.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: macos-26
+            rid: osx-arm64
+          # Mac на Intel: package.sh запускає зібрану програму, тож потрібен такий самий процесор.
+          - os: macos-26-intel
+            rid: osx-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # Версія пакунка — тег без «v», разом із позначкою на кшталт -beta.1. Без тега — умовна, щоб не сплутати з випуском.
+      - name: Package
+        shell: bash
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/v*) version=${GITHUB_REF_NAME#v} ;;
+            *) version=0.0.0-dev.$GITHUB_RUN_NUMBER ;;
+          esac
+          sh tools/package.sh "$version" "$RUNNER_TEMP/package" "$RID"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: AgentCommunication-${{ matrix.rid }}
+          path: ${{ runner.temp }}/package/AgentCommunication-*-Setup.*
+          if-no-files-found: error
+          compression-level: 0
+
+  # Єдина частина з правом запису; код репозиторію й сторонні інструменти тут не запускаються.
+  draft:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: installers
+          merge-multiple: true
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Повторний запуск оновлює чернетку, але ніколи не підміняє файлів уже опублікованого релізу.
+          is_draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          case "$is_draft" in
+            true)
+              gh release upload "$TAG" installers/* --clobber
+              ;;
+            false)
+              echo "::error::Реліз $TAG уже опубліковано: випустіть нову версію."
+              exit 1
+              ;;
+            *)
+              set -- --draft --verify-tag --title "AgentCommunication ${TAG#v}" --generate-notes
+              case "$TAG" in
+                *-*) set -- "$@" --prerelease ;;
+              esac
+              gh release create "$TAG" installers/* "$@"
+              ;;
+          esac

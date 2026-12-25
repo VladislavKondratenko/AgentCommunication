@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Login.Answers"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
+             x:Class="AgentCommunication.Desktop.Features.Login.Answers.AnswerStepView"
+             x:DataType="vm:AnswerStepViewModel">
+  <Border Classes="panel wizard">
+    <StackPanel>
+      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6" Margin="0,0,0,20" AutomationProperties.AccessibilityView="Raw">
+        <Border Grid.Column="0" Classes="step done" />
+        <Border Grid.Column="1" Classes="step done" />
+        <Border Grid.Column="2" Classes="step" />
+      </Grid>
+      <TextBlock Classes="title" Text="{Binding Text.Title}" />
+      <TextBlock Classes="hint" Margin="0,4,0,0" Text="{Binding Text.Hint}" />
+      <StackPanel Margin="0,20,0,24" Spacing="6">
+        <TextBlock x:Name="AnswerLabel" Classes="label" Text="{Binding Text.FieldLabel}" />
+        <TextBox x:Name="AnswerBox" Text="{Binding Answer}" PlaceholderText="{Binding Text.Placeholder}"
+                 AutomationProperties.LabeledBy="{Binding #AnswerLabel}" Classes.secret="{Binding IsSecret}">
+          <TextBox.Styles>
+            <Style Selector="TextBox.secret">
+              <Setter Property="PasswordChar" Value="•" />
+            </Style>
+          </TextBox.Styles>
+          <TextBox.InnerRightContent>
+              <ToggleButton Theme="{StaticResource RevealTheme}" AutomationProperties.Name="{x:Static texts:Texts.ShowSecret}"
+                            IsVisible="{Binding IsSecret}" IsChecked="{Binding #AnswerBox.RevealPassword}" />
+            </TextBox.InnerRightContent>
+        </TextBox>
+        <TextBlock Classes="error" Text="{Binding ErrorText}" IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Classes="quiet edge-left" Content="{x:Static texts:Texts.Back}" Command="{Binding ReturnCommand}" />
+        <Button Grid.Column="2" Classes="primary" MinWidth="112" IsDefault="True" Content="{Binding Text.ActionText}" Command="{Binding SubmitCommand}" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

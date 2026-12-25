@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AlreadyLoggedIn" xml:space="preserve">
+    <value>Вхід уже збережено. Спершу вийдіть.</value>
+  </data>
+  <data name="AnswerEmpty" xml:space="preserve">
+    <value>Введіть значення.</value>
+  </data>
+  <data name="AnswerNotExpected" xml:space="preserve">
+    <value>Зараз Telegram не чекає цієї відповіді.</value>
+  </data>
+  <data name="CodeExpired" xml:space="preserve">
+    <value>Код застарів. Почніть вхід заново.</value>
+  </data>
+  <data name="CodeWrong" xml:space="preserve">
+    <value>Код неправильний.</value>
+  </data>
+  <data name="ConnectionLost" xml:space="preserve">
+    <value>З'єднання з Telegram втрачено. Відновлюємо.</value>
+  </data>
+  <data name="DeliveryUnknown" xml:space="preserve">
+    <value>Невідомо, чи дійшло повідомлення. Перевірте групу, перш ніж надсилати знову.</value>
+  </data>
+  <data name="EmailRequired" xml:space="preserve">
+    <value>Для такого входу Telegram вимагає пошту. Додайте її в Telegram або увійдіть за QR-кодом.</value>
+  </data>
+  <data name="EventsMissed" xml:space="preserve">
+    <value>Частину повідомлень групи пропущено. Перечитайте історію групи.</value>
+  </data>
+  <data name="FloodWait" xml:space="preserve">
+    <value>Telegram просить зачекати {0} с до наступної спроби.</value>
+  </data>
+  <data name="GroupNotAllowed" xml:space="preserve">
+    <value>Цю групу не підключено до жодного проєкту.</value>
+  </data>
+  <data name="GroupUnavailable" xml:space="preserve">
+    <value>Група недоступна цьому акаунту.</value>
+  </data>
+  <data name="KeyInvalid" xml:space="preserve">
+    <value>Ключ неправильний: api_id — число, api_hash — 32 символи, 0-9 та a-f.</value>
+  </data>
+  <data name="KeyMissing" xml:space="preserve">
+    <value>Спершу введіть ключ Telegram.</value>
+  </data>
+  <data name="KeyRefused" xml:space="preserve">
+    <value>Telegram не прийняв ключ. Перевірте api_id і api_hash.</value>
+  </data>
+  <data name="LoginRevoked" xml:space="preserve">
+    <value>Telegram завершив цей вхід. Увійдіть знову.</value>
+  </data>
+  <data name="MessageEmpty" xml:space="preserve">
+    <value>Повідомлення порожнє.</value>
+  </data>
+  <data name="MessageTooLong" xml:space="preserve">
+    <value>Повідомлення задовге для Telegram.</value>
+  </data>
+  <data name="NoConnection" xml:space="preserve">
+    <value>Немає зв'язку з Telegram.</value>
+  </data>
+  <data name="NotConnected" xml:space="preserve">
+    <value>Telegram не підключено. Спробуйте за кілька секунд; якщо не допоможе, перевірте вхід у вікні утиліти.</value>
+  </data>
+  <data name="NotSupergroup" xml:space="preserve">
+    <value>Це не супергрупа, тож порядок заявок у ній невідомий.</value>
+  </data>
+  <data name="PasswordWrong" xml:space="preserve">
+    <value>Пароль неправильний.</value>
+  </data>
+  <data name="PhoneBanned" xml:space="preserve">
+    <value>Telegram заблокував цей номер.</value>
+  </data>
+  <data name="PhoneInvalid" xml:space="preserve">
+    <value>Номер телефону неправильний.</value>
+  </data>
+  <data name="PhoneUnregistered" xml:space="preserve">
+    <value>Цей номер не зареєстрований у Telegram.</value>
+  </data>
+  <data name="PlatformNotSupported" xml:space="preserve">
+    <value>Зберігати вхід можна лише у Windows і macOS.</value>
+  </data>
+  <data name="ReplyTargetInvalid" xml:space="preserve">
+    <value>Повідомлення, на яке відповідають, вказано неправильно.</value>
+  </data>
+  <data name="SavedLoginUnreadable" xml:space="preserve">
+    <value>Збережений вхід не вдалося розшифрувати. Введіть ключ і увійдіть знову.</value>
+  </data>
+  <data name="SessionNotClosed" xml:space="preserve">
+    <value>Вхід видалено з цього комп'ютера, але зв'язку з Telegram не було. Завершіть сеанс у Telegram: Налаштування, Пристрої.</value>
+  </data>
+  <data name="SessionNotDeleted" xml:space="preserve">
+    <value>Збережений вхід не вдалося видалити з цього комп'ютера. Перевірте доступ до теки даних утиліти й вийдіть ще раз.</value>
+  </data>
+  <data name="SessionNotSaved" xml:space="preserve">
+    <value>Підключено, але вхід не вдалося зберегти. Після перезапуску, можливо, доведеться увійти знову. Перевірте вільне місце на диску й доступ до теки даних утиліти.</value>
+  </data>
+  <data name="SessionUnreadable" xml:space="preserve">
+    <value>Збережену сесію не вдалося прочитати. Почніть вхід заново.</value>
+  </data>
+  <data name="StorageFailed" xml:space="preserve">
+    <value>Дані входу на цьому комп'ютері не вдалося прочитати чи зберегти. Перевірте вільне місце на диску й доступ до теки даних утиліти та спробуйте ще раз.</value>
+  </data>
+  <data name="TelegramRefused" xml:space="preserve">
+    <value>Telegram відхилив запит: {0}.</value>
+  </data>
+  <data name="UnexpectedFailure" xml:space="preserve">
+    <value>Сталася неочікувана помилка. Почніть вхід заново.</value>
+  </data>
+  <data name="WriteForbidden" xml:space="preserve">
+    <value>У цій групі вам заборонено писати.</value>
+  </data>
+</root>

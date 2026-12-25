@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Workspace"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
+             xmlns:controls="using:AgentCommunication.Desktop.Controls"
+             x:Class="AgentCommunication.Desktop.Features.Workspace.EmptyPageView"
+             x:DataType="vm:EmptyPageViewModel">
+  <StackPanel MaxWidth="340" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <Border Classes="avatar large" Margin="0,0,0,8" HorizontalAlignment="Center">
+      <controls:LineIcon Data="{StaticResource FolderIcon}" />
+    </Border>
+    <TextBlock Classes="title" TextAlignment="Center" Text="{x:Static texts:Texts.EmptyTitle}" />
+    <TextBlock Classes="hint" TextAlignment="Center" Text="{x:Static texts:Texts.EmptyHint}" />
+    <Button Classes="primary" Margin="0,12,0,0" HorizontalAlignment="Center" Command="{Binding AddProjectCommand}" AutomationProperties.Name="{x:Static texts:Texts.AddProject}">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <controls:LineIcon Data="{StaticResource PlusIcon}" />
+        <TextBlock Text="{x:Static texts:Texts.AddProject}" />
+      </StackPanel>
+    </Button>
+  </StackPanel>
+</UserControl>

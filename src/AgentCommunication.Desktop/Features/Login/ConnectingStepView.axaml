@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Login"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
+             x:Class="AgentCommunication.Desktop.Features.Login.ConnectingStepView"
+             x:DataType="vm:ConnectingStepViewModel">
+  <Border Classes="panel wizard">
+    <StackPanel>
+      <TextBlock Classes="title" Text="{x:Static texts:Texts.ConnectingTitle}" />
+      <TextBlock Classes="hint" Margin="0,4,0,20" Text="{x:Static texts:Texts.ConnectingHint}" />
+      <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{x:Static texts:Texts.ConnectingTitle}" />
+    </StackPanel>
+  </Border>
+</UserControl>

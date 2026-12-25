@@ -1,0 +1,95 @@
+using AgentCommunication.Desktop.Features.Projects.Details;
+using AgentCommunication.Desktop.Features.Shared.Dialogs;
+using AgentCommunication.Desktop.Features.Workspace;
+using AgentCommunication.Desktop.Tests.Mocks;
+using AgentCommunication.Domain.Connection;
+using AgentCommunication.Domain.Errors;
+using AgentCommunication.Protocol.Window;
+using NSubstitute;
+using Xunit;
+
+namespace AgentCommunication.Desktop.Tests.Features.Projects.Details;
+
+public sealed class ProjectPageViewModelTests : IDisposable
+{
+    private readonly DesktopFixture _desktop = new();
+
+    [Fact(DisplayName = "Зміна ліміту, паузи й хуків надсилає лише змінений параметр")]
+    public async Task Settings_WhenChanged_AreSaved()
+    {
+        const int newLimit = 55;
+        ProjectChange limitChange = new() { RepositoryName = Samples.Bookstore, DailyLimit = newLimit };
+        ProjectChange pauseChange = new() { RepositoryName = Samples.Bookstore, IsPaused = true };
+        ProjectChange hooksChange = new() { RepositoryName = Samples.Bookstore, AreHooksInstalled = false };
+        ProjectPageViewModel page = await OpenPageAsync();
+
+        page.DailyLimit.Value = newLimit;
+        page.Pause.Value = true;
+        page.Hooks.Value = false;
+
+        await AssertChangeSentAsync(limitChange);
+        await AssertChangeSentAsync(pauseChange);
+        await AssertChangeSentAsync(hooksChange);
+    }
+
+    [Fact(DisplayName = "Хуки не поставилися: причина на екрані, перемикач повертається")]
+    public async Task Hooks_WhenRefused_ShowReason()
+    {
+        const string reason = "Файл налаштувань пошкоджено.";
+        DomainException refusal = new(ErrorCode.InvalidInput, reason);
+        _desktop.Host.UpdateProjectAsync(Arg.Any<ProjectChange>(), Arg.Any<CancellationToken>())
+            .Returns(ValueTask.FromException(refusal));
+        ProjectPageViewModel page = await OpenPageAsync();
+
+        page.Hooks.Value = false;
+
+        Assert.Equal(reason, page.ErrorText);
+        Assert.True(page.Hooks.Value);
+    }
+
+    [Fact(DisplayName = "«Додати 10» просить фоновий процес розширити сьогоднішній ліміт")]
+    public async Task AddExtra_CallsHost()
+    {
+        ProjectPageViewModel page = await OpenPageAsync();
+
+        await page.AddExtraCommand.ExecuteAsync(CancellationToken.None);
+
+        await _desktop.Host.Received(1).AddExtraForTodayAsync(Samples.Bookstore, Arg.Any<CancellationToken>());
+    }
+
+    [Fact(DisplayName = "Без підтвердження проєкт не прибирається")]
+    public async Task Remove_WhenNotConfirmed_KeepsProject()
+    {
+        ProjectPageViewModel page = await OpenPageAsync();
+
+        await page.RemoveCommand.ExecuteAsync(CancellationToken.None);
+
+        await _desktop.Host.DidNotReceive().RemoveProjectAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact(DisplayName = "Останній проєкт прибрано: вікно запрошує додати перший")]
+    public async Task Remove_WhenLast_OpensEmptyPage()
+    {
+        _desktop.ConfirmationDialog.ConfirmAsync(Arg.Any<ConfirmationRequest>(), Arg.Any<CancellationToken>()).Returns(true);
+        ProjectPageViewModel page = await OpenPageAsync();
+        _desktop.SetProjects();
+
+        await page.RemoveCommand.ExecuteAsync(CancellationToken.None);
+
+        await _desktop.Host.Received(1).RemoveProjectAsync(Samples.Bookstore, Arg.Any<CancellationToken>());
+        Assert.IsType<EmptyPageViewModel>(_desktop.Workspace.Page);
+    }
+
+    public void Dispose() => _desktop.Dispose();
+
+    private async ValueTask<ProjectPageViewModel> OpenPageAsync()
+    {
+        await _desktop.OpenAsync(ConnectionState.Connected);
+        return _desktop.GetPage<ProjectPageViewModel>();
+    }
+
+    private async ValueTask AssertChangeSentAsync(ProjectChange change)
+    {
+        await _desktop.Host.Received(1).UpdateProjectAsync(change, Arg.Any<CancellationToken>());
+    }
+}

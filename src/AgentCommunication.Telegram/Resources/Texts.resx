@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AlreadyLoggedIn" xml:space="preserve">
+    <value>A login is already saved. Log out first.</value>
+  </data>
+  <data name="AnswerEmpty" xml:space="preserve">
+    <value>Enter a value.</value>
+  </data>
+  <data name="AnswerNotExpected" xml:space="preserve">
+    <value>Telegram is not waiting for this answer now.</value>
+  </data>
+  <data name="CodeExpired" xml:space="preserve">
+    <value>The code has expired. Start the login again.</value>
+  </data>
+  <data name="CodeWrong" xml:space="preserve">
+    <value>The code is wrong.</value>
+  </data>
+  <data name="ConnectionLost" xml:space="preserve">
+    <value>The connection to Telegram was lost. Reconnecting.</value>
+  </data>
+  <data name="DeliveryUnknown" xml:space="preserve">
+    <value>It is unknown whether the message was delivered. Check the group before sending it again.</value>
+  </data>
+  <data name="EmailRequired" xml:space="preserve">
+    <value>Telegram requires an email for this login. Add it in Telegram or log in with the QR code.</value>
+  </data>
+  <data name="EventsMissed" xml:space="preserve">
+    <value>Some group messages were missed. Read the group history again.</value>
+  </data>
+  <data name="FloodWait" xml:space="preserve">
+    <value>Telegram asks to wait {0} s before the next attempt.</value>
+  </data>
+  <data name="GroupNotAllowed" xml:space="preserve">
+    <value>This group is not linked to any project.</value>
+  </data>
+  <data name="GroupUnavailable" xml:space="preserve">
+    <value>This account has no access to the group.</value>
+  </data>
+  <data name="KeyInvalid" xml:space="preserve">
+    <value>The key is not valid: api_id is a number and api_hash is 32 characters, 0-9 and a-f.</value>
+  </data>
+  <data name="KeyMissing" xml:space="preserve">
+    <value>Enter the Telegram key first.</value>
+  </data>
+  <data name="KeyRefused" xml:space="preserve">
+    <value>Telegram did not accept the key. Check api_id and api_hash.</value>
+  </data>
+  <data name="LoginRevoked" xml:space="preserve">
+    <value>Telegram ended this login. Log in again.</value>
+  </data>
+  <data name="MessageEmpty" xml:space="preserve">
+    <value>The message is empty.</value>
+  </data>
+  <data name="MessageTooLong" xml:space="preserve">
+    <value>The message is too long for Telegram.</value>
+  </data>
+  <data name="NoConnection" xml:space="preserve">
+    <value>No connection to Telegram.</value>
+  </data>
+  <data name="NotConnected" xml:space="preserve">
+    <value>Telegram is not connected. Try again in a few seconds; if it does not help, check the login in the utility window.</value>
+  </data>
+  <data name="NotSupergroup" xml:space="preserve">
+    <value>This group is not a supergroup, so the order of claims in it is unknown.</value>
+  </data>
+  <data name="PasswordWrong" xml:space="preserve">
+    <value>The password is wrong.</value>
+  </data>
+  <data name="PhoneBanned" xml:space="preserve">
+    <value>Telegram has blocked this phone number.</value>
+  </data>
+  <data name="PhoneInvalid" xml:space="preserve">
+    <value>The phone number is not valid.</value>
+  </data>
+  <data name="PhoneUnregistered" xml:space="preserve">
+    <value>This phone number is not registered in Telegram.</value>
+  </data>
+  <data name="PlatformNotSupported" xml:space="preserve">
+    <value>A login can be stored only on Windows and macOS.</value>
+  </data>
+  <data name="ReplyTargetInvalid" xml:space="preserve">
+    <value>The message to reply to is not valid.</value>
+  </data>
+  <data name="SavedLoginUnreadable" xml:space="preserve">
+    <value>The saved login cannot be decrypted. Enter the key and log in again.</value>
+  </data>
+  <data name="SessionNotClosed" xml:space="preserve">
+    <value>The login was removed from this computer, but Telegram was not reached. End the session in Telegram: Settings, Devices.</value>
+  </data>
+  <data name="SessionNotDeleted" xml:space="preserve">
+    <value>The saved login could not be deleted from this computer. Check access to the utility's data folder and log out again.</value>
+  </data>
+  <data name="SessionNotSaved" xml:space="preserve">
+    <value>Connected, but the login could not be saved. After a restart you may have to log in again. Check free disk space and access to the utility's data folder.</value>
+  </data>
+  <data name="SessionUnreadable" xml:space="preserve">
+    <value>The saved session cannot be read. Start the login again.</value>
+  </data>
+  <data name="StorageFailed" xml:space="preserve">
+    <value>The login data on this computer could not be read or saved. Check free disk space and access to the utility's data folder, then try again.</value>
+  </data>
+  <data name="TelegramRefused" xml:space="preserve">
+    <value>Telegram refused the request: {0}.</value>
+  </data>
+  <data name="UnexpectedFailure" xml:space="preserve">
+    <value>Something went wrong. Start the login again.</value>
+  </data>
+  <data name="WriteForbidden" xml:space="preserve">
+    <value>You are not allowed to write in this group.</value>
+  </data>
+</root>

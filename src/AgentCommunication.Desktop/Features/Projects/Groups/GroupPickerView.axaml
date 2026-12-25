@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Projects.Groups"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
+             xmlns:controls="using:AgentCommunication.Desktop.Controls"
+             x:Class="AgentCommunication.Desktop.Features.Projects.Groups.GroupPickerView"
+             x:DataType="vm:GroupPickerViewModel">
+  <Border Classes="panel" ClipToBounds="True">
+    <StackPanel>
+      <StackPanel Margin="20,16,20,12">
+        <TextBlock Classes="heading" Text="{x:Static texts:Texts.GroupPickerTitle}" />
+        <TextBlock Classes="hint" Margin="0,2,0,0" Text="{x:Static texts:Texts.GroupPickerHint}" />
+        <TextBox x:Name="SearchBox" Margin="0,12,0,0" Text="{Binding Query}" PlaceholderText="{x:Static texts:Texts.GroupSearch}" AutomationProperties.Name="{x:Static texts:Texts.GroupSearchName}">
+          <TextBox.InnerLeftContent>
+            <controls:LineIcon Margin="12,0,-4,0" Foreground="{DynamicResource SoftBrush}" Data="{StaticResource SearchIcon}" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+      </StackPanel>
+      <ListBox x:Name="GroupList" Classes="groups" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+               ItemContainerTheme="{StaticResource GroupItemTheme}" IsVisible="{Binding Rows.Count}"
+               AutomationProperties.Name="{x:Static texts:Texts.GroupPickerTitle}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:GroupRow">
+            <Grid ColumnDefinitions="Auto,*,Auto,18" ColumnSpacing="12">
+              <Border Classes="avatar">
+                <TextBlock Text="{Binding Initial}" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Classes="label" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                <TextBlock Classes="hint" Classes.warning="{Binding !IsSupergroup}" Text="{Binding Info}" />
+              </StackPanel>
+              <Border Grid.Column="2" Classes="pill" IsVisible="{Binding IsSuggested}">
+                <TextBlock Text="{x:Static texts:Texts.GroupSuggested}" />
+              </Border>
+              <controls:LineIcon Grid.Column="3" Foreground="{DynamicResource AccentBrush}" Data="{StaticResource CheckIcon}"
+                                 IsVisible="{Binding $parent[ListBoxItem].IsSelected}" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Classes="hint" Margin="20,8,20,20" Text="{x:Static texts:Texts.GroupsLoading}" IsVisible="{Binding IsLoading}" />
+      <TextBlock Classes="hint" Margin="20,8,20,20" Text="{x:Static texts:Texts.GroupsEmpty}" IsVisible="{Binding IsEmpty}" />
+      <StackPanel Margin="20,8,20,20" Spacing="12" IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Classes="error" Text="{Binding ErrorText}" />
+        <Button Content="{x:Static texts:Texts.TryAgain}" Command="{Binding LoadCommand}" />
+      </StackPanel>
+      <Border Classes="note" Margin="12" IsVisible="{Binding IsUpgradeNoteVisible}">
+        <TextBlock Text="{x:Static texts:Texts.GroupUpgradeNote}" />
+      </Border>
+    </StackPanel>
+  </Border>
+</UserControl>

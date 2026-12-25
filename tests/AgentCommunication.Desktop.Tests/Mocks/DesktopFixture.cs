@@ -1,0 +1,96 @@
+using AgentCommunication.Desktop.Features.Login;
+using AgentCommunication.Desktop.Features.Shared.Dialogs;
+using AgentCommunication.Desktop.Features.Shared.Hosting;
+using AgentCommunication.Desktop.Features.Shared.Languages;
+using AgentCommunication.Desktop.Features.Shell;
+using AgentCommunication.Desktop.Features.Workspace;
+using AgentCommunication.Desktop.Features.Workspace.Navigation;
+using AgentCommunication.Domain.Connection;
+using AgentCommunication.Domain.Errors;
+using AgentCommunication.Domain.Projects;
+using AgentCommunication.Protocol.Languages;
+using AgentCommunication.Protocol.Window;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+using NSubstitute;
+
+namespace AgentCommunication.Desktop.Tests.Mocks;
+
+/// <summary>Усе вікно, крім фонового процесу, системних діалогів і годинника: вони підставні (T5).</summary>
+internal sealed class DesktopFixture : IDisposable
+{
+    private readonly ServiceProvider _provider;
+
+    public DesktopFixture()
+    {
+        ServiceCollection services = new();
+        services.AddDesktop();
+        services.AddSingleton(Host);
+        services.AddSingleton<ILanguagePreference>(Language);
+        services.AddSingleton<TimeProvider>(Time);
+        services.AddSingleton(FolderPicker);
+        services.AddSingleton(ConfirmationDialog);
+        services.AddSingleton(LinkOpener);
+        services.AddSingleton(Clipboard);
+        _provider = services.BuildServiceProvider();
+
+        SetStatus(Samples.BuildStatus(ConnectionState.Connected));
+        SetProjects([.. Samples.Projects]);
+        Host.GetGroupsAsync(Arg.Any<CancellationToken>()).Returns(Samples.Groups);
+        Host.GetRepositoryAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(Samples.Repository);
+        FolderPicker.PickAsync(Arg.Any<CancellationToken>()).Returns(Samples.Repository.Folder);
+        LinkOpener.OpenAsync(Arg.Any<Uri>(), Arg.Any<CancellationToken>()).Returns(true);
+        _provider.GetRequiredService<ILanguageSwitcher>().Activate();
+    }
+
+    public IWindowHost Host { get; } = Substitute.For<IWindowHost>();
+    public FakeLanguagePreference Language { get; } = new();
+    public FakeTimeProvider Time { get; } = new();
+    public IFolderPicker FolderPicker { get; } = Substitute.For<IFolderPicker>();
+    public IConfirmationDialog ConfirmationDialog { get; } = Substitute.For<IConfirmationDialog>();
+    public ILinkOpener LinkOpener { get; } = Substitute.For<ILinkOpener>();
+    public IClipboardWriter Clipboard { get; } = Substitute.For<IClipboardWriter>();
+    public ShellViewModel Shell => _provider.GetRequiredService<ShellViewModel>();
+    public LoginViewModel Login => _provider.GetRequiredService<LoginViewModel>();
+    public WorkspaceViewModel Workspace => _provider.GetRequiredService<WorkspaceViewModel>();
+    public IWorkspaceNavigator Navigator => _provider.GetRequiredService<IWorkspaceNavigator>();
+    public ILanguageSwitcher Languages => _provider.GetRequiredService<ILanguageSwitcher>();
+    public IHostMonitor Monitor => _provider.GetRequiredService<IHostMonitor>();
+
+    public void SetStatus(ConnectionStatus status)
+    {
+        Host.GetConnectionAsync(Arg.Any<CancellationToken>()).Returns(status);
+    }
+
+    public void SetProjects(params ProjectSummary[] projects)
+    {
+        Host.GetProjectsAsync(Arg.Any<CancellationToken>()).Returns(projects);
+    }
+
+    public void SetHostUnavailable(string errorText)
+    {
+        DomainException exception = new(ErrorCode.HostUnavailable, errorText);
+        Host.GetConnectionAsync(Arg.Any<CancellationToken>()).Returns(ValueTask.FromException<ConnectionStatus>(exception));
+    }
+
+    public async ValueTask OpenAsync(ConnectionState state)
+    {
+        _ = Shell;
+        SetStatus(Samples.BuildStatus(state));
+        await Monitor.FetchAsync(CancellationToken.None);
+    }
+
+    public TPage GetPage<TPage>()
+        where TPage : class
+    {
+        return Workspace.Page as TPage ?? throw new InvalidOperationException("Відкрито іншу сторінку.");
+    }
+
+    public TStep GetStep<TStep>()
+        where TStep : class
+    {
+        return Login.Step as TStep ?? throw new InvalidOperationException("Відкрито інший крок.");
+    }
+
+    public void Dispose() => _provider.Dispose();
+}

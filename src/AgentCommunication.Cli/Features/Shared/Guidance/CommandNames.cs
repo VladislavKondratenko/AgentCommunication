@@ -1,0 +1,13 @@
+namespace AgentCommunication.Cli.Features.Shared.Guidance;
+
+/// <summary>Назви, які набирає агент: одне джерело для розбору команд і підказок.</summary>
+internal static class CommandNames
+{
+    public const string Claim = "claim";
+    public const string Close = "close";
+    public const string Reply = "reply";
+    public const string Claims = "claims";
+    public const string Inbox = "inbox";
+    public const string Wait = "wait";
+    public const string Hook = "hook";
+}

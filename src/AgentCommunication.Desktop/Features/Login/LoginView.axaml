@@ -1,0 +1,9 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Login"
+             x:Class="AgentCommunication.Desktop.Features.Login.LoginView"
+             x:DataType="vm:LoginViewModel">
+  <ScrollViewer>
+    <ContentControl Content="{Binding Step}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макет вікна AgentCommunication</title>
+<!-- Клікабельний макет X20, друга версія: панелі й спільна система. Не код утиліти; дані вигадані, QR-код несправжній. -->
+<style>
+/* Система: відступи 4-8-12-16-24-32; шрифт 13 / 14 / 16 / 20 / 32; елементи 36 заввишки; радіус 8, у панелей 12. */
+:root{color-scheme:light dark;
+--desk:light-dark(#c9d1d2,#080c0d);--ground:light-dark(#f3f6f6,#11171a);--panel:light-dark(#ffffff,#1a2225);--side:light-dark(#e6ecec,#0b1012);--field:light-dark(#ffffff,#12191b);
+--ink:light-dark(#152124,#e9efef);--soft:light-dark(#586a6f,#9db0b4);--line:light-dark(#dde4e5,#2c383b);--edge:light-dark(#b3c0c3,#455559);
+--acc:light-dark(#0a6570,#56bfcc);--acc2:light-dark(#084f58,#7ad0da);--on:light-dark(#ffffff,#05191c);--tint:light-dark(#e2f1f2,#16343a);
+--warn:light-dark(#8f4700,#ffb86e);--warnbg:light-dark(#fff1e0,#38280f);--bad:light-dark(#b3261e,#ff9a92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--desk);color:var(--ink);font:14px/20px Inter,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;padding:16px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-size:20px;line-height:28px;font-weight:600}h2{font-size:16px;line-height:24px;font-weight:600}h3{font-size:14px;font-weight:600}
+.s{color:var(--soft);font-size:13px;line-height:18px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+.mock{max-width:960px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px}
+.mock button{border:0;background:none;padding:6px 10px;border-radius:6px;color:var(--soft)}
+.mock button[aria-pressed=true]{background:var(--ink);color:var(--desk)}.mock .sp{flex:1}
+
+.win{max-width:960px;height:680px;margin:auto;background:var(--ground);border-radius:10px;overflow:hidden;box-shadow:0 20px 56px #0005;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;height:36px;flex:none;background:var(--side);border-bottom:1px solid var(--line);font-size:13px;color:var(--soft);padding-left:16px}
+.bar b{flex:1;font-weight:500}.bar i{font-style:normal;width:44px;text-align:center}
+.mac .bar{padding:0 12px;gap:8px}.mac .bar b{order:2;text-align:center;padding-right:52px}
+.mac .bar i{width:12px;height:12px;border-radius:50%;font-size:0;background:#ff5f57}.mac .bar i:nth-of-type(2){background:#febc2e}.mac .bar i:nth-of-type(3){background:#28c840}
+.body{flex:1;display:flex;min-height:0}
+
+/* Кнопки: одна головна на екран, решта — звичайні або тихі */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--edge);background:var(--ground)}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}.pri:hover{background:var(--acc2);border-color:var(--acc2)}
+.quiet{border-color:transparent;background:none;color:var(--soft)}.quiet:hover{color:var(--ink);border-color:transparent}
+.bad{color:var(--bad)}.bad:hover{color:var(--bad)}
+.btn:disabled{background:var(--line);border-color:var(--line);color:var(--soft);cursor:default}
+.ico{width:36px;padding:0}
+
+/* Поля */
+.f{display:block}.f>span:first-child{display:block;font-weight:500;margin-bottom:6px}
+.in{display:flex;align-items:center;gap:8px;height:36px;border:1px solid var(--edge);border-radius:8px;background:var(--field);padding:0 12px;color:var(--soft)}
+.in:focus-within{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.in input{flex:1;border:0;background:none;outline:0;height:100%;padding:0;color:var(--ink)}
+.in button{border:0;background:none;padding:4px;margin-right:-6px;display:flex;color:inherit;border-radius:4px}
+::placeholder{color:var(--soft);opacity:.8}
+
+/* Панель: заголовок, рядки, підвал */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.panel>header{padding:16px 20px 0}.panel>header .s{margin-top:2px}
+.r{display:flex;align-items:center;gap:16px;padding:14px 20px;min-height:64px}
+.r+.r{border-top:1px solid var(--line)}.r>div:first-of-type{flex:1}
+.foot{display:flex;justify-content:space-between;gap:8px}
+
+/* Майстер підключення: одна панель по центру */
+.wiz{flex:1;display:grid;place-items:center;padding:0 16px 36px;overflow:auto}
+.wiz .panel{width:min(432px,100%);padding:24px}
+.dots{display:flex;gap:6px;margin-bottom:20px}.dots i{height:4px;flex:1;border-radius:2px;background:var(--line)}.dots i.on{background:var(--acc)}
+.wiz h1+p{margin-top:4px}.wiz .stack{display:grid;gap:16px;margin:20px 0 24px}
+.wiz .foot .pri{min-width:112px}.wiz .foot .quiet:first-child{margin-left:-14px}.wiz .foot .quiet:last-child{margin-right:-14px}
+.tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:8px;background:var(--tint);color:var(--acc);padding:12px}
+.tile:hover{box-shadow:inset 0 0 0 1px var(--acc)}.tile div{flex:1}.tile b{display:block;font-weight:600}.tile .s{color:var(--ink);opacity:.75}
+details{font-size:13px}summary{cursor:pointer;color:var(--soft);width:max-content}summary:hover{color:var(--ink)}details ol{margin:8px 0 0;padding-left:20px;color:var(--soft)}details li{margin:4px 0}
+.mid{text-align:center}.mid .stack{justify-items:center}
+.qr{width:208px;height:208px;background:#fff;padding:12px;border-radius:12px;border:1px solid var(--line)}
+.trail{display:flex;white-space:nowrap;justify-content:center;align-items:center;gap:6px;font-size:13px}.trail span{background:var(--ground);border-radius:6px;padding:3px 8px}.trail svg{width:12px;height:12px;color:var(--soft)}
+
+/* Головне вікно */
+aside{width:232px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:16px 12px 12px;display:flex;flex-direction:column;gap:2px}
+.nav{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:8px;border-radius:8px;width:100%;min-height:48px}
+.nav[hidden]{display:none}.nav:hover{background:var(--line)}.nav[aria-current]{background:var(--panel);box-shadow:0 0 0 1px var(--line)}
+.nav b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nav .w{color:var(--warn)}
+.av{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--tint);color:var(--acc);font-weight:600}
+aside .sp{flex:1}
+aside h2{font-size:13px;line-height:18px;font-weight:500;color:var(--soft);margin:0 8px 6px}
+main{flex:1;overflow:auto;padding:16px 24px 24px}
+.page{display:grid;gap:16px;max-width:680px}
+.head{display:flex;align-items:center;gap:12px;min-height:44px}.head>div{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;border-radius:12px;padding:2px 10px;background:var(--tint);color:var(--acc);font-weight:500;white-space:nowrap}
+.pill.w{background:var(--warnbg);color:var(--warn)}
+.use{padding:20px}.use .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.big{font-size:32px;line-height:36px;font-weight:600;font-variant-numeric:tabular-nums}.big span{font-size:16px;font-weight:400;color:var(--soft)}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:16px}.meter i{display:block;height:100%;border-radius:4px;background:var(--acc)}.meter.w i{background:var(--warn)}
+.note{display:flex;align-items:center;gap:12px;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 8px 8px 12px;margin-top:16px;min-height:52px;font-size:13px;line-height:18px}.note span{flex:1}
+.note .btn{background:none;border-color:currentColor;color:inherit}
+.num{display:flex;border:1px solid var(--edge);border-radius:8px;overflow:hidden;background:var(--field)}.num button{width:36px;height:34px;border:0;background:none;color:var(--soft);display:grid;place-items:center}.num button:hover{background:var(--ground);color:var(--ink)}
+.num input{width:52px;text-align:center;border:0;border-inline:1px solid var(--line);background:none;font-weight:600;padding:0}
+.sw{width:44px;height:24px;border-radius:12px;border:0;background:var(--edge);position:relative;padding:0;flex:none}.sw::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px}
+.sw[aria-checked=true]{background:var(--warn)}.sw[aria-checked=true]::after{left:23px}
+.list{max-height:236px;overflow:auto;border-top:1px solid var(--line);margin-top:12px}
+.chat{display:flex;width:100%;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:8px 20px;min-height:52px}
+.chat+.chat{border-top:1px solid var(--line)}.chat:hover{background:var(--ground)}.chat[aria-pressed=true]{background:var(--tint)}
+.chat div{flex:1}.chat b{font-weight:500;display:block}.chat>svg{color:var(--acc)}
+.empty{place-self:center;text-align:center;max-width:340px;display:grid;justify-items:center;gap:8px;margin:auto}.empty .av{width:48px;height:48px;border-radius:12px;margin-bottom:8px}.empty .btn{margin-top:12px}
+.empty svg.i{width:24px;height:24px}
+/* Екран системи */
+.sys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.sys .panel{padding:16px 20px 20px;display:grid;gap:12px;align-content:start}
+.sys .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sw2{flex:1 1 72px;font-size:13px}.sw2 i{display:block;height:36px;border-radius:8px;border:1px solid var(--line);margin-bottom:4px}
+@media(max-width:700px){.win{height:auto;min-height:680px}.body{flex-direction:column}aside{width:auto}main{padding:12px 16px 24px}.sys{grid-template-columns:1fr}.r{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="mock" id="mock"></div>
+<div class="win" id="win"><div class="bar"><b>AgentCommunication</b><i>–</i><i>□</i><i>×</i></div><div class="body" id="body"></div></div>
+<script>
+{
+const ICON={out:'M14 5h5v5M19 5l-9 9M17 14v5H5V7h5',eye:'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',next:'M9 5l7 7-7 7',plus:'M12 5v14M5 12h14',minus:'M5 12h14',x:'M6 6l12 12M18 6L6 18',ok:'M5 12.5l4.5 4.5L19 7.5',folder:'M3.5 7a2 2 0 0 1 2-2H9l2 2.5h7.500a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z',find:'M10.500 4.500a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15 15l4.500 4.500',chat:'M4 6.500a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6.500L7 20v-3.500H6a2 2 0 0 1-2-2z',key:'M8 11.500a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12.500l8-8M16 7.500l3 3'};
+const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const SCREENS=[['key','Ключ'],['qr','QR-код'],['pass','Пароль 2FA'],['empty','Без проєктів'],['add','Новий проєкт'],['project','Проєкт'],['account','Telegram'],['system','Система']];
+const CHATS=[{name:'Bookstore — агенти',info:'2 учасники',ok:true},{name:'Journal — агенти',info:'3 учасники',ok:true},{name:'Warehouse',info:'4 учасники',ok:true},{name:'Bookstore обговорення',info:'Звичайна група: потрібна супергрупа',ok:false},{name:'Книжковий клуб',info:'18 учасників',ok:true}];
+const project=(name,chat,dir,sent,limit,paused)=>({name,chat,dir,sent,limit,paused,extra:0});
+const projects=[project('Bookstore','Bookstore — агенти','D:\\Bookstore',14,50,false),project('Journal','Journal — агенти','D:\\Journal',46,50,false),project('Warehouse','Warehouse','D:\\WorkSpace\\Warehouse',3,30,true)];
+const state={screen:'key',project:0,chat:null,folder:false,query:'',mac:false,dark:matchMedia('(prefers-color-scheme: dark)').matches};
+const $=id=>document.getElementById(id);
+const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+
+function drawQr(){
+  const n=29;let seed=7,d='';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    seed=(seed*16807)%2147483647;let on=seed%2===0;
+    const f=[[0,0],[n-7,0],[0,n-7]].map(([a,b])=>[x-a,y-b]).find(([a,b])=>a>=-1&&a<=7&&b>=-1&&b<=7);
+    if(f){const m=Math.max(Math.abs(f[0]-3),Math.abs(f[1]-3));on=m===3||m<=1}
+    if(on)d+=`M${x} ${y}h1v1h-1z`}
+  return `<svg class="qr" viewBox="0 0 ${n} ${n}" role="img" aria-label="Зразок QR-коду" shape-rendering="crispEdges"><path fill="#152124" d="${d}"/></svg>`}
+
+const cap=p=>p.limit+p.extra;
+function status(p){
+  if(p.paused)return ['На паузі','w'];
+  if(p.sent>=cap(p))return ['Ліміт вичерпано','w'];
+  if(p.sent>=cap(p)*.9)return ['Майже ліміт','w'];
+  return ['Працює','']}
+
+const input=(id,label,attrs,extra='')=>`<label class="f"><span>${label}</span><span class="in"><input id="${id}" ${attrs}>${extra}</span></label>`;
+const eye=id=>`<button type="button" data-eye="${id}" aria-label="Показати">${icon('eye')}</button>`;
+const wizard=(step,cls,inner)=>`<div class="wiz"><section class="panel ${cls}"><div class="dots" role="img" aria-label="Крок ${step} з 3">${[1,2,3].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>${inner}</section></div>`;
+
+function sidebar(){
+  const cur=ok=>ok?'aria-current="page"':'';
+  return `<aside><h2>Проєкти</h2>${state.screen==='empty'?'<p class="s" style="padding:0 8px">Поки немає</p>':projects.map((p,i)=>{const [t,c]=status(p);
+    return `<button class="nav" data-project="${i}" ${cur(state.screen==='project'&&state.project===i)}><span class="av">${p.name[0]}</span><span><b>${p.name}</b><span class="s ${c}">${c?t:`${p.sent} із ${cap(p)}`}</span></span></button>`}).join('')}
+    <button class="nav" data-go="add" ${state.screen==='empty'?'hidden':''} ${cur(state.screen==='add')}><span class="av" style="background:none;color:var(--soft)">${icon('plus')}</span><span>Додати проєкт</span></button><div class="sp"></div>
+    <button class="nav" data-go="account" ${cur(state.screen==='account')}><span class="av">${icon('chat')}</span><span><b>Telegram</b><span class="s">@example</span></span></button></aside>`}
+
+const view={
+key:()=>wizard(1,'',`<h1>Ключ Telegram</h1><p class="s">Потрібен один раз і лишається на цьому комп'ютері.</p>
+  <div class="stack"><button class="tile" data-note>${icon('key')}<div><b>Отримати ключ</b><span class="s">my.telegram.org</span></div>${icon('out')}</button>
+  ${input('f-id','api_id','inputmode="numeric" placeholder="1234567"')}${input('f-hash','api_hash','type="password" placeholder="32 символи" autocomplete="off"',eye('f-hash'))}
+  <details><summary>Що робити на сторінці</summary><ol><li>Увійдіть за номером телефону.</li><li>Відкрийте «API development tools».</li><li>App title: <b>AgentCommunication</b></li><li>Short name: <b>agentcomm</b></li><li>Створіть застосунок і скопіюйте api_id та api_hash.</li></ol></details></div>
+  <div class="foot"><span></span><button class="btn pri" data-go="qr">Далі</button></div>`),
+qr:()=>wizard(2,'mid',`<h1>Відскануйте код телефоном</h1>
+  <div class="stack">${drawQr()}<div class="trail"><span>Налаштування</span>${icon('next')}<span>Пристрої</span>${icon('next')}<span>Підключити пристрій</span></div><p class="s">Код оновлюється сам</p></div>
+  <div class="foot"><button class="btn quiet" data-go="key">Назад</button><button class="btn quiet" data-note>Увійти за номером</button></div>`),
+pass:()=>wizard(2,'',`<h1>Пароль двоетапної перевірки</h1><p class="s">Той, що ви задали в Telegram. Ми його не зберігаємо.</p>
+  <div class="stack">${input('f-pass','Пароль','type="password" autocomplete="off"',eye('f-pass'))}</div>
+  <div class="foot"><button class="btn quiet" data-go="qr">Назад</button><button class="btn pri" data-go="empty">Увійти</button></div>`),
+empty:()=>`<div style="display:grid;height:100%"><div class="empty"><span class="av">${icon('folder')}</span><h1>Додайте перший проєкт</h1><p class="s">Репозиторій і група, у якій домовляються його агенти.</p><button class="btn pri" data-go="add">${icon('plus')}Додати проєкт</button></div></div>`,
+add:()=>{
+  const q=state.query.toLowerCase(),found=CHATS.filter(c=>c.name.toLowerCase().includes(q)),pick=CHATS.find(c=>c.name===state.chat);
+  return `<div class="page"><div class="head"><h1>Новий проєкт</h1></div>
+  <section class="panel"><div class="r"><span class="av">${icon('folder')}</span>${state.folder?'<div><h3>Bookstore</h3><p class="s">owner/Bookstore, D:\\Bookstore</p></div><button class="btn" data-folder>Змінити</button>':'<div><h3>Репозиторій</h3><p class="s">Тека на цьому комп\'ютері</p></div><button class="btn pri" data-folder>Обрати теку</button>'}</div></section>
+  ${state.folder?`<section class="panel" style="overflow:hidden"><header><h3>Група Telegram</h3><p class="s">Список бачите лише ви. Агенти матимуть доступ тільки до обраної.</p>
+    <div class="in" style="margin-top:12px">${icon('find')}<input id="f-chat" placeholder="Пошук" aria-label="Пошук групи" value="${esc(state.query)}"></div></header>
+    <div class="list">${found.map(c=>`<button class="chat" data-chat="${c.name}" aria-pressed="${state.chat===c.name}"><span class="av">${c.name[0]}</span><div><b>${c.name}</b><span class="s" ${c.ok?'':'style="color:var(--warn)"'}>${c.info}</span></div>${c.name==='Bookstore — агенти'?'<span class="pill">Схожа назва</span>':''}${state.chat===c.name?icon('ok'):''}</button>`).join('')||'<p class="s" style="padding:20px">Такої групи немає. Створіть її в Telegram.</p>'}</div>
+    ${pick&&!pick.ok?'<div class="note" style="margin:12px"><span>Щоб група стала супергрупою, відкрийте в її налаштуваннях історію чату для нових учасників.</span></div>':''}</section>
+  <div class="foot"><button class="btn quiet" data-go="project">Скасувати</button><button class="btn pri" data-go="project" data-done ${pick&&pick.ok?'':'disabled'}>Додати проєкт</button></div>`:''}</div>`},
+project:()=>{
+  const p=projects[state.project],left=Math.max(0,cap(p)-p.sent),near=p.sent>=cap(p)*.9,[t,c]=status(p);
+  const note=p.paused?['Агенти читають групу, але нічого не пишуть.','pause','Зняти з паузи']:left===0?['Агенти не можуть подавати заявки до опівночі.','more','Додати 10']:near?['Після ліміту агенти не зможуть подавати заявки.','more','Додати 10']:null;
+  return `<div class="page"><div class="head"><div><h1>${p.name}</h1></div><span class="pill ${c}">${t}</span></div>
+  <section class="panel use"><div class="top"><div><p class="s">Повідомлень сьогодні</p><div class="big">${p.sent} <span>із ${cap(p)}</span></div></div><p class="s">Лишилося ${left}, оновиться опівночі</p></div>
+    <div class="meter ${near?'w':''}"><i style="width:${Math.min(100,p.sent/cap(p)*100)}%"></i></div>${note?`<div class="note"><span>${note[0]}</span><button class="btn" data-${note[1]}>${note[2]}</button></div>`:''}</section>
+  <section class="panel"><div class="r"><div><h3>Ліміт на добу</h3><p class="s">Разом для всіх ваших агентів</p></div><div class="num"><button data-lim="-5" aria-label="Менше">${icon('minus')}</button><input id="f-lim" inputmode="numeric" aria-label="Ліміт" value="${p.limit}"><button data-lim="5" aria-label="Більше">${icon('plus')}</button></div></div>
+    <div class="r"><div><h3>Пауза</h3><p class="s">Зупиняє всі надсилання в групу</p></div><button class="sw" role="switch" aria-checked="${p.paused}" aria-label="Пауза" data-pause></button></div></section>
+  <section class="panel"><div class="r"><span class="av">${icon('folder')}</span><div><h3>Репозиторій</h3><p class="s">${p.dir}</p></div></div>
+    <div class="r"><span class="av">${icon('chat')}</span><div><h3>Група</h3><p class="s">${p.chat}</p></div><button class="btn" data-go="add">Змінити</button></div></section>
+  <div><button class="btn quiet bad" data-note style="padding:0 20px">Прибрати проєкт</button></div></div>`},
+account:()=>`<div class="page"><div class="head"><div><h1>Telegram</h1></div><span class="pill">Підключено</span></div>
+  <section class="panel"><div class="r"><span class="av">${icon('chat')}</span><div><h3>@example</h3><p class="s">Підключено 25 грудня</p></div><button class="btn" data-go="qr">Вийти</button></div>
+    <div class="r"><span class="av">${icon('key')}</span><div><h3>Ключ</h3><p class="s">api_id 1234•••</p></div><button class="btn" data-go="key">Замінити</button></div></section>
+  <section class="panel"><div class="r"><div><h3>Пауза для всіх проєктів</h3><p class="s">Жоден агент не зможе писати</p></div><button class="sw" role="switch" aria-checked="${projects.every(p=>p.paused)}" aria-label="Пауза для всіх" data-stop></button></div>
+    <div class="r"><div><h3>Мова</h3><p class="s">Як у системі: українська</p></div><button class="btn" data-note>Змінити</button></div></section></div>`,
+system:()=>`<div class="page" style="max-width:none"><div class="head"><h1>Система</h1></div><div class="sys">
+  <section class="panel"><h3>Кольори</h3><div class="row">${[['Навігація','side'],['Тло','ground'],['Панель','panel'],['Текст','ink'],['Акцент','acc'],['Увага','warn'],['Видалення','bad']].map(([t,v])=>`<span class="sw2"><i style="background:var(--${v})"></i>${t}</span>`).join('')}</div><p class="s">Акцент: головна дія й вибране. Жовтогарячий: лише коли агенти не пишуть або скоро не зможуть.</p></section>
+  <section class="panel"><h3>Текст</h3><div class="big">32 число</div><h1>20 заголовок екрана</h1><h3>14 назва рядка</h3><p class="s">13 пояснення, не довше одного рядка</p></section>
+  <section class="panel"><h3>Кнопки</h3><div class="row"><button class="btn pri">Головна</button><button class="btn">Звичайна</button><button class="btn quiet">Тиха</button><button class="btn quiet bad">Прибрати</button></div><p class="s">Головна одна на екран, завжди внизу праворуч. «Назад» ліворуч. Висота 36.</p></section>
+  <section class="panel"><h3>Стани</h3><div class="row"><span class="pill">Працює</span><span class="pill w">На паузі</span><span class="pill w">Ліміт вичерпано</span></div><p class="s">Стан завжди написано словом, не лише кольором.</p></section>
+  <section class="panel"><h3>Відступи</h3><div class="row" style="align-items:flex-end">${[4,8,12,16,24,32].map(n=>`<span class="s" style="text-align:center"><i style="display:block;width:${n}px;height:${n}px;background:var(--acc);border-radius:2px;margin:auto"></i>${n}</span>`).join('')}</div><p class="s">Між панелями 16, усередині 20.</p></section>
+  <section class="panel"><h3>Поле</h3>${input('f-demo','Назва поля','placeholder="Зразок"')}<p class="s">Назва завжди над полем.</p></section></div></div>`};
+
+function render(){
+  const old=document.querySelector('main'),top=old?old.scrollTop:0,key=state.screen+state.project;
+  document.documentElement.dataset.theme=state.dark?'dark':'light';
+  $('win').className='win'+(state.mac?' mac':'');
+  $('mock').innerHTML='<span>Екрани макета:</span>'+SCREENS.map(([id,t])=>`<button data-go="${id}" aria-pressed="${state.screen===id}">${t}</button>`).join('')+`<span class="sp"></span><button data-mac aria-pressed="${state.mac}">macOS</button><button data-dark aria-pressed="${state.dark}">Темна</button>`;
+  $('body').innerHTML=['key','qr','pass'].includes(state.screen)?view[state.screen]():sidebar()+`<main>${view[state.screen]()}</main>`;
+  if(render.key===key&&document.querySelector('main'))document.querySelector('main').scrollTop=top;
+  render.key=key}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,p=projects[state.project];
+  if(d.eye){const f=$(d.eye);f.type=f.type==='password'?'text':'password';return}
+  if('project' in d){state.project=+d.project;state.screen='project'}
+  else if(d.go){if(d.go==='add'){state.folder=false;state.chat=null;state.query=''}if('done' in d)state.project=0;state.screen=d.go}
+  else if('folder' in d){state.folder=!state.folder;state.chat=state.folder?'Bookstore — агенти':null}
+  else if(d.chat)state.chat=d.chat;
+  else if(d.lim)p.limit=Math.max(5,p.limit+ +d.lim);
+  else if('more' in d)p.extra+=10;
+  else if('pause' in d)p.paused=!p.paused;
+  else if('stop' in d){const all=projects.every(x=>x.paused);projects.forEach(x=>x.paused=!all)}
+  else if('mac' in d)state.mac=!state.mac;
+  else if('dark' in d)state.dark=!state.dark;
+  else return;
+  render()});
+document.addEventListener('change',e=>{const p=projects[state.project];
+  if(e.target.id==='f-lim'){p.limit=Math.max(5,parseInt(e.target.value,10)||5);render()}});
+document.addEventListener('input',e=>{if(e.target.id==='f-chat'){state.query=e.target.value;const at=e.target.selectionStart;render();const f=$('f-chat');f.focus();f.setSelectionRange(at,at)}});
+render();
+}
+</script>
+</body>
+</html>

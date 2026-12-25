@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AgentCommunication.Cli/AgentCommunication.Cli.csproj" />
+    <Project Path="src/AgentCommunication.Desktop/AgentCommunication.Desktop.csproj" />
+    <Project Path="src/AgentCommunication.Domain/AgentCommunication.Domain.csproj" />
+    <Project Path="src/AgentCommunication.Host/AgentCommunication.Host.csproj" />
+    <Project Path="src/AgentCommunication.Protocol/AgentCommunication.Protocol.csproj" />
+    <Project Path="src/AgentCommunication.Telegram/AgentCommunication.Telegram.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AgentCommunication.Cli.Tests/AgentCommunication.Cli.Tests.csproj" />
+    <Project Path="tests/AgentCommunication.Desktop.Tests/AgentCommunication.Desktop.Tests.csproj" />
+    <Project Path="tests/AgentCommunication.Domain.Tests/AgentCommunication.Domain.Tests.csproj" />
+    <Project Path="tests/AgentCommunication.Host.Tests/AgentCommunication.Host.Tests.csproj" />
+    <Project Path="tests/AgentCommunication.Protocol.Tests/AgentCommunication.Protocol.Tests.csproj" />
+    <Project Path="tests/AgentCommunication.Telegram.Tests/AgentCommunication.Telegram.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/CSharpStyleCheck/CSharpStyleCheck.csproj" />
+    <Project Path="tools/CSharpStyleCheck.Tests/CSharpStyleCheck.Tests.csproj" />
+  </Folder>
+</Solution>

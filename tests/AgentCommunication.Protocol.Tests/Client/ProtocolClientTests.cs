@@ -1,0 +1,231 @@
+using System.IO.Pipes;
+using AgentCommunication.Domain.Claims;
+using AgentCommunication.Domain.Connection;
+using AgentCommunication.Domain.Errors;
+using AgentCommunication.Domain.Projects;
+using AgentCommunication.Protocol.Agents;
+using AgentCommunication.Protocol.Channel;
+using AgentCommunication.Protocol.Tests.Mocks;
+using AgentCommunication.Protocol.Window;
+using AutoFixture.Xunit2;
+using NSubstitute;
+using Xunit;
+
+namespace AgentCommunication.Protocol.Tests.Client;
+
+public sealed class ProtocolClientTests
+{
+    private const int Once = 1;
+
+    [Theory(DisplayName = "Подача заявки: запит і результат проходять канал без втрат"), AutoData]
+    public async Task SubmitClaimAsync_WhenServerRuns(SubmitClaimRequest request, SubmitClaimResult expected)
+    {
+        await using TestChannel channel = new();
+        SubmitClaimRequest? received = null;
+        channel.AgentHost
+            .SubmitClaimAsync(Arg.Any<SubmitClaimRequest>(), Arg.Any<CancellationToken>())
+            .Returns(call =>
+            {
+                received = call.Arg<SubmitClaimRequest>();
+                return expected;
+            });
+        channel.StartServer();
+
+        SubmitClaimResult result = await channel.AgentClient.SubmitClaimAsync(request, channel.Token);
+
+        Assert.Equivalent(expected, result, strict: true);
+        Assert.Equivalent(request, received, strict: true);
+        channel.Launcher.DidNotReceive().Launch();
+    }
+
+    [Theory(DisplayName = "Закриття заявки й відповідь доходять до своїх реалізацій"), AutoData]
+    public async Task AgentActions_WhenServerRuns(CloseClaimRequest closing, ReplyRequest reply)
+    {
+        await using TestChannel channel = new();
+        channel.StartServer();
+
+        await channel.AgentClient.CloseClaimAsync(closing, channel.Token);
+        await channel.AgentClient.SendReplyAsync(reply, channel.Token);
+
+        await channel.AgentHost.Received(Once).CloseClaimAsync(closing, Arg.Any<CancellationToken>());
+        await channel.AgentHost.Received(Once).SendReplyAsync(reply, Arg.Any<CancellationToken>());
+    }
+
+    [Theory(DisplayName = "Активні й власні заявки повертаються без втрат і не плутаються між собою"), AutoData]
+    public async Task ClaimQueries_WhenServerRuns(AgentSession session, Claim active, Claim own)
+    {
+        await using TestChannel channel = new();
+        channel.AgentHost.GetActiveClaimsAsync(session, Arg.Any<CancellationToken>()).Returns([active]);
+        channel.AgentHost.GetOwnClaimsAsync(session, Arg.Any<CancellationToken>()).Returns([own]);
+        channel.StartServer();
+
+        IReadOnlyList<Claim> activeClaims = await channel.AgentClient.GetActiveClaimsAsync(session, channel.Token);
+        IReadOnlyList<Claim> ownClaims = await channel.AgentClient.GetOwnClaimsAsync(session, channel.Token);
+
+        Claim actualActive = Assert.Single(activeClaims);
+        Claim actualOwn = Assert.Single(ownClaims);
+        Assert.Equivalent(active, actualActive, strict: true);
+        Assert.Equivalent(own, actualOwn, strict: true);
+    }
+
+    [Theory(DisplayName = "Читання й очікування повідомлень не плутаються між собою"), AutoData]
+    public async Task InboxQueries_WhenServerRuns(AgentSession session, InboxMessage unread, InboxMessage awaited)
+    {
+        await using TestChannel channel = new();
+        channel.AgentHost.ReadNewMessagesAsync(session, Arg.Any<CancellationToken>()).Returns([unread]);
+        channel.AgentHost.WaitMessagesAsync(session, Arg.Any<CancellationToken>()).Returns([awaited]);
+        channel.StartServer();
+
+        IReadOnlyList<InboxMessage> unreadList = await channel.AgentClient.ReadNewMessagesAsync(session, channel.Token);
+        IReadOnlyList<InboxMessage> awaitedList = await channel.AgentClient.WaitMessagesAsync(session, channel.Token);
+
+        Assert.Equal([unread], unreadList);
+        Assert.Equal([awaited], awaitedList);
+    }
+
+    [Theory(DisplayName = "Стан з'єднання й репозиторій повертаються від своїх реалізацій"), AutoData]
+    public async Task WindowQueries_WhenServerRuns(ConnectionStatus status, RepositoryInfo repository)
+    {
+        await using TestChannel channel = new();
+        channel.WindowHost.GetConnectionAsync(Arg.Any<CancellationToken>()).Returns(status);
+        channel.WindowHost.GetRepositoryAsync(repository.Folder, Arg.Any<CancellationToken>()).Returns(repository);
+        channel.StartServer();
+
+        ConnectionStatus actualStatus = await channel.WindowClient.GetConnectionAsync(channel.Token);
+        RepositoryInfo actualRepository = await channel.WindowClient.GetRepositoryAsync(repository.Folder, channel.Token);
+
+        Assert.Equal(status, actualStatus);
+        Assert.Equal(repository, actualRepository);
+    }
+
+    [Theory(DisplayName = "Списки груп і проєктів повертаються від своїх реалізацій"), AutoData]
+    public async Task WindowLists_WhenServerRuns(GroupSummary group, ProjectSummary project)
+    {
+        await using TestChannel channel = new();
+        channel.WindowHost.GetGroupsAsync(Arg.Any<CancellationToken>()).Returns([group]);
+        channel.WindowHost.GetProjectsAsync(Arg.Any<CancellationToken>()).Returns([project]);
+        channel.StartServer();
+
+        IReadOnlyList<GroupSummary> groups = await channel.WindowClient.GetGroupsAsync(channel.Token);
+        IReadOnlyList<ProjectSummary> projects = await channel.WindowClient.GetProjectsAsync(channel.Token);
+
+        Assert.Equal([group], groups);
+        Assert.Equal([project], projects);
+    }
+
+    [Theory(DisplayName = "Дії входу доходять до своїх реалізацій"), AutoData]
+    public async Task LoginActions_WhenServerRuns(ApiKey key, LoginAnswer answer)
+    {
+        await using TestChannel channel = new();
+        channel.StartServer();
+
+        await channel.WindowClient.StartLoginAsync(key, channel.Token);
+        await channel.WindowClient.ResetLoginAsync(channel.Token);
+        await channel.WindowClient.SubmitLoginAnswerAsync(answer, channel.Token);
+        await channel.WindowClient.CloseSessionAsync(channel.Token);
+
+        await channel.WindowHost.Received(Once).StartLoginAsync(key, Arg.Any<CancellationToken>());
+        await channel.WindowHost.Received(Once).ResetLoginAsync(Arg.Any<CancellationToken>());
+        await channel.WindowHost.Received(Once).SubmitLoginAnswerAsync(answer, Arg.Any<CancellationToken>());
+        await channel.WindowHost.Received(Once).CloseSessionAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Theory(DisplayName = "Дії з проєктами доходять до своїх реалізацій"), AutoData]
+    public async Task ProjectActions_WhenServerRuns(NewProject project, ProjectChange change)
+    {
+        const string ExtraRepository = "owner/extra";
+        const string RemovedRepository = "owner/removed";
+        const bool IsPaused = true;
+        await using TestChannel channel = new();
+        channel.StartServer();
+
+        await channel.WindowClient.AddProjectAsync(project, channel.Token);
+        await channel.WindowClient.UpdateProjectAsync(change, channel.Token);
+        await channel.WindowClient.AddExtraForTodayAsync(ExtraRepository, channel.Token);
+        await channel.WindowClient.RemoveProjectAsync(RemovedRepository, channel.Token);
+        await channel.WindowClient.UpdatePauseForAllAsync(IsPaused, channel.Token);
+
+        await channel.WindowHost.Received(Once).AddProjectAsync(project, Arg.Any<CancellationToken>());
+        await channel.WindowHost.Received(Once).UpdateProjectAsync(change, Arg.Any<CancellationToken>());
+        await channel.WindowHost.Received(Once).AddExtraForTodayAsync(ExtraRepository, Arg.Any<CancellationToken>());
+        await channel.WindowHost.Received(Once).RemoveProjectAsync(RemovedRepository, Arg.Any<CancellationToken>());
+        await channel.WindowHost.Received(Once).UpdatePauseForAllAsync(IsPaused, Arg.Any<CancellationToken>());
+    }
+
+    [Theory(DisplayName = "DomainException відновлюється з кодом і текстом"), AutoData]
+    public async Task SendReplyAsync_WhenHostRefuses(ReplyRequest request)
+    {
+        const string Reason = "Ліміт на сьогодні вичерпано";
+        await using TestChannel channel = new();
+        DomainException refusal = new(ErrorCode.LimitReached, Reason);
+        channel.AgentHost
+            .SendReplyAsync(Arg.Any<ReplyRequest>(), Arg.Any<CancellationToken>())
+            .Returns(ValueTask.FromException(refusal));
+        channel.StartServer();
+
+        DomainException exception = await Assert.ThrowsAsync<DomainException>(
+            async () => await channel.AgentClient.SendReplyAsync(request, channel.Token));
+
+        Assert.Equal(ErrorCode.LimitReached, exception.Code);
+        Assert.Equal(Reason, exception.Message);
+    }
+
+    [Fact(DisplayName = "Host не запущено — клієнт піднімає його і виконує запит")]
+    public async Task ResetLoginAsync_WhenHostIsNotRunning()
+    {
+        await using TestChannel channel = new();
+        channel.Launcher.When(x => x.Launch()).Do(_ => channel.StartServer());
+
+        await channel.WindowClient.ResetLoginAsync(channel.Token);
+
+        channel.Launcher.Received(Once).Launch();
+        await channel.WindowHost.Received(Once).ResetLoginAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact(DisplayName = "Host не піднявся вчасно — HostUnavailable")]
+    public async Task ResetLoginAsync_WhenHostDoesNotStart()
+    {
+        await using TestChannel channel = new();
+
+        DomainException exception = await Assert.ThrowsAsync<DomainException>(
+            async () => await channel.WindowClient.ResetLoginAsync(channel.Token));
+
+        Assert.Equal(ErrorCode.HostUnavailable, exception.Code);
+        channel.Launcher.Received(Once).Launch();
+    }
+
+    [Fact(DisplayName = "Зв'язок урвався після надсилання — невідомо, чи виконано; запит не повторюється")]
+    public async Task ResetLoginAsync_WhenConnectionBreaks()
+    {
+        await using TestChannel channel = new();
+        await using NamedPipeServerStream brokenHost = new(
+            channel.Options.PipeName,
+            PipeDirection.InOut,
+            NamedPipeServerStream.MaxAllowedServerInstances,
+            PipeTransmissionMode.Byte,
+            PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+        Task accepting = brokenHost.WaitForConnectionAsync(channel.Token);
+
+        Task requesting = channel.WindowClient.ResetLoginAsync(channel.Token).AsTask();
+        await accepting;
+        await ChannelLine.ReadAsync(brokenHost, ChannelLimits.MaximumRequestBytes, channel.Token);
+        await brokenHost.DisposeAsync();
+        DomainException exception = await Assert.ThrowsAsync<DomainException>(() => requesting);
+
+        Assert.Equal(ErrorCode.DeliveryUnknown, exception.Code);
+        channel.Launcher.DidNotReceive().Launch();
+    }
+
+    [Theory(DisplayName = "Завеликий запит клієнт відхиляє сам"), AutoData]
+    public async Task SendReplyAsync_WhenRequestIsTooLarge(ReplyRequest template)
+    {
+        await using TestChannel channel = new();
+        ReplyRequest request = template with { Text = new string('a', ChannelLimits.MaximumRequestBytes) };
+        channel.StartServer();
+
+        DomainException exception = await Assert.ThrowsAsync<DomainException>(
+            async () => await channel.AgentClient.SendReplyAsync(request, channel.Token));
+
+        Assert.Equal(ErrorCode.InvalidInput, exception.Code);
+    }
+}

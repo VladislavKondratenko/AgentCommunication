@@ -1,0 +1,22 @@
+using AgentCommunication.Domain.Connection;
+using AgentCommunication.Domain.Messages;
+
+namespace AgentCommunication.Telegram.Gateway;
+
+/// <summary>Тонка обгортка над одним з'єднанням бібліотеки; усі помилки — <see cref="GatewayException"/>.</summary>
+internal interface ITelegramGateway : IAsyncDisposable
+{
+    public long AccountId { get; }
+    public ValueTask<TelegramAccount> RequestQrLoginAsync(Action<string> publishUrl, CancellationToken cancellationToken);
+    public ValueTask<TelegramAccount> RequestPhoneLoginAsync(string phone, CancellationToken cancellationToken);
+    public ValueTask<TelegramAccount> ResumeLoginAsync(CancellationToken cancellationToken);
+    public ValueTask CloseSessionAsync(CancellationToken cancellationToken);
+    public ValueTask<IReadOnlyList<GroupSummary>> GetGroupsAsync(CancellationToken cancellationToken);
+    public ValueTask<IReadOnlyList<long>> GetSupergroupIdsAsync(CancellationToken cancellationToken);
+    public ValueTask<HistoryPage> ReadHistoryPageAsync(HistoryPageQuery query, CancellationToken cancellationToken);
+    public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken);
+    public ValueTask<GroupPosition> ReadPositionAsync(long groupId, CancellationToken cancellationToken);
+    public ValueTask<GroupChanges> ReadChangesAsync(GroupPosition position, CancellationToken cancellationToken);
+    /// <summary>Закінчується лише винятком: з'єднання втрачено або читання скасовано.</summary>
+    public IAsyncEnumerable<GatewaySignal> ReadSignalsAsync(CancellationToken cancellationToken);
+}

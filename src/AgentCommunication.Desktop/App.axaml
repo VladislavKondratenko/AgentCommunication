@@ -1,0 +1,76 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:login="using:AgentCommunication.Desktop.Features.Login"
+             xmlns:keys="using:AgentCommunication.Desktop.Features.Login.ApiKeys"
+             xmlns:qr="using:AgentCommunication.Desktop.Features.Login.QrCodes"
+             xmlns:answers="using:AgentCommunication.Desktop.Features.Login.Answers"
+             xmlns:shell="using:AgentCommunication.Desktop.Features.Shell"
+             xmlns:workspace="using:AgentCommunication.Desktop.Features.Workspace"
+             xmlns:details="using:AgentCommunication.Desktop.Features.Projects.Details"
+             xmlns:groups="using:AgentCommunication.Desktop.Features.Projects.Groups"
+             xmlns:create="using:AgentCommunication.Desktop.Features.Projects.Create"
+             xmlns:account="using:AgentCommunication.Desktop.Features.Account"
+             xmlns:controls="using:AgentCommunication.Desktop.Controls"
+             x:Class="AgentCommunication.Desktop.App"
+             Name="AgentCommunication"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <MergeResourceInclude Source="/Styles/Colors.axaml" />
+        <MergeResourceInclude Source="/Styles/Icons.axaml" />
+        <MergeResourceInclude Source="/Styles/Controls.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#0a6570" />
+        <ColorPaletteResources x:Key="Dark" Accent="#56bfcc" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="/Styles/Elements.axaml" />
+  </Application.Styles>
+  <Application.DataTemplates>
+    <controls:ScreenTemplate DataType="login:LoginViewModel">
+      <login:LoginView />
+    </controls:ScreenTemplate>
+    <controls:ScreenTemplate DataType="login:ConnectingStepViewModel">
+      <login:ConnectingStepView />
+    </controls:ScreenTemplate>
+    <controls:ScreenTemplate DataType="login:FailedStepViewModel">
+      <login:FailedStepView />
+    </controls:ScreenTemplate>
+    <controls:ScreenTemplate DataType="keys:KeyStepViewModel">
+      <keys:KeyStepView />
+    </controls:ScreenTemplate>
+    <controls:ScreenTemplate DataType="qr:QrStepViewModel">
+      <qr:QrStepView />
+    </controls:ScreenTemplate>
+    <controls:ScreenTemplate DataType="answers:AnswerStepViewModel">
+      <answers:AnswerStepView />
+    </controls:ScreenTemplate>
+    <controls:ScreenTemplate DataType="shell:UnavailableViewModel">
+      <shell:UnavailableView />
+    </controls:ScreenTemplate>
+    <controls:ScreenTemplate DataType="workspace:WorkspaceViewModel">
+      <workspace:WorkspaceView />
+    </controls:ScreenTemplate>
+    <controls:ScreenTemplate DataType="workspace:EmptyPageViewModel">
+      <workspace:EmptyPageView />
+    </controls:ScreenTemplate>
+    <controls:ScreenTemplate DataType="details:ProjectPageViewModel">
+      <details:ProjectPageView />
+    </controls:ScreenTemplate>
+    <controls:ScreenTemplate DataType="groups:GroupPageViewModel">
+      <groups:GroupPageView />
+    </controls:ScreenTemplate>
+    <controls:ScreenTemplate DataType="create:NewProjectViewModel">
+      <create:NewProjectView />
+    </controls:ScreenTemplate>
+    <controls:ScreenTemplate DataType="account:AccountPageViewModel">
+      <account:AccountPageView />
+    </controls:ScreenTemplate>
+  </Application.DataTemplates>
+</Application>

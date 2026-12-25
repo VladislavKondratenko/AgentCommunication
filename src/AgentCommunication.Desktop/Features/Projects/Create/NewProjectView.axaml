@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Projects.Create"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
+             xmlns:controls="using:AgentCommunication.Desktop.Controls"
+             xmlns:groups="using:AgentCommunication.Desktop.Features.Projects.Groups"
+             x:Class="AgentCommunication.Desktop.Features.Projects.Create.NewProjectView"
+             x:DataType="vm:NewProjectViewModel">
+  <ScrollViewer>
+    <StackPanel MaxWidth="680" Margin="24,16,24,24" Spacing="16">
+      <Border MinHeight="44">
+        <TextBlock Classes="title" VerticalAlignment="Center" Text="{x:Static texts:Texts.NewProjectTitle}" AutomationProperties.HeadingLevel="1" />
+      </Border>
+      <Border Classes="panel">
+        <StackPanel>
+          <Border Classes="row">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+              <Border Classes="avatar">
+                <controls:LineIcon Data="{StaticResource FolderIcon}" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Classes="heading" Text="{Binding RepositoryHeading}" />
+                <TextBlock Classes="hint" Text="{Binding RepositoryDetails}" />
+              </StackPanel>
+              <Panel Grid.Column="2">
+                <Button Classes="primary" Content="{x:Static texts:Texts.PickFolder}" Command="{Binding PickFolderCommand}" IsVisible="{Binding !HasRepository}" />
+                <Button Content="{x:Static texts:Texts.Change}" Command="{Binding PickFolderCommand}" IsVisible="{Binding HasRepository}" />
+              </Panel>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+      <groups:GroupPickerView DataContext="{Binding Picker}" IsVisible="{Binding $parent[vm:NewProjectView].((vm:NewProjectViewModel)DataContext).HasRepository}" />
+      <Border Classes="panel" IsVisible="{Binding HasRepository}">
+        <StackPanel>
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Classes="heading" Text="{x:Static texts:Texts.Hooks}" />
+                <TextBlock Classes="hint" Text="{x:Static texts:Texts.HooksHint}" />
+              </StackPanel>
+              <ToggleButton Grid.Column="1" Theme="{StaticResource SwitchTheme}" IsChecked="{Binding AreHooksWanted}" AutomationProperties.Name="{x:Static texts:Texts.Hooks}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+      <TextBlock Classes="error" Text="{Binding ErrorText}" IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Classes="quiet" Content="{x:Static texts:Texts.Cancel}" Command="{Binding CancelCommand}" />
+        <Button Grid.Column="2" Classes="primary" IsVisible="{Binding HasRepository}" Content="{x:Static texts:Texts.AddProject}" Command="{Binding AddCommand}" />
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,58 @@
+# Повні ворота якості на кожен PR і push у main — ті самі, що локально: tools/gates.sh --full (X15).
+# Тести ще й на Windows і macOS (X19): шифрування сесії, канал і Keychain на кожній системі свої.
+# Образів і розгортання немає (X14).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'nuget.config', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Gates
+        run: sh tools/gates.sh --full
+
+  platforms:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Tests
+        run: dotnet test AgentCommunication.slnx
+
+      - name: Install script
+        shell: bash
+        run: sh tools/install.sh "$RUNNER_TEMP/agentcomm-app"

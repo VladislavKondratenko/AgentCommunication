@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Workspace"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
+             xmlns:controls="using:AgentCommunication.Desktop.Controls"
+             x:Class="AgentCommunication.Desktop.Features.Workspace.WorkspaceView"
+             x:DataType="vm:WorkspaceViewModel">
+  <Grid ColumnDefinitions="232,*">
+    <Border Background="{DynamicResource SideBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="12,16,12,12">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <TextBlock Classes="hint" FontWeight="Medium" Margin="8,0,8,6" Text="{x:Static texts:Texts.Projects}" AutomationProperties.HeadingLevel="2" />
+        <ScrollViewer Grid.Row="1">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="hint" Margin="8,0" Text="{x:Static texts:Texts.NoProjects}" IsVisible="{Binding !HasProjects}" />
+            <ItemsControl ItemsSource="{Binding Projects}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="2" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ProjectLinkViewModel">
+                  <Button Classes="nav" Classes.current="{Binding IsCurrent}" Command="{Binding OpenCommand}"
+                          AutomationProperties.Name="{Binding AccessibleName}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                      <Border Classes="avatar">
+                        <TextBlock Text="{Binding Initial}" />
+                      </Border>
+                      <StackPanel Grid.Column="1">
+                        <TextBlock Classes="heading" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                        <TextBlock Classes="hint" Classes.warning="{Binding IsWarning}" Text="{Binding Details}" />
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Classes="nav" Classes.current="{Binding IsNewProjectCurrent}" IsVisible="{Binding CanOpenNewProject}"
+                    Command="{Binding OpenNewProjectCommand}" AutomationProperties.Name="{x:Static texts:Texts.AddProject}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <Border Classes="avatar plain">
+                  <controls:LineIcon Data="{StaticResource PlusIcon}" />
+                </Border>
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Static texts:Texts.AddProject}" />
+              </Grid>
+            </Button>
+          </StackPanel>
+        </ScrollViewer>
+        <Button Grid.Row="2" Classes="nav" Classes.current="{Binding IsAccountCurrent}" Command="{Binding OpenAccountCommand}"
+                AutomationProperties.Name="Telegram">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Border Classes="avatar">
+              <controls:LineIcon Data="{StaticResource ChatIcon}" />
+            </Border>
+            <StackPanel Grid.Column="1">
+              <TextBlock Classes="heading" Text="Telegram" />
+              <TextBlock Classes="hint" Classes.warning="{Binding IsDisconnected}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                         Text="{Binding AccountDetails}" />
+            </StackPanel>
+          </Grid>
+        </Button>
+      </Grid>
+    </Border>
+    <ContentControl Grid.Column="1" Content="{Binding Page}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+  </Grid>
+</UserControl>

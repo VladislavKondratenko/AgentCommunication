@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Something went wrong. Try again.</value>
+  </data>
+  <data name="ActionCancelled" xml:space="preserve">
+    <value>The action was cancelled.</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="TryAgain" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="ShowSecret" xml:space="preserve">
+    <value>Show what you typed</value>
+  </data>
+  <data name="KeyTitle" xml:space="preserve">
+    <value>Telegram key</value>
+  </data>
+  <data name="KeyHint" xml:space="preserve">
+    <value>You need it once, and it stays on this computer.</value>
+  </data>
+  <data name="KeyGet" xml:space="preserve">
+    <value>Get a key</value>
+  </data>
+  <data name="KeyHashPlaceholder" xml:space="preserve">
+    <value>32 characters</value>
+  </data>
+  <data name="KeyHelp" xml:space="preserve">
+    <value>What to do on that page</value>
+  </data>
+  <data name="KeyHelpSignIn" xml:space="preserve">
+    <value>1. Sign in with your phone number.</value>
+  </data>
+  <data name="KeyHelpOpenTools" xml:space="preserve">
+    <value>2. Open “API development tools”.</value>
+  </data>
+  <data name="KeyHelpAppTitle" xml:space="preserve">
+    <value>3. App title:</value>
+  </data>
+  <data name="KeyHelpShortName" xml:space="preserve">
+    <value>4. Short name:</value>
+  </data>
+  <data name="KeyHelpCreate" xml:space="preserve">
+    <value>5. Create the app, then copy api_id and api_hash.</value>
+  </data>
+  <data name="KeyCopyAppTitle" xml:space="preserve">
+    <value>Copy the app title</value>
+  </data>
+  <data name="KeyCopyShortName" xml:space="preserve">
+    <value>Copy the short name</value>
+  </data>
+  <data name="KeyCopied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="KeyInvalidId" xml:space="preserve">
+    <value>api_id is a number from the Telegram page.</value>
+  </data>
+  <data name="KeyInvalidHash" xml:space="preserve">
+    <value>api_hash is 32 characters: digits and letters a to f.</value>
+  </data>
+  <data name="KeyLinkError" xml:space="preserve">
+    <value>The browser didn't open. Go to my.telegram.org/apps yourself.</value>
+  </data>
+  <data name="QrTitle" xml:space="preserve">
+    <value>Scan the code with your phone</value>
+  </data>
+  <data name="QrPathSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="QrPathDevices" xml:space="preserve">
+    <value>Devices</value>
+  </data>
+  <data name="QrPathLink" xml:space="preserve">
+    <value>Link Desktop Device</value>
+  </data>
+  <data name="QrHint" xml:space="preserve">
+    <value>The code refreshes by itself</value>
+  </data>
+  <data name="QrName" xml:space="preserve">
+    <value>QR code for signing in to Telegram</value>
+  </data>
+  <data name="QrUsePhone" xml:space="preserve">
+    <value>Use phone number</value>
+  </data>
+  <data name="PhoneTitle" xml:space="preserve">
+    <value>Sign in with a phone number</value>
+  </data>
+  <data name="PhoneHint" xml:space="preserve">
+    <value>Telegram will send a code to the app or by SMS.</value>
+  </data>
+  <data name="PhoneLabel" xml:space="preserve">
+    <value>Phone number</value>
+  </data>
+  <data name="PhoneInvalid" xml:space="preserve">
+    <value>Enter the number with its country code, like +380…</value>
+  </data>
+  <data name="CodeTitle" xml:space="preserve">
+    <value>Code from Telegram</value>
+  </data>
+  <data name="CodeHint" xml:space="preserve">
+    <value>It was sent to your Telegram app or by SMS.</value>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="CodeInvalid" xml:space="preserve">
+    <value>Enter the code from the message.</value>
+  </data>
+  <data name="PasswordTitle" xml:space="preserve">
+    <value>Two-step verification password</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>The one you set in Telegram. We don't store it.</value>
+  </data>
+  <data name="PasswordLabel" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="PasswordInvalid" xml:space="preserve">
+    <value>Enter the password.</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="ConnectingTitle" xml:space="preserve">
+    <value>Connecting to Telegram</value>
+  </data>
+  <data name="ConnectingHint" xml:space="preserve">
+    <value>This usually takes a few seconds.</value>
+  </data>
+  <data name="FailedTitle" xml:space="preserve">
+    <value>Couldn't connect</value>
+  </data>
+  <data name="FailedRestart" xml:space="preserve">
+    <value>Sign in again</value>
+  </data>
+  <data name="OtherKey" xml:space="preserve">
+    <value>Another key</value>
+  </data>
+  <data name="FailedHint" xml:space="preserve">
+    <value>If it's a network problem, the connection will come back by itself.</value>
+  </data>
+  <data name="UnavailableTitle" xml:space="preserve">
+    <value>The background process isn't responding</value>
+  </data>
+  <data name="Projects" xml:space="preserve">
+    <value>Projects</value>
+  </data>
+  <data name="NoProjects" xml:space="preserve">
+    <value>None yet</value>
+  </data>
+  <data name="AddProject" xml:space="preserve">
+    <value>Add project</value>
+  </data>
+  <data name="Reconnecting" xml:space="preserve">
+    <value>Connecting…</value>
+  </data>
+  <data name="Disconnected" xml:space="preserve">
+    <value>No connection</value>
+  </data>
+  <data name="CurrentPage" xml:space="preserve">
+    <value>Current page</value>
+  </data>
+  <data name="EmptyTitle" xml:space="preserve">
+    <value>Add your first project</value>
+  </data>
+  <data name="EmptyHint" xml:space="preserve">
+    <value>A repository and the group where its agents coordinate.</value>
+  </data>
+  <data name="NewProjectTitle" xml:space="preserve">
+    <value>New project</value>
+  </data>
+  <data name="Repository" xml:space="preserve">
+    <value>Repository</value>
+  </data>
+  <data name="RepositoryHint" xml:space="preserve">
+    <value>A folder on this computer</value>
+  </data>
+  <data name="PickFolder" xml:space="preserve">
+    <value>Choose folder</value>
+  </data>
+  <data name="PickFolderTitle" xml:space="preserve">
+    <value>Repository folder</value>
+  </data>
+  <data name="GroupPageTitle" xml:space="preserve">
+    <value>Group for {0}</value>
+  </data>
+  <data name="GroupPickerTitle" xml:space="preserve">
+    <value>Telegram group</value>
+  </data>
+  <data name="GroupPickerHint" xml:space="preserve">
+    <value>Only you see this list. Agents get access only to the group you choose.</value>
+  </data>
+  <data name="GroupSearch" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="GroupSearchName" xml:space="preserve">
+    <value>Search for a group</value>
+  </data>
+  <data name="GroupSuggested" xml:space="preserve">
+    <value>Similar name</value>
+  </data>
+  <data name="GroupsEmpty" xml:space="preserve">
+    <value>No such group. Create it in Telegram.</value>
+  </data>
+  <data name="GroupsLoading" xml:space="preserve">
+    <value>Loading groups…</value>
+  </data>
+  <data name="GroupNotSupergroup" xml:space="preserve">
+    <value>Basic group: a supergroup is required</value>
+  </data>
+  <data name="GroupUpgradeNote" xml:space="preserve">
+    <value>To turn it into a supergroup, make the chat history visible to new members in its settings.</value>
+  </data>
+  <data name="MemberCountOne" xml:space="preserve">
+    <value>{0} member</value>
+  </data>
+  <data name="MemberCountFew" xml:space="preserve">
+    <value>{0} members</value>
+  </data>
+  <data name="MemberCountMany" xml:space="preserve">
+    <value>{0} members</value>
+  </data>
+  <data name="StateWorking" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="StateNearLimit" xml:space="preserve">
+    <value>Near limit</value>
+  </data>
+  <data name="StateLimitReached" xml:space="preserve">
+    <value>Limit reached</value>
+  </data>
+  <data name="StatePaused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="NoteNearLimit" xml:space="preserve">
+    <value>After the limit, agents keep working but stop writing to the group.</value>
+  </data>
+  <data name="NoteLimitReached" xml:space="preserve">
+    <value>Agents keep working but won't write to the group until midnight.</value>
+  </data>
+  <data name="NotePaused" xml:space="preserve">
+    <value>Agents keep working but don't write to the group.</value>
+  </data>
+  <data name="SentToday" xml:space="preserve">
+    <value>Messages today</value>
+  </data>
+  <data name="OfCapacity" xml:space="preserve">
+    <value>of {0}</value>
+  </data>
+  <data name="UsageShort" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="LeftToday" xml:space="preserve">
+    <value>{0} left, resets at midnight</value>
+  </data>
+  <data name="AddExtra" xml:space="preserve">
+    <value>Add 10</value>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="DailyLimit" xml:space="preserve">
+    <value>Daily limit</value>
+  </data>
+  <data name="DailyLimitHint" xml:space="preserve">
+    <value>Shared by all your agents</value>
+  </data>
+  <data name="Less" xml:space="preserve">
+    <value>Less</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="PauseHint" xml:space="preserve">
+    <value>Stops only messages to the group</value>
+  </data>
+  <data name="Hooks" xml:space="preserve">
+    <value>Connect Claude Code agents</value>
+  </data>
+  <data name="HooksHint" xml:space="preserve">
+    <value>Agents will tell the group about their work</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="RemoveProject" xml:space="preserve">
+    <value>Remove project</value>
+  </data>
+  <data name="RemoveConfirmTitle" xml:space="preserve">
+    <value>Remove {0}?</value>
+  </data>
+  <data name="RemoveConfirmText" xml:space="preserve">
+    <value>Agents will lose access to the group “{0}”. The repository and the group itself stay.</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="AccountHint" xml:space="preserve">
+    <value>Agents write from this account</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="SignOutConfirmTitle" xml:space="preserve">
+    <value>Sign out of Telegram?</value>
+  </data>
+  <data name="SignOutConfirmText" xml:space="preserve">
+    <value>Agents keep working but won't write to groups until you sign in again.</value>
+  </data>
+  <data name="Key" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="ReplaceKey" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="ReplaceKeyConfirmTitle" xml:space="preserve">
+    <value>Replace the key?</value>
+  </data>
+  <data name="ReplaceKeyConfirmText" xml:space="preserve">
+    <value>You'll need to sign in to Telegram again. Until then, agents keep working but won't write to groups.</value>
+  </data>
+  <data name="PauseForAll" xml:space="preserve">
+    <value>Pause all projects</value>
+  </data>
+  <data name="PauseForAllHint" xml:space="preserve">
+    <value>Agents keep working but don't write to groups</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="LanguageHint" xml:space="preserve">
+    <value>For this window and the commands</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Same as system</value>
+  </data>
+</root>

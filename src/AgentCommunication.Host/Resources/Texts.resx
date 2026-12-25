@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="DailyLimitTooSmall" xml:space="preserve">
+    <value>The daily limit must be at least {0}.</value>
+  </data>
+  <data name="GroupAlreadyUsed" xml:space="preserve">
+    <value>This group is already connected to the project {0}.</value>
+  </data>
+  <data name="GroupNotConnected" xml:space="preserve">
+    <value>This group does not belong to any connected project.</value>
+  </data>
+  <data name="GroupNotFound" xml:space="preserve">
+    <value>The selected group is not among your Telegram groups.</value>
+  </data>
+  <data name="GroupNotSupergroup" xml:space="preserve">
+    <value>A supergroup is required: in the group settings, make chat history visible to new members.</value>
+  </data>
+  <data name="LimitReached" xml:space="preserve">
+    <value>The daily limit for {0} has been reached: {1}. It resets at midnight.</value>
+  </data>
+  <data name="ProjectAlreadyAdded" xml:space="preserve">
+    <value>The project {0} has already been added.</value>
+  </data>
+  <data name="ProjectNotConnected" xml:space="preserve">
+    <value>The project {0} is not connected.</value>
+  </data>
+  <data name="ProjectPaused" xml:space="preserve">
+    <value>The project {0} is paused. A person can resume it in the app window.</value>
+  </data>
+  <data name="ProjectsFileBroken" xml:space="preserve">
+    <value>The project settings file is damaged: {0}. Fix it, or delete it and add the projects again.</value>
+  </data>
+  <data name="RepositoryNotFound" xml:space="preserve">
+    <value>The folder {0} is not a git repository whose origin leads to GitHub, such as https://github.com/owner/repo or git@github.com:owner/repo.</value>
+  </data>
+  <data name="GitIndexUnreadable" xml:space="preserve">
+    <value>Could not check whether git tracks the Claude Code settings: {0} is unreadable.</value>
+  </data>
+  <data name="GitFormatUnsupported" xml:space="preserve">
+    <value>Could not check whether git tracks {0}, so the app did not change it: the repository uses a split or sparse index, or SHA-256 objects. To remove the hooks, delete them from the file by hand.</value>
+  </data>
+  <data name="GitFolderForeign" xml:space="preserve">
+    <value>{0} is a link or does not belong to this repository, so the app cannot make git ignore the hooks file and did not install the hooks.</value>
+  </data>
+  <data name="HookSettingsBusy" xml:space="preserve">
+    <value>Another program keeps changing {0}. Try again in a minute.</value>
+  </data>
+  <data name="HookProgramNotFound" xml:space="preserve">
+    <value>The command program for hooks was not found: {0}. Reinstall the app.</value>
+  </data>
+  <data name="HookSettingsBroken" xml:space="preserve">
+    <value>The Claude Code settings file is damaged: {0}. Fix it and try again: the app did not change it.</value>
+  </data>
+  <data name="HookSettingsLinked" xml:space="preserve">
+    <value>{0} or its folder is a symbolic link. The app does not write hooks through links.</value>
+  </data>
+  <data name="HookSettingsTracked" xml:space="preserve">
+    <value>Git tracks {0}, so the change would reach your teammates. Untrack the file (git rm --cached) and try again.</value>
+  </data>
+  <data name="Claims_ClaimNotFound" xml:space="preserve">
+    <value>There is no active claim {0} in the group.</value>
+  </data>
+  <data name="Claims_NotConnected" xml:space="preserve">
+    <value>Telegram is not connected. A person can sign in in the app window.</value>
+  </data>
+  <data name="Claims_ConnectionFailed" xml:space="preserve">
+    <value>There is no connection to Telegram right now. The reason is shown in the app window.</value>
+  </data>
+  <data name="Claims_HistoryNotRead" xml:space="preserve">
+    <value>The group history has not been read yet, so the claims are unknown. Try again in a few seconds.</value>
+  </data>
+  <data name="Claims_ReplyIsClaim" xml:space="preserve">
+    <value>This text is a claim. Submit it with the claim command: a reply is not registered as a claim of this chat.</value>
+  </data>
+  <data name="Claims_ReplyIsClosing" xml:space="preserve">
+    <value>This text closes a claim. Use the close command, or write the reply in other words.</value>
+  </data>
+  <data name="Claims_StillConnecting" xml:space="preserve">
+    <value>Telegram is still connecting. Try again in a few seconds.</value>
+  </data>
+  <data name="Claims_OwnedByOtherUser" xml:space="preserve">
+    <value>Claim {0} was submitted by another developer: only they can close it.</value>
+  </data>
+  <data name="Claims_StateBroken" xml:space="preserve">
+    <value>The state file is damaged: {0}. Delete it: active claims will be read from the group again, but unread messages will be lost.</value>
+  </data>
+  <data name="Delivery_ProjectNotFound" xml:space="preserve">
+    <value>The folder {0} does not belong to a connected project.</value>
+  </data>
+</root>

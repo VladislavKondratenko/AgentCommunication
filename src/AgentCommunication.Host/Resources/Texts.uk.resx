@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="DailyLimitTooSmall" xml:space="preserve">
+    <value>Ліміт на добу має бути не менший за {0}.</value>
+  </data>
+  <data name="GroupAlreadyUsed" xml:space="preserve">
+    <value>Цю групу вже підключено до проєкту {0}.</value>
+  </data>
+  <data name="GroupNotConnected" xml:space="preserve">
+    <value>Цієї групи немає серед підключених проєктів.</value>
+  </data>
+  <data name="GroupNotFound" xml:space="preserve">
+    <value>Обраної групи немає серед ваших груп у Telegram.</value>
+  </data>
+  <data name="GroupNotSupergroup" xml:space="preserve">
+    <value>Потрібна супергрупа: відкрийте в налаштуваннях групи історію чату для нових учасників.</value>
+  </data>
+  <data name="LimitReached" xml:space="preserve">
+    <value>Ліміт на добу для {0} вичерпано: {1}. Він обнулиться опівночі.</value>
+  </data>
+  <data name="ProjectAlreadyAdded" xml:space="preserve">
+    <value>Проєкт {0} уже додано.</value>
+  </data>
+  <data name="ProjectNotConnected" xml:space="preserve">
+    <value>Проєкт {0} не підключено.</value>
+  </data>
+  <data name="ProjectPaused" xml:space="preserve">
+    <value>Проєкт {0} на паузі. Зняти її може людина у вікні утиліти.</value>
+  </data>
+  <data name="ProjectsFileBroken" xml:space="preserve">
+    <value>Файл налаштувань проєктів пошкоджено: {0}. Виправте його або видаліть і додайте проєкти знову.</value>
+  </data>
+  <data name="RepositoryNotFound" xml:space="preserve">
+    <value>Тека {0} не є git-репозиторієм, чий origin веде на GitHub, наприклад https://github.com/owner/repo або git@github.com:owner/repo.</value>
+  </data>
+  <data name="GitIndexUnreadable" xml:space="preserve">
+    <value>Не вдалося перевірити, чи відстежує git налаштування Claude Code: {0} не читається.</value>
+  </data>
+  <data name="GitFormatUnsupported" xml:space="preserve">
+    <value>Не вдалося перевірити, чи відстежує git файл {0}, тож утиліта його не змінила: репозиторій має розділений чи розріджений індекс або об'єкти SHA-256. Щоб прибрати хуки, видаліть їх із файлу вручну.</value>
+  </data>
+  <data name="GitFolderForeign" xml:space="preserve">
+    <value>{0} — посилання або не належить цьому репозиторію, тож утиліта не може приховати файл хуків від git і хуків не поставила.</value>
+  </data>
+  <data name="HookSettingsBusy" xml:space="preserve">
+    <value>Інша програма весь час змінює {0}. Спробуйте ще раз за хвилину.</value>
+  </data>
+  <data name="HookProgramNotFound" xml:space="preserve">
+    <value>Не знайдено програму команд для хуків: {0}. Встановіть утиліту заново.</value>
+  </data>
+  <data name="HookSettingsBroken" xml:space="preserve">
+    <value>Файл налаштувань Claude Code пошкоджено: {0}. Виправте його й спробуйте ще раз: утиліта його не змінила.</value>
+  </data>
+  <data name="HookSettingsLinked" xml:space="preserve">
+    <value>{0} або його тека — символьне посилання. Через посилання утиліта хуків не записує.</value>
+  </data>
+  <data name="HookSettingsTracked" xml:space="preserve">
+    <value>Git відстежує {0}, тож зміна потрапила б до колег. Приберіть файл з-під git (git rm --cached) і спробуйте ще раз.</value>
+  </data>
+  <data name="Claims_ClaimNotFound" xml:space="preserve">
+    <value>Активної заявки {0} у групі немає.</value>
+  </data>
+  <data name="Claims_NotConnected" xml:space="preserve">
+    <value>Telegram не підключено. Увійти може людина у вікні утиліти.</value>
+  </data>
+  <data name="Claims_ConnectionFailed" xml:space="preserve">
+    <value>Зараз немає зв'язку з Telegram. Причину показано у вікні утиліти.</value>
+  </data>
+  <data name="Claims_HistoryNotRead" xml:space="preserve">
+    <value>Історію групи ще не прочитано, тож заявки невідомі. Спробуйте за кілька секунд.</value>
+  </data>
+  <data name="Claims_ReplyIsClaim" xml:space="preserve">
+    <value>Цей текст — заявка. Подайте її командою claim: відповідь не запишеться як заявка цього чату.</value>
+  </data>
+  <data name="Claims_ReplyIsClosing" xml:space="preserve">
+    <value>Цей текст закриває заявку. Скористайтеся командою close або сформулюйте відповідь інакше.</value>
+  </data>
+  <data name="Claims_StillConnecting" xml:space="preserve">
+    <value>Telegram ще з'єднується. Спробуйте за кілька секунд.</value>
+  </data>
+  <data name="Claims_OwnedByOtherUser" xml:space="preserve">
+    <value>Заявку {0} подав інший розробник: закрити її може лише він.</value>
+  </data>
+  <data name="Claims_StateBroken" xml:space="preserve">
+    <value>Файл стану пошкоджено: {0}. Видаліть його: активні заявки знову прочитаються з групи, але непрочитані повідомлення буде втрачено.</value>
+  </data>
+  <data name="Delivery_ProjectNotFound" xml:space="preserve">
+    <value>Тека {0} не належить жодному підключеному проєкту.</value>
+  </data>
+</root>

@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Login.ApiKeys"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
+             xmlns:controls="using:AgentCommunication.Desktop.Controls"
+             xmlns:languages="using:AgentCommunication.Desktop.Features.Shared.Languages"
+             x:Class="AgentCommunication.Desktop.Features.Login.ApiKeys.KeyStepView"
+             x:DataType="vm:KeyStepViewModel">
+  <Border Classes="panel wizard">
+    <StackPanel>
+      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6" Margin="0,0,0,20" AutomationProperties.AccessibilityView="Raw">
+        <Border Grid.Column="0" Classes="step done" />
+        <Border Grid.Column="1" Classes="step" />
+        <Border Grid.Column="2" Classes="step" />
+      </Grid>
+      <TextBlock Classes="title" Text="{x:Static texts:Texts.KeyTitle}" />
+      <TextBlock Classes="hint" Margin="0,4,0,0" Text="{x:Static texts:Texts.KeyHint}" />
+      <StackPanel Margin="0,20,0,24" Spacing="16">
+        <Button Classes="tile" Command="{Binding OpenKeyPageCommand}" AutomationProperties.Name="{x:Static texts:Texts.KeyGet}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <controls:LineIcon Data="{StaticResource KeyIcon}" />
+            <StackPanel Grid.Column="1">
+              <TextBlock Classes="heading" Text="{x:Static texts:Texts.KeyGet}" />
+              <TextBlock Classes="hint" FontWeight="Normal" Text="my.telegram.org" />
+            </StackPanel>
+            <controls:LineIcon Grid.Column="2" Data="{StaticResource OpenOutsideIcon}" />
+          </Grid>
+        </Button>
+        <StackPanel Spacing="6">
+          <TextBlock x:Name="ApiIdLabel" Classes="label" Text="api_id" />
+          <TextBox x:Name="ApiIdBox" Text="{Binding ApiId}" PlaceholderText="1234567" MaxLength="12"
+                   AutomationProperties.LabeledBy="{Binding #ApiIdLabel}" />
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <TextBlock x:Name="ApiHashLabel" Classes="label" Text="api_hash" />
+          <TextBox x:Name="ApiHashBox" Text="{Binding ApiHash}" PasswordChar="•" PlaceholderText="{x:Static texts:Texts.KeyHashPlaceholder}" MaxLength="64"
+                   AutomationProperties.LabeledBy="{Binding #ApiHashLabel}">
+            <TextBox.InnerRightContent>
+              <ToggleButton Theme="{StaticResource RevealTheme}" AutomationProperties.Name="{x:Static texts:Texts.ShowSecret}"
+                            IsVisible="True" IsChecked="{Binding #ApiHashBox.RevealPassword}" />
+            </TextBox.InnerRightContent>
+          </TextBox>
+        </StackPanel>
+        <TextBlock Classes="error" Text="{Binding ErrorText}" IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel Spacing="8">
+          <ToggleButton Theme="{StaticResource DisclosureTheme}" Content="{x:Static texts:Texts.KeyHelp}" IsChecked="{Binding IsHelpOpen}" />
+          <StackPanel Margin="18,0,0,0" Spacing="4" IsVisible="{Binding IsHelpOpen}">
+            <TextBlock Classes="hint" Text="{x:Static texts:Texts.KeyHelpSignIn}" />
+            <TextBlock Classes="hint" Text="{x:Static texts:Texts.KeyHelpOpenTools}" />
+            <StackPanel Orientation="Horizontal" Spacing="4" DataContext="{Binding AppTitle}">
+              <TextBlock Classes="hint" VerticalAlignment="Center" Text="{x:Static texts:Texts.KeyHelpAppTitle}" />
+              <TextBlock Classes="value" VerticalAlignment="Center" Text="{Binding Value}" />
+              <Button Classes="icon" Command="{Binding CopyCommand}" AutomationProperties.Name="{x:Static texts:Texts.KeyCopyAppTitle}" ToolTip.Tip="{x:Static texts:Texts.KeyCopyAppTitle}">
+                <Panel>
+                  <controls:LineIcon Width="16" Height="16" Data="{StaticResource CopyIcon}" IsVisible="{Binding !IsCopied}" />
+                  <controls:LineIcon Width="16" Height="16" Data="{StaticResource CheckIcon}" IsVisible="{Binding IsCopied}" />
+                </Panel>
+              </Button>
+              <TextBlock Classes="hint" VerticalAlignment="Center" Text="{x:Static texts:Texts.KeyCopied}" IsVisible="{Binding IsCopied}"
+                         AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4" DataContext="{Binding ShortName}">
+              <TextBlock Classes="hint" VerticalAlignment="Center" Text="{x:Static texts:Texts.KeyHelpShortName}" />
+              <TextBlock Classes="value" VerticalAlignment="Center" Text="{Binding Value}" />
+              <Button Classes="icon" Command="{Binding CopyCommand}" AutomationProperties.Name="{x:Static texts:Texts.KeyCopyShortName}" ToolTip.Tip="{x:Static texts:Texts.KeyCopyShortName}">
+                <Panel>
+                  <controls:LineIcon Width="16" Height="16" Data="{StaticResource CopyIcon}" IsVisible="{Binding !IsCopied}" />
+                  <controls:LineIcon Width="16" Height="16" Data="{StaticResource CheckIcon}" IsVisible="{Binding IsCopied}" />
+                </Panel>
+              </Button>
+              <TextBlock Classes="hint" VerticalAlignment="Center" Text="{x:Static texts:Texts.KeyCopied}" IsVisible="{Binding IsCopied}"
+                         AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <TextBlock Classes="hint" Text="{x:Static texts:Texts.KeyHelpCreate}" />
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+        <Button Classes="quiet edge-left" Content="{x:Static texts:Texts.Back}" Command="{Binding ReturnCommand}" IsVisible="{Binding CanReturn}" />
+        <languages:LanguagePicker Grid.Column="1" Classes="quiet" DataContext="{Binding LanguagePicker}" />
+        <Button Grid.Column="3" Classes="primary" MinWidth="112" IsDefault="True" Content="{x:Static texts:Texts.Next}" Command="{Binding SubmitCommand}" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -1,0 +1,53 @@
+using System.Globalization;
+using System.Resources;
+
+namespace AgentCommunication.Host.Resources;
+
+/// <summary>
+/// Тексти для людини мовою CurrentUICulture (X27). Назва властивості — ключ у Texts.resx і Texts.uk.resx; підстановки
+/// вставляє Format.
+/// </summary>
+internal static class Texts
+{
+    private static readonly ResourceManager Manager = new(typeof(Texts));
+
+    public static string Claims_ClaimNotFound => GetText(nameof(Claims_ClaimNotFound));
+    public static string Claims_ConnectionFailed => GetText(nameof(Claims_ConnectionFailed));
+    public static string Claims_HistoryNotRead => GetText(nameof(Claims_HistoryNotRead));
+    public static string Claims_NotConnected => GetText(nameof(Claims_NotConnected));
+    public static string Claims_OwnedByOtherUser => GetText(nameof(Claims_OwnedByOtherUser));
+    public static string Claims_ReplyIsClaim => GetText(nameof(Claims_ReplyIsClaim));
+    public static string Claims_ReplyIsClosing => GetText(nameof(Claims_ReplyIsClosing));
+    public static string Claims_StateBroken => GetText(nameof(Claims_StateBroken));
+    public static string Claims_StillConnecting => GetText(nameof(Claims_StillConnecting));
+    public static string Delivery_ProjectNotFound => GetText(nameof(Delivery_ProjectNotFound));
+    public static string DailyLimitTooSmall => GetText(nameof(DailyLimitTooSmall));
+    public static string GroupAlreadyUsed => GetText(nameof(GroupAlreadyUsed));
+    public static string GroupNotConnected => GetText(nameof(GroupNotConnected));
+    public static string GroupNotFound => GetText(nameof(GroupNotFound));
+    public static string GroupNotSupergroup => GetText(nameof(GroupNotSupergroup));
+    public static string LimitReached => GetText(nameof(LimitReached));
+    public static string ProjectAlreadyAdded => GetText(nameof(ProjectAlreadyAdded));
+    public static string ProjectNotConnected => GetText(nameof(ProjectNotConnected));
+    public static string ProjectPaused => GetText(nameof(ProjectPaused));
+    public static string ProjectsFileBroken => GetText(nameof(ProjectsFileBroken));
+    public static string RepositoryNotFound => GetText(nameof(RepositoryNotFound));
+    public static string GitFolderForeign => GetText(nameof(GitFolderForeign));
+    public static string GitFormatUnsupported => GetText(nameof(GitFormatUnsupported));
+    public static string GitIndexUnreadable => GetText(nameof(GitIndexUnreadable));
+    public static string HookProgramNotFound => GetText(nameof(HookProgramNotFound));
+    public static string HookSettingsBroken => GetText(nameof(HookSettingsBroken));
+    public static string HookSettingsBusy => GetText(nameof(HookSettingsBusy));
+    public static string HookSettingsLinked => GetText(nameof(HookSettingsLinked));
+    public static string HookSettingsTracked => GetText(nameof(HookSettingsTracked));
+
+    public static string Format(string template, params ReadOnlySpan<object?> values)
+    {
+        return string.Format(CultureInfo.InvariantCulture, template, values);
+    }
+
+    private static string GetText(string key)
+    {
+        return Manager.GetString(key) ?? throw new MissingManifestResourceException(key);
+    }
+}

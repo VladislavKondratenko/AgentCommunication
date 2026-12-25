@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RequestNotRecognized" xml:space="preserve">
+    <value>Фоновий процес не розпізнав запиту.</value>
+  </data>
+  <data name="RequestPayloadInvalid" xml:space="preserve">
+    <value>Фоновий процес не розпізнав параметрів запиту.</value>
+  </data>
+  <data name="RequestTooLarge" xml:space="preserve">
+    <value>Запит завеликий для фонового процесу.</value>
+  </data>
+  <data name="MethodUnknown" xml:space="preserve">
+    <value>Фоновий процес не знає такої дії.</value>
+  </data>
+  <data name="InternalError" xml:space="preserve">
+    <value>Внутрішня помилка фонового процесу.</value>
+  </data>
+  <data name="HostFileMissing" xml:space="preserve">
+    <value>Не знайдено фоновий процес: {0}</value>
+  </data>
+  <data name="HostStartFailed" xml:space="preserve">
+    <value>Не вдалося запустити фоновий процес (код {0}).</value>
+  </data>
+  <data name="HostNotResponding" xml:space="preserve">
+    <value>Фоновий процес не відповів після запуску.</value>
+  </data>
+  <data name="ChannelUnavailable" xml:space="preserve">
+    <value>Канал фонового процесу недоступний. Спробуйте ще раз.</value>
+  </data>
+  <data name="ChannelAccessDenied" xml:space="preserve">
+    <value>Фоновий процес запущено від імені адміністратора або іншого користувача, тож доступу до нього немає. Завершіть AgentCommunication.Host і спробуйте ще раз.</value>
+  </data>
+  <data name="ResponseTooLarge" xml:space="preserve">
+    <value>Відповідь фонового процесу завелика.</value>
+  </data>
+  <data name="ResponseNotRecognized" xml:space="preserve">
+    <value>Відповідь фонового процесу не розпізнано: можливо, його версія відрізняється від версії утиліти.</value>
+  </data>
+  <data name="DeliveryUnknown" xml:space="preserve">
+    <value>Зв'язок із фоновим процесом урвався: невідомо, чи дію виконано. Перевірте стан, перш ніж повторювати.</value>
+  </data>
+  <data name="PathNotFull" xml:space="preserve">
+    <value>{0} має бути повним шляхом.</value>
+  </data>
+  <data name="LanguageNotSupported" xml:space="preserve">
+    <value>Такого вибору мови немає.</value>
+  </data>
+</root>

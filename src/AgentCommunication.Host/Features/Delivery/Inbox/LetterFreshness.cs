@@ -1,0 +1,36 @@
+using AgentCommunication.Domain.Messages;
+using AgentCommunication.Host.Features.Claims.History;
+using AgentCommunication.Protocol.Agents;
+
+namespace AgentCommunication.Host.Features.Delivery.Inbox;
+
+/// <summary>Чи відповідає непрочитаний лист тому, що зараз у групі.</summary>
+internal static class LetterFreshness
+{
+    public static bool IsObsolete(Letter letter, MessageBatch batch)
+    {
+        if (letter.GroupId != batch.GroupId)
+        {
+            return false;
+        }
+
+        GroupMessage known = letter.Content.Message;
+        GroupMessage? current = batch.Messages.FirstOrDefault(x => x.Id == known.Id);
+        if (current is null)
+        {
+            // Новіше за прочитану історію — не видалене: сервер міг віддати її трохи застарілою, і задача загубилася б.
+            return batch.Kind is MessageBatchKind.History && batch.Messages.Any(x => x.Id > known.Id);
+        }
+
+        return current != known && MessageVersion.IsOutdated(current, known) is false;
+    }
+
+    /// <summary>Про перетин кожен чат має власний лист: хто свій уже прочитав, вдруге його не отримує.</summary>
+    public static bool IsRenewal(Letter letter, IReadOnlyList<Letter> obsolete)
+    {
+        bool isPersonal = letter.Content.Kind is InboxMessageKind.OverlappingClaim;
+        return obsolete
+            .Where(x => x.Content.Message.Id == letter.Content.Message.Id)
+            .Any(x => isPersonal is false || x.SessionId == letter.SessionId);
+    }
+}

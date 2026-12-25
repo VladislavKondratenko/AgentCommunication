@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Shared.Languages"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
+             xmlns:controls="using:AgentCommunication.Desktop.Controls"
+             x:Class="AgentCommunication.Desktop.Features.Shared.Languages.LanguagePicker"
+             x:DataType="vm:LanguagePickerViewModel">
+  <StackPanel Orientation="Horizontal" Spacing="6">
+    <controls:LineIcon x:Name="Globe" Width="16" Height="16" Foreground="{DynamicResource SoftBrush}" Data="{StaticResource GlobeIcon}" />
+    <ComboBox x:Name="OptionList" ItemsSource="{Binding Options}" SelectedItem="{Binding SelectedOption}"
+              AutomationProperties.Name="{x:Static texts:Texts.Language}">
+      <ComboBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:LanguageOption">
+          <TextBlock Text="{Binding Title}" />
+        </DataTemplate>
+      </ComboBox.ItemTemplate>
+    </ComboBox>
+  </StackPanel>
+</UserControl>

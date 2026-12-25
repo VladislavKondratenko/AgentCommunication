@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentCommunication.Desktop.Features.Login"
+             xmlns:texts="using:AgentCommunication.Desktop.Resources"
+             x:Class="AgentCommunication.Desktop.Features.Login.FailedStepView"
+             x:DataType="vm:FailedStepViewModel">
+  <Border Classes="panel wizard">
+    <StackPanel>
+      <TextBlock Classes="title" Text="{x:Static texts:Texts.FailedTitle}" />
+      <TextBlock Margin="0,4,0,8" LineHeight="20" TextWrapping="Wrap" Text="{Binding ErrorText}" AutomationProperties.LiveSetting="Polite" />
+      <TextBlock Classes="hint" Margin="0,0,0,24" Text="{x:Static texts:Texts.FailedHint}" />
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Classes="quiet edge-left" Content="{x:Static texts:Texts.OtherKey}" Command="{Binding ReplaceKeyCommand}" />
+        <Button Grid.Column="2" Classes="primary" Content="{x:Static texts:Texts.FailedRestart}" Command="{Binding StartAgainCommand}" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>
