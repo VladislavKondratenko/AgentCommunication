@@ -27,6 +27,7 @@ public sealed class RegistrationsTests
 
         Assert.Equal(ConnectionState.NoKey, connection.Status.State);
         Assert.NotNull(provider.GetRequiredService<IGroupDirectory>());
+        Assert.NotNull(provider.GetRequiredService<IGroupConverter>());
         Assert.NotNull(provider.GetRequiredService<IGroupMessenger>());
         Assert.NotNull(provider.GetRequiredService<IGroupFeed>());
     }

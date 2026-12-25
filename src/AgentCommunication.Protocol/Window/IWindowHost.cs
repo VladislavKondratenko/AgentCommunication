@@ -12,6 +12,8 @@ public interface IWindowHost
     public ValueTask SubmitLoginAnswerAsync(LoginAnswer answer, CancellationToken cancellationToken);
     public ValueTask CloseSessionAsync(CancellationToken cancellationToken);
     public ValueTask<IReadOnlyList<GroupSummary>> GetGroupsAsync(CancellationToken cancellationToken);
+    /// <summary>Перетворює звичайну групу на супергрупу й повертає її; зворотної дії немає (X34).</summary>
+    public ValueTask<GroupSummary> ConvertGroupAsync(long groupId, CancellationToken cancellationToken);
     public ValueTask<IReadOnlyList<ProjectSummary>> GetProjectsAsync(CancellationToken cancellationToken);
     public ValueTask<RepositoryInfo> GetRepositoryAsync(string folder, CancellationToken cancellationToken);
     public ValueTask AddProjectAsync(NewProject project, CancellationToken cancellationToken);

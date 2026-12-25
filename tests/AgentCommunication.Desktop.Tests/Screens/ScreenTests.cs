@@ -2,6 +2,7 @@ using AgentCommunication.Desktop.Features.Shared.Dialogs;
 using AgentCommunication.Desktop.Features.Shell;
 using AgentCommunication.Desktop.Resources;
 using AgentCommunication.Desktop.Tests.Mocks;
+using AgentCommunication.Domain.Connection;
 using AgentCommunication.Protocol.Languages;
 using Avalonia;
 using Avalonia.Styling;
@@ -12,6 +13,8 @@ namespace AgentCommunication.Desktop.Tests.Screens;
 
 public sealed class ScreenTests
 {
+    private const string GroupConversionName = "GroupConversionConfirmation";
+
     public static TheoryData<ScreenKind, LanguageChoice, bool> ListScreens()
     {
         TheoryData<ScreenKind, LanguageChoice, bool> screens = [];
@@ -50,11 +53,15 @@ public sealed class ScreenTests
     }
 
     [Theory(DisplayName = "Вікно підтвердження відкривається обома мовами й темами")]
-    [InlineData(LanguageChoice.Ukrainian, false)]
-    [InlineData(LanguageChoice.Ukrainian, true)]
-    [InlineData(LanguageChoice.English, false)]
-    [InlineData(LanguageChoice.English, true)]
-    public async Task OpenConfirmation_ShowsWholeTexts(LanguageChoice language, bool isDark)
+    [InlineData(false, LanguageChoice.Ukrainian, false)]
+    [InlineData(false, LanguageChoice.Ukrainian, true)]
+    [InlineData(false, LanguageChoice.English, false)]
+    [InlineData(false, LanguageChoice.English, true)]
+    [InlineData(true, LanguageChoice.Ukrainian, false)]
+    [InlineData(true, LanguageChoice.Ukrainian, true)]
+    [InlineData(true, LanguageChoice.English, false)]
+    [InlineData(true, LanguageChoice.English, true)]
+    public async Task OpenConfirmation_ShowsWholeTexts(bool isGroupConversion, LanguageChoice language, bool isDark)
     {
         await HeadlessApp.RunAsync(async () =>
         {
@@ -62,21 +69,38 @@ public sealed class ScreenTests
             await desktop.Languages.SelectAsync(language, CancellationToken.None);
             desktop.Languages.Activate();
             SetTheme(isDark);
-            ConfirmationRequest request = new()
-            {
-                Title = Texts.ReplaceKeyConfirmTitle,
-                Text = Texts.ReplaceKeyConfirmText,
-                ActionText = Texts.ReplaceKey,
-            };
+            ConfirmationRequest request = isGroupConversion ? BuildGroupConversionRequest() : BuildKeyRequest();
+            string screenName = isGroupConversion ? GroupConversionName : nameof(ConfirmationWindow);
 
             ConfirmationWindow window = new() { DataContext = request };
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            ScreenShots.Save(window, FormatName(nameof(ConfirmationWindow), language, isDark));
+            ScreenShots.Save(window, FormatName(screenName, language, isDark));
 
             Assert.Empty(TextFit.FindCutTexts(window));
             window.Close();
         });
+    }
+
+    private static ConfirmationRequest BuildKeyRequest()
+    {
+        return new()
+        {
+            Title = Texts.ReplaceKeyConfirmTitle,
+            Text = Texts.ReplaceKeyConfirmText,
+            ActionText = Texts.ReplaceKey,
+        };
+    }
+
+    private static ConfirmationRequest BuildGroupConversionRequest()
+    {
+        GroupSummary group = Samples.Groups.Single(sample => sample.Id == Samples.BasicGroupId);
+        return new()
+        {
+            Title = Texts.FormatGroupConversionConfirmTitle(group.Title),
+            Text = Texts.GroupConversionConfirmText,
+            ActionText = Texts.GroupConvert,
+        };
     }
 
     private static void SetTheme(bool isDark)

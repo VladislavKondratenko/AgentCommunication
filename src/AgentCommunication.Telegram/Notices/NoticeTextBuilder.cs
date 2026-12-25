@@ -23,18 +23,28 @@ internal static class NoticeTextBuilder
             NoticeCode.CodeWrong => Texts.CodeWrong,
             NoticeCode.CodeExpired => Texts.CodeExpired,
             NoticeCode.PasswordWrong => Texts.PasswordWrong,
-            NoticeCode.WriteForbidden => Texts.WriteForbidden,
-            NoticeCode.MessageTooLong => Texts.MessageTooLong,
-            NoticeCode.GroupUnavailable => Texts.GroupUnavailable,
             NoticeCode.TelegramRefused => Texts.TelegramRefused,
             NoticeCode.EmailRequired => Texts.EmailRequired,
             NoticeCode.SessionUnreadable => Texts.SessionUnreadable,
             NoticeCode.SavedLoginUnreadable => Texts.SavedLoginUnreadable,
             NoticeCode.SessionNotClosed => Texts.SessionNotClosed,
-            NoticeCode.NotSupergroup => Texts.NotSupergroup,
             NoticeCode.SessionNotSaved => Texts.SessionNotSaved,
             NoticeCode.SessionNotDeleted => Texts.SessionNotDeleted,
             NoticeCode.StorageFailed => Texts.StorageFailed,
+            _ => FindGroupTemplate(code),
+        };
+    }
+
+    private static string FindGroupTemplate(NoticeCode code)
+    {
+        return code switch
+        {
+            NoticeCode.WriteForbidden => Texts.WriteForbidden,
+            NoticeCode.MessageTooLong => Texts.MessageTooLong,
+            NoticeCode.GroupUnavailable => Texts.GroupUnavailable,
+            NoticeCode.NotSupergroup => Texts.NotSupergroup,
+            NoticeCode.RightsMissing => Texts.RightsMissing,
+            NoticeCode.TooManyGroups => Texts.TooManyGroups,
             _ => Texts.UnexpectedFailure,
         };
     }

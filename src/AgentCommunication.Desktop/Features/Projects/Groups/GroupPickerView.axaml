@@ -52,9 +52,14 @@
         <TextBlock Classes="error" Text="{Binding ErrorText}" />
         <Button Content="{x:Static texts:Texts.TryAgain}" Command="{Binding LoadCommand}" />
       </StackPanel>
-      <Border Classes="note" Margin="12" IsVisible="{Binding IsUpgradeNoteVisible}">
-        <TextBlock Text="{x:Static texts:Texts.GroupUpgradeNote}" />
+      <Border Classes="note" Margin="12" IsVisible="{Binding Conversion.IsOffered}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Text="{Binding Conversion.Note}" AutomationProperties.LiveSetting="Polite" />
+          <Button Grid.Column="1" Classes="note" Content="{x:Static texts:Texts.GroupConvert}" Command="{Binding Conversion.ConvertCommand}" />
+        </Grid>
       </Border>
+      <TextBlock Classes="error" Margin="20,4,20,20" Text="{Binding Conversion.ErrorText}"
+                 IsVisible="{Binding Conversion.ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
   </Border>
 </UserControl>

@@ -82,7 +82,10 @@ internal static class Texts
     public static string GroupsLoading => Get(nameof(GroupsLoading));
     public static string GroupsRefresh => Get(nameof(GroupsRefresh));
     public static string GroupNotSupergroup => Get(nameof(GroupNotSupergroup));
-    public static string GroupUpgradeNote => Get(nameof(GroupUpgradeNote));
+    public static string GroupConversionNote => Get(nameof(GroupConversionNote));
+    public static string GroupConvert => Get(nameof(GroupConvert));
+    public static string GroupConverting => Get(nameof(GroupConverting));
+    public static string GroupConversionConfirmText => Get(nameof(GroupConversionConfirmText));
     public static string StateWorking => Get(nameof(StateWorking));
     public static string StateNearLimit => Get(nameof(StateNearLimit));
     public static string StateLimitReached => Get(nameof(StateLimitReached));
@@ -123,6 +126,7 @@ internal static class Texts
     public static string TrayExit => Get(nameof(TrayExit));
 
     public static string FormatGroupPageTitle(object value) => Format("GroupPageTitle", value);
+    public static string FormatGroupConversionConfirmTitle(object value) => Format("GroupConversionConfirmTitle", value);
     public static string FormatMemberCountOne(object value) => Format("MemberCountOne", value);
     public static string FormatMemberCountFew(object value) => Format("MemberCountFew", value);
     public static string FormatMemberCountMany(object value) => Format("MemberCountMany", value);

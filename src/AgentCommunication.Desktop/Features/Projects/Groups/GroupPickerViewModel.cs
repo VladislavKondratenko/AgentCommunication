@@ -1,3 +1,4 @@
+using AgentCommunication.Desktop.Features.Shared.Dialogs;
 using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Domain.Connection;
 using AgentCommunication.Protocol.Window;
@@ -17,13 +18,15 @@ internal sealed class GroupPickerViewModel : HostScreenViewModel
     private string _query = string.Empty;
     private bool _isLoading;
 
-    public GroupPickerViewModel(IWindowHost host, IHostActionRunner runner, IGroupRowBuilder rowBuilder)
+    public GroupPickerViewModel(
+        IWindowHost host, IHostActionRunner runner, IGroupRowBuilder rowBuilder, IConfirmationDialog confirmationDialog)
         : base(runner)
     {
         _host = host;
         _rowBuilder = rowBuilder;
         LoadCommand = new(LoadAsync);
-        RefreshCommand = new(UpdateListAsync);
+        RefreshCommand = new(RequestUpdateAsync);
+        Conversion = new(host, runner, confirmationDialog, AcceptConvertedAsync);
     }
 
     public event EventHandler? SelectionChanged;
@@ -32,8 +35,8 @@ internal sealed class GroupPickerViewModel : HostScreenViewModel
 
     /// <summary>Група, створена в Telegram уже після відкриття екрана, з'являється лише після оновлення.</summary>
     public AsyncCommand RefreshCommand { get; }
+    public GroupConversionViewModel Conversion { get; }
     public GroupSummary? SelectedSupergroup => _selectedRow is { IsSupergroup: true } row ? row.Group : null;
-    public bool IsUpgradeNoteVisible => _selectedRow is { IsSupergroup: false };
     public bool IsEmpty => IsLoading is false && ErrorText is null && Rows.Count == 0;
 
     public IReadOnlyList<GroupRow> Rows
@@ -94,36 +97,65 @@ internal sealed class GroupPickerViewModel : HostScreenViewModel
 
         IsLoading = true;
         await RunAsync(async token => groups = await _host.GetGroupsAsync(token), cancellationToken);
-        _allRows = _rowBuilder.Build(groups, _repositoryTitle);
-        Rows = FilterRows();
+        SetGroups(groups);
         GroupRow? suggested = _allRows.FirstOrDefault(row => row.IsSuggested);
         UpdateSelection(suggested);
         IsLoading = false;
     }
 
+    private async ValueTask RequestUpdateAsync(CancellationToken cancellationToken)
+    {
+        // Перше завантаження ще триває: його результат і так свіжий. Після перетворення групи список оновиться сам.
+        if (IsLoading is false && Conversion.IsRunning is false)
+        {
+            await UpdateListAsync(cancellationToken);
+        }
+    }
+
     private async ValueTask UpdateListAsync(CancellationToken cancellationToken)
     {
-        // Перше завантаження ще триває: його результат і так свіжий.
-        if (IsLoading)
-        {
-            return;
-        }
-
         IReadOnlyList<GroupSummary> groups = [];
 
         IsLoading = true;
         bool isLoaded = await RunAsync(async token => groups = await _host.GetGroupsAsync(token), cancellationToken);
         if (isLoaded)
         {
-            _allRows = _rowBuilder.Build(groups, _repositoryTitle);
-            Rows = FilterRows();
+            SetGroups(groups);
             GroupRow? kept = _allRows.FirstOrDefault(IsSelectedGroup) ?? _allRows.FirstOrDefault(row => row.IsSuggested);
-            UpdateSelection(kept);
-            // Рядки нові, тож список сам не позначить того, що було вибрано раніше.
-            OnPropertyChanged(nameof(SelectedRow));
+            SelectNewRow(kept);
         }
 
         IsLoading = false;
+    }
+
+    // Список міг не оновитися або ще не знати про супергрупу, а стара група для проєкту вже не потрібна.
+    private async ValueTask AcceptConvertedAsync(ConvertedGroup converted, CancellationToken cancellationToken)
+    {
+        await UpdateListAsync(cancellationToken);
+
+        List<GroupSummary> groups =
+            [.. _allRows.Select(row => row.Group).Where(group => group.Id != converted.BasicGroup.Id)];
+        if (groups.Exists(group => group.Id == converted.Supergroup.Id) is false)
+        {
+            groups.Add(converted.Supergroup);
+        }
+
+        SetGroups(groups);
+        GroupRow supergroupRow = _allRows.First(row => row.Group.Id == converted.Supergroup.Id);
+        SelectNewRow(supergroupRow);
+    }
+
+    private void SetGroups(IReadOnlyList<GroupSummary> groups)
+    {
+        _allRows = _rowBuilder.Build(groups, _repositoryTitle);
+        Rows = FilterRows();
+    }
+
+    private void SelectNewRow(GroupRow? row)
+    {
+        UpdateSelection(row);
+        // Рядки нові, тож список сам не позначить того, що було вибрано раніше.
+        OnPropertyChanged(nameof(SelectedRow));
     }
 
     // Звичайна група й супергрупа нумеруються в Telegram окремо, тож самого id замало.
@@ -134,9 +166,9 @@ internal sealed class GroupPickerViewModel : HostScreenViewModel
 
     private void UpdateSelection(GroupRow? row)
     {
+        Conversion.SetTarget(row?.Group);
         if (SetProperty(ref _selectedRow, row, nameof(SelectedRow)))
         {
-            OnPropertyChanged(nameof(IsUpgradeNoteVisible));
             SelectionChanged?.Invoke(this, EventArgs.Empty);
         }
     }

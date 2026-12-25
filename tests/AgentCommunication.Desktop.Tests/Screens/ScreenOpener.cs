@@ -1,8 +1,11 @@
 using AgentCommunication.Desktop.Features.Login.ApiKeys;
 using AgentCommunication.Desktop.Features.Login.QrCodes;
 using AgentCommunication.Desktop.Features.Projects.Create;
+using AgentCommunication.Desktop.Features.Shared.Dialogs;
 using AgentCommunication.Desktop.Tests.Mocks;
 using AgentCommunication.Domain.Connection;
+using AgentCommunication.Domain.Errors;
+using NSubstitute;
 
 namespace AgentCommunication.Desktop.Tests.Screens;
 
@@ -11,6 +14,8 @@ internal static class ScreenOpener
 {
     private const string UnavailableText = "Не вдалося запустити фоновий процес.";
     private const string PasswordErrorText = "Пароль не підійшов. Спробуйте ще раз.";
+    private const string ConversionErrorText =
+        "Telegram не відповів, тож невідомо, чи група стала супергрупою. Оновіть список, перш ніж пробувати ще раз.";
     private const string FailedText = "Telegram не відповідає. Перевірте інтернет.";
 
     public static async ValueTask OpenAsync(DesktopFixture desktop, ScreenKind screen)
@@ -58,6 +63,7 @@ internal static class ScreenOpener
             ScreenKind.NewProject => OpenPageAsync(desktop.Navigator.OpenNewProject),
             ScreenKind.NewProjectGroups => PickFolderAsync(desktop),
             ScreenKind.NewProjectBasicGroup => SelectBasicGroupAsync(desktop),
+            ScreenKind.GroupConversionError => FailConversionAsync(desktop),
             ScreenKind.ProjectNearLimit => OpenPageAsync(() => desktop.Navigator.OpenProject(Samples.Journal)),
             ScreenKind.ProjectPaused => OpenPageAsync(() => desktop.Navigator.OpenProject(Samples.Research)),
             ScreenKind.GroupChange => OpenPageAsync(() => desktop.Navigator.OpenGroupChange(Samples.Bookstore)),
@@ -92,5 +98,17 @@ internal static class ScreenOpener
         await PickFolderAsync(desktop);
         NewProjectViewModel page = desktop.GetPage<NewProjectViewModel>();
         page.Picker.SelectedRow = page.Picker.Rows.Single(row => row.Group.Id == Samples.BasicGroupId);
+    }
+
+    private static async ValueTask FailConversionAsync(DesktopFixture desktop)
+    {
+        DomainException failure = new(ErrorCode.DeliveryUnknown, ConversionErrorText);
+        desktop.ConfirmationDialog.ConfirmAsync(Arg.Any<ConfirmationRequest>(), Arg.Any<CancellationToken>()).Returns(true);
+        desktop.Host.ConvertGroupAsync(Samples.BasicGroupId, Arg.Any<CancellationToken>())
+            .Returns(ValueTask.FromException<GroupSummary>(failure));
+
+        await SelectBasicGroupAsync(desktop);
+        NewProjectViewModel page = desktop.GetPage<NewProjectViewModel>();
+        await page.Picker.Conversion.ConvertCommand.ExecuteAsync(CancellationToken.None);
     }
 }

@@ -11,6 +11,7 @@ internal sealed class WindowHost : IWindowHost
 {
     private readonly ITelegramConnection _connection;
     private readonly IGroupDirectory _groupDirectory;
+    private readonly IGroupConverter _groupConverter;
     private readonly IRepositoryReader _repositoryReader;
     private readonly IProjectRegistry _projectRegistry;
     private readonly IProjectEditor _projectEditor;
@@ -18,12 +19,14 @@ internal sealed class WindowHost : IWindowHost
     public WindowHost(
         ITelegramConnection connection,
         IGroupDirectory groupDirectory,
+        IGroupConverter groupConverter,
         IRepositoryReader repositoryReader,
         IProjectRegistry projectRegistry,
         IProjectEditor projectEditor)
     {
         _connection = connection;
         _groupDirectory = groupDirectory;
+        _groupConverter = groupConverter;
         _repositoryReader = repositoryReader;
         _projectRegistry = projectRegistry;
         _projectEditor = projectEditor;
@@ -41,6 +44,8 @@ internal sealed class WindowHost : IWindowHost
         _connection.CloseSessionAsync(cancellationToken);
     public ValueTask<IReadOnlyList<GroupSummary>> GetGroupsAsync(CancellationToken cancellationToken) =>
         _groupDirectory.GetGroupsAsync(cancellationToken);
+    public ValueTask<GroupSummary> ConvertGroupAsync(long groupId, CancellationToken cancellationToken) =>
+        _groupConverter.ConvertGroupAsync(groupId, cancellationToken);
     public ValueTask<IReadOnlyList<ProjectSummary>> GetProjectsAsync(CancellationToken cancellationToken) =>
         _projectRegistry.GetAllWithHooksAsync(cancellationToken);
     public ValueTask<RepositoryInfo> GetRepositoryAsync(string folder, CancellationToken cancellationToken) =>

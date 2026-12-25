@@ -24,4 +24,5 @@ internal enum ProtocolMethod
     RemoveProject = 18,
     UpdatePauseForAll = 19,
     GetOwnClaims = 20,
+    ConvertGroup = 21,
 }

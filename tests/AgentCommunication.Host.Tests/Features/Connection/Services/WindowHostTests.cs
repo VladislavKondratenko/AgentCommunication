@@ -14,13 +14,14 @@ public sealed class WindowHostTests
     private readonly ITelegramConnection _connection = Substitute.For<ITelegramConnection>();
     private readonly IProjectEditor _editor = Substitute.For<IProjectEditor>();
     private readonly IProjectRegistry _registry = Substitute.For<IProjectRegistry>();
+    private readonly IGroupConverter _converter = Substitute.For<IGroupConverter>();
     private readonly WindowHost _host;
 
     public WindowHostTests()
     {
         IGroupDirectory directory = Substitute.For<IGroupDirectory>();
         IRepositoryReader reader = Substitute.For<IRepositoryReader>();
-        _host = new(_connection, directory, reader, _registry, _editor);
+        _host = new(_connection, directory, _converter, reader, _registry, _editor);
     }
 
     [Fact(DisplayName = "Вікно бачить поточний стан з'єднання")]
@@ -44,6 +45,19 @@ public sealed class WindowHostTests
 
         Assert.Same(expected, projects);
         await _registry.DidNotReceive().GetAllAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact(DisplayName = "Перетворення групи: вікно отримує нову супергрупу")]
+    public async Task ConvertGroup_WhenRequested()
+    {
+        const long basicGroupId = -42;
+        using CancellationTokenSource source = new();
+        GroupSummary expected = new() { Id = -1000000000077, Title = "Bookstore", MemberCount = 3, IsSupergroup = true };
+        _converter.ConvertGroupAsync(basicGroupId, source.Token).Returns(expected);
+
+        GroupSummary supergroup = await _host.ConvertGroupAsync(basicGroupId, source.Token);
+
+        Assert.Same(expected, supergroup);
     }
 
     [Fact(DisplayName = "Пауза для всіх передається без змін")]

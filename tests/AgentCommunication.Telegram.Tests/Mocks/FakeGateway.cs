@@ -49,6 +49,10 @@ internal sealed class FakeGateway : ITelegramGateway
 
     public ValueTask<IReadOnlyList<GroupSummary>> GetGroupsAsync(CancellationToken cancellationToken) =>
         throw new NotSupportedException();
+    public ValueTask<GroupSummary> ConvertGroupAsync(long groupId, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+    public ValueTask<GroupSummary?> FindConvertedGroupAsync(long groupId, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
     public ValueTask<IReadOnlyList<long>> GetSupergroupIdsAsync(CancellationToken cancellationToken) =>
         ValueTask.FromResult(SupergroupIds);
     public ValueTask<HistoryPage> ReadHistoryPageAsync(HistoryPageQuery query, CancellationToken cancellationToken) =>

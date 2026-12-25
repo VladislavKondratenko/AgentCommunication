@@ -35,6 +35,7 @@ internal static class Texts
     public static string PhoneUnregistered => ReadText(nameof(PhoneUnregistered));
     public static string PlatformNotSupported => ReadText(nameof(PlatformNotSupported));
     public static string ReplyTargetInvalid => ReadText(nameof(ReplyTargetInvalid));
+    public static string RightsMissing => ReadText(nameof(RightsMissing));
     public static string SavedLoginUnreadable => ReadText(nameof(SavedLoginUnreadable));
     public static string SessionNotClosed => ReadText(nameof(SessionNotClosed));
     public static string SessionNotDeleted => ReadText(nameof(SessionNotDeleted));
@@ -42,7 +43,9 @@ internal static class Texts
     public static string SessionUnreadable => ReadText(nameof(SessionUnreadable));
     public static string StorageFailed => ReadText(nameof(StorageFailed));
     public static string TelegramRefused => ReadText(nameof(TelegramRefused));
+    public static string TooManyGroups => ReadText(nameof(TooManyGroups));
     public static string UnexpectedFailure => ReadText(nameof(UnexpectedFailure));
+    public static string ConversionUnknown => ReadText(nameof(ConversionUnknown));
     public static string WriteForbidden => ReadText(nameof(WriteForbidden));
 
     public static string FormatText(string template, object? value)

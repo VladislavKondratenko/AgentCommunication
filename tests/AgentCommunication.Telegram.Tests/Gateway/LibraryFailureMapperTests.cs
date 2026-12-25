@@ -1,4 +1,5 @@
 using AgentCommunication.Telegram.Gateway;
+using AgentCommunication.Telegram.Notices;
 using TL;
 using Xunit;
 
@@ -22,6 +23,20 @@ public sealed class LibraryFailureMapperTests
 
         Assert.Equal((GatewayFailure)expectedFailure, converted.Failure);
         Assert.Null(converted.InnerException);
+    }
+
+    [Theory(DisplayName = "Причина відмови в перетворенні групи зрозуміла людині")]
+    [InlineData(403, "CHAT_ADMIN_REQUIRED", (int)NoticeCode.RightsMissing)]
+    [InlineData(400, "CHANNELS_TOO_MUCH", (int)NoticeCode.TooManyGroups)]
+    [InlineData(400, "CHAT_ID_INVALID", (int)NoticeCode.GroupUnavailable)]
+    public void ConvertFailure_WhenConversionIsRefused(int code, string message, int expectedNotice)
+    {
+        RpcException answer = new(code, message);
+
+        GatewayException converted = LibraryFailureMapper.ConvertFailure(answer);
+
+        Assert.Equal(GatewayFailure.Rejected, converted.Failure);
+        Assert.Equal((NoticeCode)expectedNotice, converted.Notice.Code);
     }
 
     [Fact(DisplayName = "FLOOD_WAIT зберігає час очікування")]

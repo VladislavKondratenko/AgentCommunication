@@ -12,6 +12,9 @@ internal interface ITelegramGateway : IAsyncDisposable
     public ValueTask<TelegramAccount> ResumeLoginAsync(CancellationToken cancellationToken);
     public ValueTask CloseSessionAsync(CancellationToken cancellationToken);
     public ValueTask<IReadOnlyList<GroupSummary>> GetGroupsAsync(CancellationToken cancellationToken);
+    public ValueTask<GroupSummary> ConvertGroupAsync(long groupId, CancellationToken cancellationToken);
+    /// <summary>Супергрупа, на яку вже перетворено звичайну групу; null — перетворення не видно.</summary>
+    public ValueTask<GroupSummary?> FindConvertedGroupAsync(long groupId, CancellationToken cancellationToken);
     public ValueTask<IReadOnlyList<long>> GetSupergroupIdsAsync(CancellationToken cancellationToken);
     public ValueTask<HistoryPage> ReadHistoryPageAsync(HistoryPageQuery query, CancellationToken cancellationToken);
     public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken);

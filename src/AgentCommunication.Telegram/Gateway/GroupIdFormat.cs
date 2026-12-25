@@ -10,5 +10,7 @@ internal static class GroupIdFormat
 
     public static long FormatSupergroupId(long channelId) => -(SupergroupOffset + channelId);
     public static long FormatBasicGroupId(long chatId) => -chatId;
+    public static long ParseBasicGroupId(long groupId) => -groupId;
     public static bool IsSupergroupId(long groupId) => groupId < -SupergroupOffset;
+    public static bool IsBasicGroupId(long groupId) => groupId is < 0 and > -SupergroupOffset;
 }

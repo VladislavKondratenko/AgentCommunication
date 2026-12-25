@@ -52,6 +52,7 @@ internal sealed class MethodTable : IMethodTable
         AddAction<LoginAnswer>(ProtocolMethod.SubmitLoginAnswer, host.SubmitLoginAnswerAsync);
         AddAction(ProtocolMethod.CloseSession, host.CloseSessionAsync);
         AddQuery<IReadOnlyList<GroupSummary>>(ProtocolMethod.GetGroups, host.GetGroupsAsync);
+        AddQuery<long, GroupSummary>(ProtocolMethod.ConvertGroup, host.ConvertGroupAsync);
         AddQuery<IReadOnlyList<ProjectSummary>>(ProtocolMethod.GetProjects, host.GetProjectsAsync);
         AddQuery<string, RepositoryInfo>(ProtocolMethod.GetRepository, host.GetRepositoryAsync);
         AddAction<NewProject>(ProtocolMethod.AddProject, host.AddProjectAsync);

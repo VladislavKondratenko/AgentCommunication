@@ -28,4 +28,6 @@ internal enum NoticeCode
     SessionNotSaved = 22,
     SessionNotDeleted = 23,
     StorageFailed = 24,
+    RightsMissing = 25,
+    TooManyGroups = 26,
 }

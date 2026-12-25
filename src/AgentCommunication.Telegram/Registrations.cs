@@ -58,6 +58,7 @@ public static class Registrations
     private static void AddMessaging(IServiceCollection services)
     {
         services.AddSingleton<IGroupDirectory, GroupDirectory>();
+        services.AddSingleton<IGroupConverter, GroupConverter>();
         services.AddSingleton<IHistoryReader, HistoryReader>();
         services.AddSingleton<IDeliveryChecker, DeliveryChecker>();
         services.AddSingleton<IMessageSender, MessageSender>();

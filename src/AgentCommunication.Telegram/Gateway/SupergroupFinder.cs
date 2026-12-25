@@ -22,10 +22,10 @@ internal sealed class SupergroupFinder
     public async ValueTask<IReadOnlyList<GroupSummary>> LoadGroupsAsync(CancellationToken cancellationToken)
     {
         Messages_Chats loaded = await _calls.RunAsync(_client.Messages_GetAllChats, cancellationToken);
-        List<ChatBase> groups = [.. loaded.chats.Values.Where(IsActiveGroup)];
+        List<ChatBase> groups = [.. loaded.chats.Values.Where(GroupSummaryBuilder.IsActiveGroup)];
         _cache.AddAll(groups.OfType<Channel>());
 
-        IEnumerable<GroupSummary> summaries = groups.Select(BuildSummary);
+        IEnumerable<GroupSummary> summaries = groups.Select(GroupSummaryBuilder.BuildSummary);
         return [.. summaries.OrderBy(group => group.Title, StringComparer.OrdinalIgnoreCase).ThenBy(group => group.Id)];
     }
 
@@ -53,32 +53,5 @@ internal sealed class SupergroupFinder
 
         return _cache.FindSupergroup(groupId)
             ?? throw new GatewayException(GatewayFailure.Rejected, NoticeCode.GroupUnavailable);
-    }
-
-    private static bool IsActiveGroup(ChatBase chat)
-    {
-        return chat switch
-        {
-            Channel channel => channel.IsActive && channel.flags.HasFlag(Channel.Flags.megagroup),
-            Chat basicGroup => basicGroup.IsActive,
-            _ => false,
-        };
-    }
-
-    private static GroupSummary BuildSummary(ChatBase chat)
-    {
-        bool isSupergroup = chat is Channel;
-        return new()
-        {
-            Id = isSupergroup ? GroupIdFormat.FormatSupergroupId(chat.ID) : GroupIdFormat.FormatBasicGroupId(chat.ID),
-            Title = chat.Title,
-            MemberCount = chat switch
-            {
-                Channel channel => channel.participants_count,
-                Chat basicGroup => basicGroup.participants_count,
-                _ => 0,
-            },
-            IsSupergroup = isSupergroup,
-        };
     }
 }

@@ -113,6 +113,19 @@ public sealed class ProtocolClientTests
         Assert.Equal([project], projects);
     }
 
+    [Theory(DisplayName = "Перетворення групи: id доходить, супергрупа повертається без втрат"), AutoData]
+    public async Task ConvertGroupAsync_WhenServerRuns(long groupId, GroupSummary supergroup)
+    {
+        await using TestChannel channel = new();
+        channel.WindowHost.ConvertGroupAsync(groupId, Arg.Any<CancellationToken>()).Returns(supergroup);
+        channel.StartServer();
+
+        GroupSummary actual = await channel.WindowClient.ConvertGroupAsync(groupId, channel.Token);
+
+        Assert.Equal(supergroup, actual);
+        await channel.WindowHost.Received(Once).ConvertGroupAsync(groupId, Arg.Any<CancellationToken>());
+    }
+
     [Theory(DisplayName = "Дії входу доходять до своїх реалізацій"), AutoData]
     public async Task LoginActions_WhenServerRuns(ApiKey key, LoginAnswer answer)
     {

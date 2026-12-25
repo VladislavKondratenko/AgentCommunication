@@ -16,6 +16,7 @@ internal sealed class WTelegramGateway : ITelegramGateway
     private readonly ClientSettings _settings;
     private readonly LibraryCallRunner _calls;
     private readonly SupergroupFinder _groups;
+    private readonly BasicGroupConversion _conversion;
     private readonly SignalQueue _signals;
 
     public WTelegramGateway(
@@ -29,6 +30,7 @@ internal sealed class WTelegramGateway : ITelegramGateway
         _settings = settings;
         _calls = calls;
         _groups = groups;
+        _conversion = new(client, calls);
         _signals = signals;
     }
 
@@ -75,6 +77,10 @@ internal sealed class WTelegramGateway : ITelegramGateway
 
     public ValueTask<IReadOnlyList<GroupSummary>> GetGroupsAsync(CancellationToken cancellationToken) =>
         _groups.LoadGroupsAsync(cancellationToken);
+    public ValueTask<GroupSummary> ConvertGroupAsync(long groupId, CancellationToken cancellationToken) =>
+        _conversion.ConvertAsync(groupId, cancellationToken);
+    public ValueTask<GroupSummary?> FindConvertedGroupAsync(long groupId, CancellationToken cancellationToken) =>
+        _conversion.FindConvertedAsync(groupId, cancellationToken);
     public ValueTask<IReadOnlyList<long>> GetSupergroupIdsAsync(CancellationToken cancellationToken) =>
         _groups.GetIdsAsync(cancellationToken);
     public IAsyncEnumerable<GatewaySignal> ReadSignalsAsync(CancellationToken cancellationToken) =>

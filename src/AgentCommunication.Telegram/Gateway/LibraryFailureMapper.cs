@@ -65,7 +65,10 @@ internal static class LibraryFailureMapper
             "PASSWORD_HASH_INVALID" => new(GatewayFailure.Rejected, NoticeCode.PasswordWrong),
             "CHAT_WRITE_FORBIDDEN" => new(GatewayFailure.Rejected, NoticeCode.WriteForbidden),
             "MESSAGE_TOO_LONG" => new(GatewayFailure.Rejected, NoticeCode.MessageTooLong),
-            "CHANNEL_PRIVATE" or "CHANNEL_INVALID" => new(GatewayFailure.Rejected, NoticeCode.GroupUnavailable),
+            "CHANNEL_PRIVATE" or "CHANNEL_INVALID" or "CHAT_ID_INVALID" or "PEER_ID_INVALID" =>
+                new(GatewayFailure.Rejected, NoticeCode.GroupUnavailable),
+            "CHAT_ADMIN_REQUIRED" => new(GatewayFailure.Rejected, NoticeCode.RightsMissing),
+            "CHANNELS_TOO_MUCH" => new(GatewayFailure.Rejected, NoticeCode.TooManyGroups),
             _ => new(GatewayFailure.Rejected, NoticeCode.TelegramRefused) { Detail = error },
         };
     }

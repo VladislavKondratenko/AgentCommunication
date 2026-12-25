@@ -24,4 +24,5 @@ public enum ScreenKind
     GroupChange = 18,
     Account = 19,
     KeyReplacement = 20,
+    GroupConversionError = 21,
 }

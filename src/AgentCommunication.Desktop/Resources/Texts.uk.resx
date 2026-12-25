@@ -237,8 +237,20 @@
   <data name="GroupNotSupergroup" xml:space="preserve">
     <value>Звичайна група: потрібна супергрупа</value>
   </data>
-  <data name="GroupUpgradeNote" xml:space="preserve">
-    <value>Щоб група стала супергрупою, відкрийте в її налаштуваннях історію чату для нових учасників.</value>
+  <data name="GroupConversionNote" xml:space="preserve">
+    <value>Для агентів потрібна супергрупа.</value>
+  </data>
+  <data name="GroupConvert" xml:space="preserve">
+    <value>Зробити супергрупою</value>
+  </data>
+  <data name="GroupConverting" xml:space="preserve">
+    <value>Робимо групу супергрупою…</value>
+  </data>
+  <data name="GroupConversionConfirmTitle" xml:space="preserve">
+    <value>Зробити «{0}» супергрупою?</value>
+  </data>
+  <data name="GroupConversionConfirmText" xml:space="preserve">
+    <value>Повернути звичайну групу вже не можна. Учасники й попередні повідомлення лишаться.</value>
   </data>
   <data name="MemberCountOne" xml:space="preserve">
     <value>{0} учасник</value>

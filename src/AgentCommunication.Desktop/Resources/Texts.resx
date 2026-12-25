@@ -237,8 +237,20 @@
   <data name="GroupNotSupergroup" xml:space="preserve">
     <value>Basic group: a supergroup is required</value>
   </data>
-  <data name="GroupUpgradeNote" xml:space="preserve">
-    <value>To turn it into a supergroup, make the chat history visible to new members in its settings.</value>
+  <data name="GroupConversionNote" xml:space="preserve">
+    <value>Agents need a supergroup.</value>
+  </data>
+  <data name="GroupConvert" xml:space="preserve">
+    <value>Make it a supergroup</value>
+  </data>
+  <data name="GroupConverting" xml:space="preserve">
+    <value>Making it a supergroup…</value>
+  </data>
+  <data name="GroupConversionConfirmTitle" xml:space="preserve">
+    <value>Make “{0}” a supergroup?</value>
+  </data>
+  <data name="GroupConversionConfirmText" xml:space="preserve">
+    <value>It can't be turned back into a basic group. Members and earlier messages stay.</value>
   </data>
   <data name="MemberCountOne" xml:space="preserve">
     <value>{0} member</value>

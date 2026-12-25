@@ -44,6 +44,11 @@ internal sealed class WindowHostClient : IWindowHost
         return _client.GetAsync<IReadOnlyList<GroupSummary>>(ProtocolMethod.GetGroups, cancellationToken);
     }
 
+    public ValueTask<GroupSummary> ConvertGroupAsync(long groupId, CancellationToken cancellationToken)
+    {
+        return _client.GetAsync<long, GroupSummary>(ProtocolMethod.ConvertGroup, groupId, cancellationToken);
+    }
+
     public ValueTask<IReadOnlyList<ProjectSummary>> GetProjectsAsync(CancellationToken cancellationToken)
     {
         return _client.GetAsync<IReadOnlyList<ProjectSummary>>(ProtocolMethod.GetProjects, cancellationToken);

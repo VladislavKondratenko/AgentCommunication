@@ -40,7 +40,7 @@ public sealed class NewProjectViewModelTests : IDisposable
         page.Picker.SelectedRow = page.Picker.Rows.Single(row => row.Group.Id == Samples.BasicGroupId);
 
         Assert.False(page.AddCommand.CanExecute(null));
-        Assert.True(page.Picker.IsUpgradeNoteVisible);
+        Assert.True(page.Picker.Conversion.IsOffered);
     }
 
     [Fact(DisplayName = "Обрана тека не репозиторій: причина на екрані, список груп не відкривається")]

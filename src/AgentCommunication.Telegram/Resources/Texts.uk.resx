@@ -93,6 +93,9 @@
   <data name="ReplyTargetInvalid" xml:space="preserve">
     <value>Повідомлення, на яке відповідають, вказано неправильно.</value>
   </data>
+  <data name="RightsMissing" xml:space="preserve">
+    <value>У вас немає потрібних прав у цій групі. Зверніться до її власника.</value>
+  </data>
   <data name="SavedLoginUnreadable" xml:space="preserve">
     <value>Збережений вхід не вдалося розшифрувати. Введіть ключ і увійдіть знову.</value>
   </data>
@@ -114,8 +117,14 @@
   <data name="TelegramRefused" xml:space="preserve">
     <value>Telegram відхилив запит: {0}.</value>
   </data>
+  <data name="TooManyGroups" xml:space="preserve">
+    <value>Ви в надто багатьох каналах і супергрупах. Вийдіть із зайвих і спробуйте ще раз.</value>
+  </data>
   <data name="UnexpectedFailure" xml:space="preserve">
     <value>Сталася неочікувана помилка. Почніть вхід заново.</value>
+  </data>
+  <data name="ConversionUnknown" xml:space="preserve">
+    <value>Telegram не відповів, тож невідомо, чи група стала супергрупою. Оновіть список, перш ніж пробувати ще раз.</value>
   </data>
   <data name="WriteForbidden" xml:space="preserve">
     <value>У цій групі вам заборонено писати.</value>
