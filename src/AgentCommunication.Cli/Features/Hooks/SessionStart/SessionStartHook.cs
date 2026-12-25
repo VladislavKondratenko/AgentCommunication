@@ -1,7 +1,9 @@
 using AgentCommunication.Cli.Features.Hooks.Contract;
 using AgentCommunication.Cli.Features.Shared.Inbox;
 using AgentCommunication.Cli.Features.Shared.Sessions;
+using AgentCommunication.Cli.Resources;
 using AgentCommunication.Protocol.Agents;
+using AgentCommunication.Protocol.Updates;
 
 namespace AgentCommunication.Cli.Features.Hooks.SessionStart;
 
@@ -14,19 +16,22 @@ internal sealed class SessionStartHook : IHook
     private readonly IForeignClaimsReader _claimsReader;
     private readonly IInboxFormatter _formatter;
     private readonly ISessionLinkProvider _linkProvider;
+    private readonly IVersionNews _versionNews;
 
     public SessionStartHook(
         IAgentHost host,
         ISessionGuideBuilder guideBuilder,
         IForeignClaimsReader claimsReader,
         IInboxFormatter formatter,
-        ISessionLinkProvider linkProvider)
+        ISessionLinkProvider linkProvider,
+        IVersionNews versionNews)
     {
         _host = host;
         _guideBuilder = guideBuilder;
         _claimsReader = claimsReader;
         _formatter = formatter;
         _linkProvider = linkProvider;
+        _versionNews = versionNews;
     }
 
     public string Name => "session-start";
@@ -48,6 +53,12 @@ internal sealed class SessionStartHook : IHook
         string guide = _guideBuilder.BuildGuide(session.SessionId);
 
         List<string> parts = [guide];
+        if (_versionNews.FindNewVersion() is string newVersion)
+        {
+            string updateAdvice = Texts.Format(Texts.UpdateAdvice, newVersion);
+            parts.Add(updateAdvice);
+        }
+
         if (messages.Count > 0)
         {
             string messageText = _formatter.FormatMessages(messages, session.SessionId);

@@ -1,6 +1,7 @@
 using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Desktop.Features.Shared.Languages;
 using AgentCommunication.Desktop.Resources;
+using AgentCommunication.Protocol.Updates;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -11,10 +12,11 @@ internal sealed class UpdateViewModel : ObservableObject
 {
     private const int Downloaded = 100;
 
-    // Без ключа GitHub дозволяє з однієї адреси 60 запитів на годину, а за нею може бути весь офіс.
-    private static readonly TimeSpan CheckInterval = TimeSpan.FromHours(6);
+    // Один легкий запит; без ключа GitHub дозволяє з однієї адреси 60 на годину, а за нею може бути весь офіс.
+    private static readonly TimeSpan CheckInterval = TimeSpan.FromHours(1);
 
     private readonly IUpdateClient _client;
+    private readonly IVersionNews _versionNews;
     private readonly IHostVersionKeeper _versionKeeper;
     private readonly IHostActionRunner _runner;
     private readonly TimeProvider _timeProvider;
@@ -26,12 +28,14 @@ internal sealed class UpdateViewModel : ObservableObject
 
     public UpdateViewModel(
         IUpdateClient client,
+        IVersionNews versionNews,
         IHostVersionKeeper versionKeeper,
         IHostActionRunner runner,
         ILanguageSwitcher languageSwitcher,
         TimeProvider timeProvider)
     {
         _client = client;
+        _versionNews = versionNews;
         _versionKeeper = versionKeeper;
         _runner = runner;
         _timeProvider = timeProvider;
@@ -92,6 +96,8 @@ internal sealed class UpdateViewModel : ObservableObject
         _isFailed = _isFailed && version == _version;
         _version = version;
         OnPropertyChanged(string.Empty);
+        // Після плашки: якщо записати не вдасться, людина однаково побачить її у вікні.
+        await _versionNews.SaveAsync(version, cancellationToken);
     }
 
     // «Пізніше» — до наступного запуску програми або до ще новішої версії.

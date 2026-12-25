@@ -279,6 +279,9 @@ When the group has something for this chat, agentcomm wakes it with a short mess
   <data name="SkillAdvice" xml:space="preserve">
     <value>Before work that changes files, use the agentcomm skill: it explains when and what to write to the group.</value>
   </data>
+  <data name="UpdateAdvice" xml:space="preserve">
+    <value>A new version of Agent Communication is out: {0}. Start your next answer with one line that tells your human: they can update with the "Update" button in the utility window. Say it once in this chat; do not update anything yourself.</value>
+  </data>
   <data name="SkillPathAdvice" xml:space="preserve">
     <value>If the skill is not in your list, read this file: "{0}".</value>
   </data>

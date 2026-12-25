@@ -34,6 +34,7 @@ internal sealed class DesktopFixture : IDisposable
         services.AddSingleton(HostControl);
         services.AddSingleton(UpdateClient);
         services.AddSingleton(UpdateMark);
+        services.AddSingleton(VersionNews);
         services.AddSingleton<ILanguagePreference>(Language);
         services.AddSingleton<IThemePreference>(Theme);
         services.AddSingleton(Platform);
@@ -59,6 +60,7 @@ internal sealed class DesktopFixture : IDisposable
     public IHostControl HostControl { get; } = Substitute.For<IHostControl>();
     public IUpdateClient UpdateClient { get; } = Substitute.For<IUpdateClient>();
     public IUpdateMark UpdateMark { get; } = Substitute.For<IUpdateMark>();
+    public IVersionNews VersionNews { get; } = Substitute.For<IVersionNews>();
     public FakeLanguagePreference Language { get; } = new();
     public FakeThemePreference Theme { get; } = new();
     public IWindowPlatform Platform { get; } = Substitute.For<IWindowPlatform>();

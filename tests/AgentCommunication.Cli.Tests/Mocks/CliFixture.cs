@@ -5,6 +5,7 @@ using AgentCommunication.Cli.Features.Shared.Sessions;
 using AgentCommunication.Domain.Claims;
 using AgentCommunication.Protocol.Agents;
 using AgentCommunication.Protocol.Languages;
+using AgentCommunication.Protocol.Updates;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 
@@ -34,15 +35,18 @@ internal sealed class CliFixture
         SetOwnClaims();
         SetActiveClaims();
         SetNewMessages();
+        VersionNews.FindNewVersion().Returns((string?)null);
 
         _services.AddCli();
         _services.AddSingleton(Host);
         _services.AddSingleton(_environment);
         _services.AddSingleton(_standardInput);
         _services.AddSingleton(_languagePreference);
+        _services.AddSingleton(VersionNews);
     }
 
     public IAgentHost Host { get; } = Substitute.For<IAgentHost>();
+    public IVersionNews VersionNews { get; } = Substitute.For<IVersionNews>();
 
     public static AgentSession Session { get; } = new() { SessionId = SessionId, Folder = Folder };
 

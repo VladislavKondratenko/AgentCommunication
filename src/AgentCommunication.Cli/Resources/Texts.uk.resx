@@ -279,6 +279,9 @@
   <data name="SkillAdvice" xml:space="preserve">
     <value>Перед роботою, що змінює файли, скористайся скілом agentcomm: він пояснює, коли й що писати в групу.</value>
   </data>
+  <data name="UpdateAdvice" xml:space="preserve">
+    <value>Вийшла нова версія Agent Communication: {0}. Почни наступну відповідь одним рядком для людини: оновити можна кнопкою «Оновити» у вікні утиліти. Скажи це в цьому чаті один раз; сам нічого не оновлюй.</value>
+  </data>
   <data name="SkillPathAdvice" xml:space="preserve">
     <value>Якщо скіла немає у списку, прочитай цей файл: "{0}".</value>
   </data>

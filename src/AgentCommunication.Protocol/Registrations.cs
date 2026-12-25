@@ -12,13 +12,14 @@ namespace AgentCommunication.Protocol;
 
 public static class Registrations
 {
-    /// <summary>IAgentHost, IWindowHost та IHostControl через канал, ILanguagePreference та IUpdateMark; фоновий процес піднімається за першої потреби.</summary>
+    /// <summary>IAgentHost, IWindowHost та IHostControl через канал, ILanguagePreference, IUpdateMark та IVersionNews; фоновий процес піднімається за першої потреби.</summary>
     public static IServiceCollection AddProtocolClient(this IServiceCollection services)
     {
         services.TryAddSingleton(_ => BuildChannelOptions());
         services.TryAddSingleton<ILanguagePreference, LanguagePreference>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IUpdateMark, UpdateMark>();
+        services.AddSingleton<IVersionNews, VersionNews>();
         services.AddSingleton<IHostLauncher, HostLauncher>();
         services.AddSingleton<IChannelConnector, ChannelConnector>();
         services.AddSingleton<IChannelClient, ChannelClient>();

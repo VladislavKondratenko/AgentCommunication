@@ -12,7 +12,7 @@ public sealed class UpdateViewModelTests : IDisposable
     private const string NewVersion = "0.2.0-beta.1";
     private const string NewerVersion = "0.2.0-beta.2";
 
-    private static readonly TimeSpan CheckInterval = TimeSpan.FromHours(6);
+    private static readonly TimeSpan CheckInterval = TimeSpan.FromHours(1);
 
     private readonly DesktopFixture _desktop = new();
     private readonly CancellationTokenSource _closing = new();
@@ -27,6 +27,23 @@ public sealed class UpdateViewModelTests : IDisposable
         await WatchOnceAsync();
 
         Assert.False(Update.IsVisible);
+    }
+
+    [Theory(DisplayName = "Знайдене записано для чатів Claude Code, зокрема що нового немає; збій запису плашки не ховає")]
+    [InlineData(NewVersion, false)]
+    [InlineData(NewVersion, true)]
+    [InlineData(null, false)]
+    public async Task Watch_WhenChecked(string? version, bool isFailing)
+    {
+        ValueTask outcome = isFailing ? ValueTask.FromException(new IOException()) : ValueTask.CompletedTask;
+        _desktop.VersionNews.SaveAsync(version, Arg.Any<CancellationToken>()).Returns(outcome);
+        SetFound(version);
+
+        await WatchOnceAsync();
+
+        await _desktop.VersionNews.Received(1).SaveAsync(version, Arg.Any<CancellationToken>());
+        bool isExpected = version is not null;
+        Assert.Equal(isExpected, Update.IsVisible);
     }
 
     [Fact(DisplayName = "GitHub не відповів — плашки немає, програма працює далі")]

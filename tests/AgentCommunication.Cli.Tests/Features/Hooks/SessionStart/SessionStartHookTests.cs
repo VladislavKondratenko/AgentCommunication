@@ -64,6 +64,24 @@ public sealed class SessionStartHookTests : IDisposable
         Assert.Equal(isPresent, mentionsFile);
     }
 
+    [Theory(DisplayName = "Є нова версія — чат має один рядок про неї; немає — жодного слова (X51)")]
+    [InlineData(CliFixture.Ukrainian, "«Оновити»", "9.9.9")]
+    [InlineData(CliFixture.English, "\"Update\" button", "9.9.9")]
+    [InlineData(CliFixture.Ukrainian, "«Оновити»", null)]
+    public async Task FindContextAsync_WhenVersionIsKnown(string cultureName, string expectedAdvice, string? newVersion)
+    {
+        _cli.SetLanguage(cultureName);
+        _cli.VersionNews.FindNewVersion().Returns(newVersion);
+
+        CommandResult result = await _cli.RunHookAsync("session-start", Input);
+
+        string[] lines = HookOutputReader.ReadContext(result, "SessionStart")?.Split('\n') ?? [];
+        string? advice = lines.SingleOrDefault(x => x.Contains(expectedAdvice, StringComparison.Ordinal));
+        bool hasVersion = advice?.Contains("9.9.9", StringComparison.Ordinal) is true;
+        bool isExpected = newVersion is not null;
+        Assert.Equal(isExpected, hasVersion);
+    }
+
     [Fact(DisplayName = "Заявки читаються до повідомлень: прочитане зникає з черги; у тексті повідомлення перші")]
     public async Task FindContextAsync_WhenClaimsAndMessagesExist()
     {

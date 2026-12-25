@@ -91,6 +91,7 @@ internal static class Texts
     public static string HookUnknown => GetText(nameof(HookUnknown));
     public static string SessionGuide => GetText(nameof(SessionGuide));
     public static string SkillAdvice => GetText(nameof(SkillAdvice));
+    public static string UpdateAdvice => GetText(nameof(UpdateAdvice));
     public static string SkillPathAdvice => GetText(nameof(SkillPathAdvice));
     public static string ForeignClaimsIntroduction => GetText(nameof(ForeignClaimsIntroduction));
     public static string ForeignClaimsMore => GetText(nameof(ForeignClaimsMore));
