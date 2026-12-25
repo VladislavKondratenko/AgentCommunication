@@ -12,6 +12,8 @@ public sealed class TaskMessageParserTests
 
     [Theory(DisplayName = "Повідомлення з тегом на початку — задача")]
     [InlineData("#задача полагодити вхід", "полагодити вхід")]
+    [InlineData("#task fix the login", "fix the login")]
+    [InlineData("#Task: полагодити вхід", "полагодити вхід")]
     [InlineData("  #ЗАДАЧА:\r\nперший\nдругий ", "перший\nдругий")]
     public void Parse_WhenTextIsTask(string text, string expected)
     {
@@ -29,6 +31,10 @@ public sealed class TaskMessageParserTests
     [InlineData("#задача")]
     [InlineData("#задача : ")]
     [InlineData("#задача2 інше")]
+    [InlineData("🤖 #task fix the login")]
+    [InlineData("#task")]
+    [InlineData("#tasks інше")]
+    [InlineData("#task_old інше")]
     [InlineData("#задача_стара інше")]
     [InlineData("бачив #задача вчора")]
     [InlineData("")]
