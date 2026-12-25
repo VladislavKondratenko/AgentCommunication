@@ -17,6 +17,7 @@ permissions:
 jobs:
   package:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
@@ -45,7 +46,7 @@ jobs:
         run: |
           case "$GITHUB_REF" in
             refs/tags/v*) version=${GITHUB_REF_NAME#v} ;;
-            *) version=0.0.0-dev.$GITHUB_RUN_NUMBER ;;
+            *) version=0.0.1-dev.$GITHUB_RUN_NUMBER ;;
           esac
           sh tools/package.sh "$version" "$RUNNER_TEMP/package" "$RID"
 
