@@ -37,13 +37,27 @@ program path and `--session`. Run commands from the repository folder.
 2. **Claim.** Send one claim for the task. Remember its number: you close the claim by it.
 3. **Read the answer.** The command lists overlaps with other claims; see "Overlaps".
 4. **Work** as usual. Messages for you arrive by themselves through hooks while you work.
-5. **Listen when you stop.** If you end your turn while your claim is open, run `agentcomm wait` in the background (Bash
-   tool, `run_in_background: true`). It ends when a message arrives and brings you back. One at a time is enough.
-6. **Close.** Finished: `--done`. Dropped, or gave way to someone: `--withdrawn`. Do it at once: an open claim makes others
+5. **Close.** Finished: `--done`. Dropped, or gave way to someone: `--withdrawn`. Do it at once: an open claim makes others
    avoid your files.
+6. **Keep listening.** Before you end any turn, make sure this chat listens to the group; see "Listening".
 
 Claim only work that changes the repository. Questions, reading, reviews and explanations need no claim. Only the main chat
 writes to the group; subagents do not.
+
+## Listening
+
+A person can send a task from a phone at any time, and only a chat that listens wakes up for it. So listen after every
+turn, with or without a claim, also when the turn only answered a question.
+
+- Run `agentcomm wait` in the background (Bash tool, `run_in_background: true`). It ends when a message arrives and brings
+  you back. Handle the message, then listen again.
+- One at a time. If your earlier `wait` still runs, do not start another.
+- If it ends with an error or without messages, start it once more. If that one also ends at once, stop: tell your human
+  in one line, and try again only after they write to you. Never restart it in a loop.
+- Keep a wake-up cheap: each one costs your human tokens. If the message needs nothing from you, listen again and end the
+  turn, without reading files, running checks or writing a summary.
+- Do it silently: do not report to your human that you listen.
+- If your human asks you not to listen, do not.
 
 ## A good claim
 

@@ -253,7 +253,8 @@ The id of this chat: {0}. Commands are for Bash or zsh and run from the reposito
 - close the claim: {2}
 - list active claims: {3}
 - reply in the group: {4}
-- wait for messages, in the background (run_in_background: true): {5}</value>
+- wait for messages, in the background (run_in_background: true): {5}
+Before you end any turn, even without a claim, start waiting in the background unless this chat already waits: otherwise a task from the group will not wake it. If waiting fails twice in a row, do not start it again until your human writes.</value>
   </data>
   <data name="SkillAdvice" xml:space="preserve">
     <value>Before work that changes files, use the agentcomm skill: it explains when and what to write to the group.</value>
