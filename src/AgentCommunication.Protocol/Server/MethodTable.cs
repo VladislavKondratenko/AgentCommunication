@@ -14,10 +14,11 @@ internal sealed class MethodTable : IMethodTable
 {
     private readonly Dictionary<ProtocolMethod, Func<JsonElement?, CancellationToken, ValueTask<JsonElement?>>> _methods = [];
 
-    public MethodTable(IAgentHost agentHost, IWindowHost windowHost)
+    public MethodTable(IAgentHost agentHost, IWindowHost windowHost, IHostControl hostControl)
     {
         AddAgentMethods(agentHost);
         AddWindowMethods(windowHost);
+        AddAction<string>(ProtocolMethod.StopOutdated, hostControl.StopOutdatedAsync);
     }
 
     public ValueTask<JsonElement?> InvokeAsync(ChannelRequest request, CancellationToken cancellationToken)

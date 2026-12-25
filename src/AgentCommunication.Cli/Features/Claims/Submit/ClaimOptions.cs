@@ -7,6 +7,7 @@ namespace AgentCommunication.Cli.Features.Claims.Submit;
 internal static class ClaimOptions
 {
     public const string Summary = "--summary";
+    public const string Context = "--context";
     public const string Zone = "--zone";
     public const string Branch = "--branch";
     public const string Contract = "--contract";
@@ -18,6 +19,7 @@ internal static class ClaimOptions
         Options =
         [
             new() { Name = Summary, Kind = OptionKind.Single, IsRequired = true },
+            new() { Name = Context, Kind = OptionKind.Single },
             new() { Name = Zone, Kind = OptionKind.Repeatable, IsRequired = true },
             new() { Name = Branch, Kind = OptionKind.Single, IsRequired = true },
             new() { Name = Contract, Kind = OptionKind.Repeatable },

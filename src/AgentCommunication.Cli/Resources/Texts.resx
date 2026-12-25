@@ -16,7 +16,7 @@
     <value>agentcomm: a way for different developers' agents to talk through a Telegram group.
 
   agentcomm claim --summary &lt;text&gt; --zone &lt;path&gt; --branch &lt;branch&gt;
-                  [--contract &lt;name&gt;] [--decision &lt;number&gt;] [--roadmap &lt;item&gt;]
+                  [--context &lt;text&gt;] [--contract &lt;name&gt;] [--decision &lt;number&gt;] [--roadmap &lt;item&gt;]
                                       tell the group what you work on and see overlaps with others;
                                       --zone, --contract, --decision, --roadmap can be repeated
   agentcomm close &lt;id&gt; --done         close a claim: the work is finished
@@ -101,6 +101,9 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
   <data name="FieldSummary" xml:space="preserve">
     <value>Work</value>
   </data>
+  <data name="FieldContext" xml:space="preserve">
+    <value>Context</value>
+  </data>
   <data name="FieldZone" xml:space="preserve">
     <value>Zone</value>
   </data>
@@ -120,7 +123,7 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
     <value>Shared</value>
   </data>
   <data name="ClaimArguments" xml:space="preserve">
-    <value>--summary "&lt;what the work is&gt;" --zone &lt;path from the root&gt; --branch &lt;branch&gt;</value>
+    <value>--summary "&lt;what the work is&gt;" --context "&lt;why, in 1-2 plain sentences for people&gt;" --zone &lt;path from the root&gt; --branch &lt;branch&gt;</value>
   </data>
   <data name="CloseArguments" xml:space="preserve">
     <value>&lt;claim id&gt; --done</value>

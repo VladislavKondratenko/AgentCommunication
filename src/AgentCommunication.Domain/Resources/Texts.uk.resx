@@ -15,6 +15,9 @@
   <data name="SummaryEmpty" xml:space="preserve">
     <value>Суть заявки порожня.</value>
   </data>
+  <data name="ContextTooLong" xml:space="preserve">
+    <value>Контекст заявки задовгий: щонайбільше {0} символів.</value>
+  </data>
   <data name="ZoneEmpty" xml:space="preserve">
     <value>Зона заявки порожня.</value>
   </data>

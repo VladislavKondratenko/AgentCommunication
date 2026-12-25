@@ -6,7 +6,7 @@ namespace AgentCommunication.Host.Features.Projects.Hooks;
 /// </summary>
 internal interface IHookInstaller
 {
-    /// <summary>Лише про хуки: відсутній скіл доставляє UpdateSkillAsync.</summary>
+    /// <summary>Лише про хуки: відсутній скіл доставляє UpdateAsync.</summary>
     public ValueTask<bool> HasHooksAsync(string root, CancellationToken cancellationToken);
     public ValueTask AddHooksAsync(string root, CancellationToken cancellationToken);
     public ValueTask RemoveHooksAsync(string root, CancellationToken cancellationToken);
@@ -16,6 +16,8 @@ internal interface IHookInstaller
     /// </summary>
     public ValueTask RestoreHooksAsync(string root, CancellationToken cancellationToken);
 
-    /// <summary>Ставить скіл, якого бракує, або замінює застарілий. Без хуків нічого не робить.</summary>
-    public ValueTask UpdateSkillAsync(string root, CancellationToken cancellationToken);
+    /// <summary>
+    /// Приводить хуки й скіл до поточної версії утиліти. Записів утиліти немає — хуки вимкнено, нічого не робить.
+    /// </summary>
+    public ValueTask UpdateAsync(string root, CancellationToken cancellationToken);
 }

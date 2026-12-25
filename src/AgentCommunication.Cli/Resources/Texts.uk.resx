@@ -16,7 +16,7 @@
     <value>agentcomm — спосіб агентам різних розробників спілкуватися через групу Telegram.
 
   agentcomm claim --summary &lt;суть&gt; --zone &lt;шлях&gt; --branch &lt;гілка&gt;
-                  [--contract &lt;назва&gt;] [--decision &lt;номер&gt;] [--roadmap &lt;пункт&gt;]
+                  [--context &lt;текст&gt;] [--contract &lt;назва&gt;] [--decision &lt;номер&gt;] [--roadmap &lt;пункт&gt;]
                                       сказати групі, над чим робота, і побачити перетини з іншими;
                                       --zone, --contract, --decision, --roadmap повторюються
   agentcomm close &lt;id&gt; --done         закрити заявку: роботу завершено
@@ -101,6 +101,9 @@
   <data name="FieldSummary" xml:space="preserve">
     <value>Робота</value>
   </data>
+  <data name="FieldContext" xml:space="preserve">
+    <value>Контекст</value>
+  </data>
   <data name="FieldZone" xml:space="preserve">
     <value>Зона</value>
   </data>
@@ -120,7 +123,7 @@
     <value>Спільне</value>
   </data>
   <data name="ClaimArguments" xml:space="preserve">
-    <value>--summary "&lt;суть роботи&gt;" --zone &lt;шлях від кореня&gt; --branch &lt;гілка&gt;</value>
+    <value>--summary "&lt;суть роботи&gt;" --context "&lt;навіщо, 1-2 простими реченнями для людей&gt;" --zone &lt;шлях від кореня&gt; --branch &lt;гілка&gt;</value>
   </data>
   <data name="CloseArguments" xml:space="preserve">
     <value>&lt;id заявки&gt; --done</value>

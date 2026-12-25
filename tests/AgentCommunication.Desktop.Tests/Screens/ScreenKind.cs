@@ -25,4 +25,6 @@ public enum ScreenKind
     Account = 19,
     KeyReplacement = 20,
     GroupConversionError = 21,
+    UpdateAvailable = 22,
+    UpdateFailed = 23,
 }

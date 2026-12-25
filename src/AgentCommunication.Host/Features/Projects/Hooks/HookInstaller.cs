@@ -65,9 +65,9 @@ internal sealed class HookInstaller : IHookInstaller, IDisposable
         return RunAloneAsync(token => RestoreHooksCoreAsync(root, token), cancellationToken);
     }
 
-    public ValueTask UpdateSkillAsync(string root, CancellationToken cancellationToken)
+    public ValueTask UpdateAsync(string root, CancellationToken cancellationToken)
     {
-        return RunAloneAsync(token => UpdateSkillCoreAsync(root, token), cancellationToken);
+        return RunAloneAsync(token => UpdateCoreAsync(root, token), cancellationToken);
     }
 
     public void Dispose()
@@ -77,11 +77,7 @@ internal sealed class HookInstaller : IHookInstaller, IDisposable
 
     private async ValueTask AddHooksCoreAsync(string root, CancellationToken cancellationToken)
     {
-        if (File.Exists(_programPath) is false)
-        {
-            string message = Texts.Format(Texts.HookProgramNotFound, _programPath);
-            throw new DomainException(ErrorCode.Internal, message);
-        }
+        EnsureProgramExists();
 
         // Усі відмови мають статися до будь-яких змін у репозиторії.
         await _file.LoadAsync(root, cancellationToken);
@@ -115,11 +111,36 @@ internal sealed class HookInstaller : IHookInstaller, IDisposable
         await WriteSkillAsync(root, cancellationToken);
     }
 
-    private async ValueTask UpdateSkillCoreAsync(string root, CancellationToken cancellationToken)
+    private async ValueTask UpdateCoreAsync(string root, CancellationToken cancellationToken)
     {
-        if (await HasHooksAsync(root, cancellationToken))
+        JsonObject? settings = await _file.LoadAsync(root, cancellationToken);
+        if (settings is null || _editor.HasOwnHooks(settings) is false || IsOtherCopy(settings))
         {
-            await WriteSkillAsync(root, cancellationToken);
+            return;
+        }
+
+        if (_editor.HasLatestHooks(settings) is false)
+        {
+            EnsureProgramExists();
+            GitFolders folders = await _guard.GetFoldersAsync(root, HookSettingsFile.RelativePath, cancellationToken);
+            await WriteHooksAsync(folders, cancellationToken);
+        }
+
+        await WriteSkillAsync(root, cancellationToken);
+    }
+
+    // Дві копії утиліти на одному комп'ютері інакше по черзі переписували б хуки одна одної.
+    private bool IsOtherCopy(JsonObject settings)
+    {
+        return _editor.ListPrograms(settings).Any(path => path != _programPath && File.Exists(path));
+    }
+
+    private void EnsureProgramExists()
+    {
+        if (File.Exists(_programPath) is false)
+        {
+            string message = Texts.Format(Texts.HookProgramNotFound, _programPath);
+            throw new DomainException(ErrorCode.Internal, message);
         }
     }
 
@@ -139,7 +160,7 @@ internal sealed class HookInstaller : IHookInstaller, IDisposable
 
     private void ReplaceHooks(JsonObject settings)
     {
-        if (_editor.HasCurrentHooks(settings) is false)
+        if (_editor.HasLatestHooks(settings) is false)
         {
             _editor.RemoveHooks(settings);
             _editor.AddHooks(settings);

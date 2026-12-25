@@ -408,4 +408,25 @@
   <data name="TrayExit" xml:space="preserve">
     <value>Вийти (агенти працюють далі)</value>
   </data>
+  <data name="UpdateTitle" xml:space="preserve">
+    <value>Вийшла нова версія {0}</value>
+  </data>
+  <data name="UpdateHint" xml:space="preserve">
+    <value>Утиліта встановить її сама й відкриється знову. Вхід і проєкти збережуться.</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>Оновити</value>
+  </data>
+  <data name="UpdateLater" xml:space="preserve">
+    <value>Пізніше</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Завантаження: {0} %</value>
+  </data>
+  <data name="UpdateInstalling" xml:space="preserve">
+    <value>Встановлення: вікно зараз закриється й відкриється знову.</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Не вдалося оновити. Перевірте інтернет і спробуйте ще раз.</value>
+  </data>
 </root>

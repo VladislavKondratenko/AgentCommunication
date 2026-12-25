@@ -40,7 +40,8 @@ internal sealed class AgentMessenger : IAgentMessenger
         OutgoingMessage outgoing = new()
         {
             GroupId = post.Chat.GroupId,
-            Text = post.Text,
+            Text = post.Text.Text,
+            Spans = post.Text.Spans,
             ReplyToId = post.ReplyToId,
         };
         _sentMessages.CheckState();

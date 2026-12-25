@@ -113,6 +113,64 @@ public sealed class HookInstallerTests : IDisposable
         Assert.Equal(OwnExcludeLines, excludeLines);
     }
 
+    [Theory(DisplayName = "Нова версія утиліти оновлює застарілі хуки без дублів; чужі лишаються, скіл доставляється")]
+    [InlineData("Edit|Write|NotebookEdit", "Edit")]
+    [InlineData("\"timeout\": 30", "\"timeout\": 60")]
+    [InlineData("post-edit", "old-command")]
+    public async Task Update_WhenHooksAreOutdated(string current, string outdated)
+    {
+        _folder.WriteFile(SettingsFile, ForeignSettings);
+        string program = CreateProgram("tools");
+        HookInstaller installer = HookInstallerFactory.CreateInstaller(program);
+        await installer.AddHooksAsync(_root, CancellationToken.None);
+        JsonNode? expected = LoadSettings();
+        string installedJson = await File.ReadAllTextAsync(_settingsPath);
+        _folder.WriteFile(SettingsFile, installedJson.Replace(current, outdated));
+        string skillPath = Path.Combine(_root, SkillSandbox.SkillFile);
+        File.Delete(skillPath);
+
+        await installer.UpdateAsync(_root, CancellationToken.None);
+
+        JsonNode? actual = LoadSettings();
+        bool isUpdated = JsonNode.DeepEquals(expected, actual);
+        Assert.True(isUpdated);
+        Assert.True(File.Exists(skillPath));
+    }
+
+    [Fact(DisplayName = "Хуки вимкнено — нова версія їх не повертає й файла не чіпає")]
+    public async Task Update_WhenHooksAreOff()
+    {
+        _folder.WriteFile(SettingsFile, ForeignSettings);
+        string program = CreateProgram("tools");
+        HookInstaller installer = HookInstallerFactory.CreateInstaller(program);
+
+        await installer.UpdateAsync(_root, CancellationToken.None);
+
+        string settings = await File.ReadAllTextAsync(_settingsPath);
+        Assert.Equal(ForeignSettings, settings);
+    }
+
+    [Theory(DisplayName = "Хуки іншої копії утиліти: наявної — не чіпаємо, видаленої — переводимо на себе")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Update_WhenHooksBelongToOtherCopy(bool isOtherPresent)
+    {
+        string otherProgram = CreateProgram("other");
+        string program = CreateProgram("tools");
+        HookInstaller otherInstaller = HookInstallerFactory.CreateInstaller(otherProgram);
+        HookInstaller installer = HookInstallerFactory.CreateInstaller(program);
+        await otherInstaller.AddHooksAsync(_root, CancellationToken.None);
+        if (isOtherPresent is false)
+        {
+            File.Delete(otherProgram);
+        }
+
+        await installer.UpdateAsync(_root, CancellationToken.None);
+
+        bool isOwned = await installer.HasHooksAsync(_root, CancellationToken.None);
+        Assert.NotEqual(isOtherPresent, isOwned);
+    }
+
     [Fact(DisplayName = "Хук людини в нашій групі лишається після прибирання")]
     public async Task Remove_WhenForeignHandlerIsInOwnGroup()
     {

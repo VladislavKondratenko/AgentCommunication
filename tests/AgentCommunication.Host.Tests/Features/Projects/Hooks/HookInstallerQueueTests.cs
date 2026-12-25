@@ -23,11 +23,12 @@ public sealed class HookInstallerQueueTests
         TaskCompletionSource<SkillChange?> search = new();
         ValueTask<SkillChange?> pendingSearch = new(search.Task);
         _file.LoadAsync(Root, Arg.Any<CancellationToken>()).Returns(settings);
-        _editor.HasCurrentHooks(settings).Returns(true);
+        _editor.HasOwnHooks(settings).Returns(true);
+        _editor.HasLatestHooks(settings).Returns(true);
         _skillInstaller.FindInstallChangeAsync(Root, Arg.Any<CancellationToken>()).Returns(pendingSearch);
         using HookInstaller installer = CreateInstaller();
 
-        Task updating = installer.UpdateSkillAsync(Root, CancellationToken.None).AsTask();
+        Task updating = installer.UpdateAsync(Root, CancellationToken.None).AsTask();
         Task removing = installer.RemoveHooksAsync(Root, CancellationToken.None).AsTask();
         await _skillInstaller.DidNotReceive().FindRemovalChangeAsync(Root, Arg.Any<CancellationToken>());
         search.SetResult(null);

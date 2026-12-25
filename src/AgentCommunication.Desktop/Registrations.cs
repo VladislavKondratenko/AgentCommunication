@@ -12,6 +12,7 @@ using AgentCommunication.Desktop.Features.Shared.Languages;
 using AgentCommunication.Desktop.Features.Shell;
 using AgentCommunication.Desktop.Features.Shell.Instances;
 using AgentCommunication.Desktop.Features.Tray;
+using AgentCommunication.Desktop.Features.Updates;
 using AgentCommunication.Desktop.Features.Workspace;
 using AgentCommunication.Desktop.Features.Workspace.Navigation;
 using AgentCommunication.Protocol.Channel;
@@ -21,13 +22,13 @@ namespace AgentCommunication.Desktop;
 
 internal static class Registrations
 {
-    /// <summary>Вікно; потребує в контейнері IWindowHost та ILanguagePreference.</summary>
+    /// <summary>Вікно; потребує в контейнері IWindowHost, IHostControl та ILanguagePreference.</summary>
     public static IServiceCollection AddDesktop(this IServiceCollection services)
     {
         services.AddLogging();
         services.AddSingleton(TimeProvider.System);
 
-        return services.AddShell().AddShared().AddLogin().AddWorkspace();
+        return services.AddShell().AddShared().AddLogin().AddWorkspace().AddUpdates();
     }
 
     private static IServiceCollection AddShell(this IServiceCollection services)
@@ -85,6 +86,15 @@ internal static class Registrations
         services.AddTransient<NewProjectViewModel>();
         services.AddTransient<GroupPickerViewModel>();
         services.AddTransient<AccountPageViewModel>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddUpdates(this IServiceCollection services)
+    {
+        services.AddSingleton<UpdateViewModel>();
+        services.AddSingleton<IUpdateClient, VelopackUpdateClient>();
+        services.AddSingleton<IHostVersionKeeper, HostVersionKeeper>();
 
         return services;
     }

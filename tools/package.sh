@@ -127,6 +127,24 @@ echo "==> Velopack"
 dotnet tool restore
 dotnet vpk --yes --skip-updates pack "$@" --channel "$channel"
 
+# --- Файли для оновлення з вікна (X42) ------------------------------------------------------------------------------
+# Програма шукає в релізі releases.<канал>.json і пакунок, названий у ньому. Реліз спільний для всіх систем, тож однакові
+# назви пакунків затерли б один одного: назва не для Windows має містити канал.
+feed="$output_dir/releases.$channel.json"
+set -- "$output_dir/$pack_id-$version"*-full.nupkg
+package=$1
+if [ $# -ne 1 ] || [ ! -f "$package" ] || ! grep -q "$(basename "$package")" "$feed"; then
+  echo "Файли оновлення не складено: $feed" >&2
+  exit 1
+fi
+case "$channel:$(basename "$package")" in
+  win:* | *"-$channel-full.nupkg") ;;
+  *)
+    echo "У назві пакунка немає каналу $channel: $package" >&2
+    exit 1
+    ;;
+esac
+
 # --- Перевірка вмісту -----------------------------------------------------------------------------------------------
 if [ "$system" = osx ]; then
   installer="$output_dir/$pack_id-$channel-Setup.pkg"
@@ -145,7 +163,7 @@ else
   installer="$output_dir/$pack_id-$channel-Setup.exe"
   # tar із самої Windows читає zip; unzip у Git Bash є не скрізь (на GitHub Actions немає).
   mkdir "$work_dir/expanded"
-  "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" -xf "$output_dir/$pack_id-$version-full.nupkg" \
+  "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" -xf "$package" \
     -C "$(cygpath -w "$work_dir/expanded")"
   programs="$work_dir/expanded/lib/app"
   suffix=.exe

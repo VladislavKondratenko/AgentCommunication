@@ -4,6 +4,7 @@ namespace AgentCommunication.Domain.Claims;
 internal static class ClaimFormat
 {
     public const string SummaryLabel = "Беру";
+    public const string ContextLabel = "Контекст";
     public const string ZoneLabel = "Зона";
     public const string BranchLabel = "Гілка";
     public const string ContractsLabel = "Контракти";

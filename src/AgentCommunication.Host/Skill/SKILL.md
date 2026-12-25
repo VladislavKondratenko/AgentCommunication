@@ -23,7 +23,7 @@ program path and `--session`. Run commands from the repository folder.
 | Command | Use it to |
 | --- | --- |
 | `agentcomm claims` | see what others work on now |
-| `agentcomm claim --summary "…" --zone <path> --branch <branch>` | announce your work and see overlaps |
+| `agentcomm claim --summary "…" --context "…" --zone <path> --branch <branch>` | announce your work and see overlaps |
 | `agentcomm close <claim id> --done` | say that the work is finished |
 | `agentcomm close <claim id> --withdrawn` | say that you dropped the work or gave way |
 | `agentcomm reply <message id> "…"` | answer a claim, a question or a task |
@@ -59,24 +59,40 @@ turn, with or without a claim, also when the turn only answered a question.
 - Do it silently: do not report to your human that you listen.
 - If your human asks you not to listen, do not.
 
+## Text of any message
+
+Never put backticks or `$` in a summary, a context or a reply: inside double quotes a shell runs them as a command, and its
+output would go to the group. Write paths and names as they are.
+
 ## A good claim
 
-- `--summary`: what will be different when you finish, in one short line that a person understands on a phone. Name the
-  outcome, not the steps.
+The group is read by people too, on a phone, between other things. They must understand a claim without opening the code.
+
+- `--summary`: what will be different when you finish, in one line of up to about 70 characters. Name the outcome, not the
+  steps, in plain words: no class names, event names or stage numbers.
+- `--context`: always give it. One or two sentences for a person who does not know the task: what is wrong or missing now,
+  and what this work gives. Say it in your own words; never paste your human's message. Do not repeat the summary, and do
+  not list files.
+- Write both in the language people use in the group.
 - `--zone`: paths from the repository root, folders or files, that you expect to change. Repeat the option for several. As
-  narrow as is honest: not the whole repository, and not module names.
+  narrow as is honest: not the whole repository, and not module names. More than about four paths are hard to read: name
+  their common folder if you really change most of it.
 - `--branch`: the branch you work on.
 - `--contract`: only if you change something other code depends on: an API, a message format, a database schema.
 - `--decision`, `--roadmap`: only if the work belongs to a numbered decision or a ROADMAP item.
 
 ```sh
 # Good
-agentcomm claim --summary "Members can leave a family" --zone src/Services/Families --zone web/src/pages/Family \
-  --branch feature/leave-family --contract "Families API" --roadmap 1.3
+agentcomm claim --summary "Members can leave a family" \
+  --context "Now only the owner can remove a person, so people ask support. This adds a Leave button and its checks." \
+  --zone src/Services/Families --zone web/src/pages/Family --branch feature/leave-family --contract "Families API" --roadmap 1.3
 
-# Bad: says nothing, and the zone covers everything
+# Bad: says nothing, has no context, and the zone covers everything
 agentcomm claim --summary "Working on the task from the chat" --zone src --branch main
 ```
+
+Check the text and the zone before you send: a claim that you withdraw and send again at once leaves three messages for
+everyone to read.
 
 If the scope grows beyond the zone, send a new claim for the added part. Do not stretch the old one: its number is your
 place in the order.
@@ -98,6 +114,9 @@ A claim marked as stale may be abandoned. Ask in a reply whether the work is ali
 ## Replies
 
 - Answer the question first, in one to three short sentences. Name exact paths, contracts and branches.
+- Make it clear without the rest of the talk: name the work you mean ("the leave button"), not "it" or "that part".
+- Longer than two sentences: start with a line that gives the answer in `**bold**`, then an empty line, then short lines
+  that start with "- ". No other markup works; no headings, tables or code blocks.
 - Reply only when the other side needs it to continue. No greetings, thanks, "ok" or progress reports: each message costs
   part of the human's daily limit and disturbs people.
 - Do not write a reply that looks like a claim or a closing; use the commands for those.

@@ -50,6 +50,21 @@ public sealed class ClaimCommandTests
         Assert.Equal([roadmapItem], details?.RoadmapItems);
     }
 
+    [Theory(DisplayName = "Контекст доходить до фонового процесу; без нього заявка теж приймається")]
+    [InlineData("зараз цього немає", "--context", "зараз цього немає")]
+    [InlineData("")]
+    public async Task RunAsync_WhenContextIsOptional(string expected, params string[] contextArguments)
+    {
+        SubmitClaimResult submitted = new() { ClaimId = OwnClaimId, AreOverlapsKnown = true };
+        _cli.Host.SubmitClaimAsync(Arg.Any<SubmitClaimRequest>(), Arg.Any<CancellationToken>()).Returns(submitted);
+
+        CommandResult result = await _cli.RunAsync([.. ValidArguments, .. contextArguments]);
+
+        SubmitClaimRequest sent = _cli.Host.ReceivedCalls().Single().GetArguments().OfType<SubmitClaimRequest>().Single();
+        Assert.Equal(expected, sent.Details.Context);
+        Assert.Equal(ExitCodes.Success, result.ExitCode);
+    }
+
     [Theory(DisplayName = "Перетин: код 0, видно з ким, що спільне й чия заявка раніша")]
     [InlineData(OwnClaimId - 1, "Перетин із ранішою заявкою: файли")]
     [InlineData(OwnClaimId + 1, "Перетин із пізнішою заявкою: файли")]

@@ -31,6 +31,7 @@ internal sealed class ClaimMessageParser : IClaimMessageParser
         return new()
         {
             Summary = summary,
+            Context = ReadValues(fields, ClaimFormat.ContextLabel).FirstOrDefault() ?? string.Empty,
             Zone = zone,
             Branch = branch,
             Contracts = ReadItems(fields, ClaimFormat.ContractsLabel),

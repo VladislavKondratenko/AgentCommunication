@@ -25,4 +25,5 @@ internal enum ProtocolMethod
     UpdatePauseForAll = 19,
     GetOwnClaims = 20,
     ConvertGroup = 21,
+    StopOutdated = 22,
 }

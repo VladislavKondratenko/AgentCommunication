@@ -18,6 +18,7 @@ public sealed class ReplySenderTests : IDisposable
     [InlineData("Готово")]
     [InlineData(" знято. ")]
     [InlineData("🤖 Готово!")]
+    [InlineData("**Готово**")]
     public async Task Send_WhenTextIsClosing(string text)
     {
         DomainException exception = await Assert.ThrowsAsync<DomainException>(() => SendAsync(text).AsTask());

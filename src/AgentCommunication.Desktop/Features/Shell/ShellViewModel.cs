@@ -1,6 +1,7 @@
 using AgentCommunication.Desktop.Features.Login;
 using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Desktop.Features.Shared.Languages;
+using AgentCommunication.Desktop.Features.Updates;
 using AgentCommunication.Desktop.Features.Workspace;
 using AgentCommunication.Domain.Connection;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -25,17 +26,21 @@ internal sealed class ShellViewModel : ObservableObject
         WorkspaceViewModel workspace,
         UnavailableViewModel unavailable,
         ILoginEntrySelector entrySelector,
-        ILanguageSwitcher languageSwitcher)
+        ILanguageSwitcher languageSwitcher,
+        UpdateViewModel update)
     {
         _login = login;
         _workspace = workspace;
         _unavailable = unavailable;
         _entrySelector = entrySelector;
         _content = login;
+        Update = update;
         monitor.Refreshed += (_, snapshot) => Apply(snapshot);
         entrySelector.Changed += (_, _) => Apply(_snapshot);
         languageSwitcher.Changed += (_, _) => ReopenContent();
     }
+
+    public UpdateViewModel Update { get; }
 
     public object? Content
     {

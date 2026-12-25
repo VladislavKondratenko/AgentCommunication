@@ -27,9 +27,24 @@ internal sealed class HookSettingsEditor : IHookSettingsEditor
         return HookCatalog.Definitions.All(definition => HasCurrentHook(settings, definition));
     }
 
+    public bool HasLatestHooks(JsonObject settings)
+    {
+        JsonObject latest = [];
+        AddHooks(latest);
+
+        return DescribeOwnHooks(settings).SequenceEqual(DescribeOwnHooks(latest));
+    }
+
     public bool HasOwnHooks(JsonObject settings)
     {
-        return ListEvents(settings).SelectMany(x => ListGroups(x.Value)).SelectMany(ListHandlers).Any(IsOwn);
+        return ListPrograms(settings).Count > 0;
+    }
+
+    public IReadOnlyList<string> ListPrograms(JsonObject settings)
+    {
+        IEnumerable<JsonObject> handlers = ListEvents(settings).SelectMany(x => ListGroups(x.Value)).SelectMany(ListHandlers);
+
+        return [.. handlers.Where(IsOwn).Select(x => FindText(x[CommandKey])).OfType<string>().Distinct()];
     }
 
     public void AddHooks(JsonObject settings)
@@ -152,6 +167,17 @@ internal sealed class HookSettingsEditor : IHookSettingsEditor
         return program is not null && HookProgram.IsProgram(program) && group == HookCatalog.CommandGroup;
     }
 
+    private static IEnumerable<string> DescribeOwnHooks(JsonObject settings)
+    {
+        IEnumerable<string> descriptions =
+            from settingsEvent in ListEvents(settings)
+            from eventGroup in ListGroups(settingsEvent.Value)
+            from handler in ListHandlers(eventGroup).Where(IsOwn)
+            select $"{settingsEvent.Key} {FindText(eventGroup[MatcherKey])} {handler.ToJsonString()}";
+
+        return descriptions.Order(StringComparer.Ordinal);
+    }
+
     private static string? FindText(JsonNode? node)
     {
         return node is JsonValue value && value.TryGetValue(out string? text) ? text : null;
@@ -159,17 +185,9 @@ internal sealed class HookSettingsEditor : IHookSettingsEditor
 
     private static Dictionary<string, JsonArray> ListEvents(JsonObject settings)
     {
-        Dictionary<string, JsonArray> events = [];
-        JsonObject hooks = settings[HooksKey] is JsonObject existing ? existing : [];
-        foreach ((string eventName, JsonNode? value) in hooks)
-        {
-            if (value is JsonArray groups)
-            {
-                events[eventName] = groups;
-            }
-        }
+        JsonObject hooks = settings[HooksKey] as JsonObject ?? [];
 
-        return events;
+        return hooks.Where(x => x.Value is JsonArray).ToDictionary(x => x.Key, x => x.Value as JsonArray ?? []);
     }
 
     // Копії списків: під час обходу з самих масивів вилучаються записи.

@@ -7,16 +7,20 @@ namespace AgentCommunication.Domain.Claims;
 internal sealed class ClaimMessageFormatter : IClaimMessageFormatter
 {
     private const char LineBreak = '\n';
+    // Два-три речення: довший текст на телефоні не читають, а в групу міг би піти запит людини.
+    private const int ContextMaximumLength = 400;
 
-    public string FormatClaim(ClaimDetails details)
+    public StyledText FormatClaim(ClaimDetails details)
     {
         string summary = ReadRequiredValue(details.Summary, Texts.SummaryEmpty);
         string zone = FormatZone(details.Zone);
         string branch = ReadRequiredValue(details.Branch, Texts.BranchEmpty);
 
+        string headline = FormatField(ClaimFormat.SummaryLabel, summary);
+        IReadOnlyList<string> context = FormatContext(details.Context);
+        string introduction = string.Join(LineBreak, [headline, .. context]);
         List<string> lines =
         [
-            FormatField(ClaimFormat.SummaryLabel, summary),
             FormatField(ClaimFormat.ZoneLabel, zone),
             FormatField(ClaimFormat.BranchLabel, branch),
             .. FormatOptionalField(ClaimFormat.ContractsLabel, details.Contracts),
@@ -24,17 +28,42 @@ internal sealed class ClaimMessageFormatter : IClaimMessageFormatter
             .. FormatOptionalField(ClaimFormat.RoadmapLabel, details.RoadmapItems),
         ];
 
-        return string.Join(LineBreak, lines);
+        string specifics = string.Join(LineBreak, lines);
+
+        return new()
+        {
+            Text = $"{introduction}{LineBreak}{specifics}",
+            Spans =
+            [
+                new() { Offset = 0, Length = headline.Length, Style = MessageStyle.Bold },
+                new() { Offset = introduction.Length + 1, Length = specifics.Length, Style = MessageStyle.Quote },
+            ],
+        };
     }
 
-    public string FormatClosing(ClaimClosingKind kind)
+    public StyledText FormatClosing(ClaimClosingKind kind)
     {
-        return kind switch
+        string text = kind switch
         {
             ClaimClosingKind.Done => ClaimFormat.DoneText,
             ClaimClosingKind.Withdrawn => ClaimFormat.WithdrawnText,
             _ => throw new DomainException(ErrorCode.InvalidInput, Texts.ClosingKindMissing),
         };
+        MessageSpan span = new() { Offset = 0, Length = text.Length, Style = MessageStyle.Bold };
+
+        return new() { Text = text, Spans = [span] };
+    }
+
+    private static IReadOnlyList<string> FormatContext(string context)
+    {
+        string collapsed = SingleLineText.NormalizeSpaces(context);
+        if (collapsed.Length > ContextMaximumLength)
+        {
+            string message = Texts.FormatText(Texts.ContextTooLong, ContextMaximumLength);
+            throw new DomainException(ErrorCode.InvalidInput, message);
+        }
+
+        return collapsed.Length == 0 ? [] : [FormatField(ClaimFormat.ContextLabel, collapsed)];
     }
 
     private static string FormatZone(IReadOnlyList<string> zone)

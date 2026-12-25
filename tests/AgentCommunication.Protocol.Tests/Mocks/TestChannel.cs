@@ -36,15 +36,18 @@ internal sealed class TestChannel : IAsyncDisposable
         _clientServices = BuildClientServices();
         AgentClient = _clientServices.GetRequiredService<IAgentHost>();
         WindowClient = _clientServices.GetRequiredService<IWindowHost>();
+        ControlClient = _clientServices.GetRequiredService<IHostControl>();
     }
 
     public ChannelOptions Options { get; }
     public IAgentHost AgentHost { get; } = Substitute.For<IAgentHost>();
     public IWindowHost WindowHost { get; } = Substitute.For<IWindowHost>();
+    public IHostControl HostControl { get; } = Substitute.For<IHostControl>();
     public IHostLauncher Launcher { get; } = Substitute.For<IHostLauncher>();
     public ConcurrentQueue<string> LogMessages { get; } = [];
     public IAgentHost AgentClient { get; }
     public IWindowHost WindowClient { get; }
+    public IHostControl ControlClient { get; }
     public CancellationToken Token => _timeout.Token;
 
     public void StartServer()
@@ -115,6 +118,7 @@ internal sealed class TestChannel : IAsyncDisposable
         services.AddSingleton(Options);
         services.AddSingleton(AgentHost);
         services.AddSingleton(WindowHost);
+        services.AddSingleton(HostControl);
         services.AddSingleton(LogMessages);
         services.AddSingleton(typeof(ILogger<>), typeof(RecordingLogger<>));
         services.AddProtocolServer();

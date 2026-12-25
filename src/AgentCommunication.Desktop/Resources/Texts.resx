@@ -408,4 +408,25 @@
   <data name="TrayExit" xml:space="preserve">
     <value>Quit (agents keep working)</value>
   </data>
+  <data name="UpdateTitle" xml:space="preserve">
+    <value>Version {0} is available</value>
+  </data>
+  <data name="UpdateHint" xml:space="preserve">
+    <value>The app installs it and opens again. Your sign-in and projects are kept.</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="UpdateLater" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Downloading: {0}%</value>
+  </data>
+  <data name="UpdateInstalling" xml:space="preserve">
+    <value>Installing: the window will close and open again.</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>The update failed. Check the internet connection and try again.</value>
+  </data>
 </root>

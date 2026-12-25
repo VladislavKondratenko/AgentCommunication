@@ -175,6 +175,6 @@ public sealed class SkillInstallationTests : IDisposable
 
     private async Task UpdateSkillAsync()
     {
-        await Installer.UpdateSkillAsync(_sandbox.Root, CancellationToken.None);
+        await Installer.UpdateAsync(_sandbox.Root, CancellationToken.None);
     }
 }

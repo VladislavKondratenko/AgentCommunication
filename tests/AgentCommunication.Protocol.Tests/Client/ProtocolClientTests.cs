@@ -165,6 +165,18 @@ public sealed class ProtocolClientTests
         await channel.WindowHost.Received(Once).UpdatePauseForAllAsync(IsPaused, Arg.Any<CancellationToken>());
     }
 
+    [Fact(DisplayName = "Прохання зупинити застарілий процес доходить разом із версією")]
+    public async Task StopOutdated_WhenServerRuns()
+    {
+        const string version = "0.2.0-beta.1";
+        await using TestChannel channel = new();
+        channel.StartServer();
+
+        await channel.ControlClient.StopOutdatedAsync(version, channel.Token);
+
+        await channel.HostControl.Received(Once).StopOutdatedAsync(version, Arg.Any<CancellationToken>());
+    }
+
     [Theory(DisplayName = "DomainException відновлюється з кодом і текстом"), AutoData]
     public async Task SendReplyAsync_WhenHostRefuses(ReplyRequest request)
     {

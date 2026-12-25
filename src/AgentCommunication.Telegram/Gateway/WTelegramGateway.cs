@@ -102,10 +102,15 @@ internal sealed class WTelegramGateway : ITelegramGateway
         Channel group = await _groups.FindAsync(message.GroupId, cancellationToken);
         InputPeer peer = group.ToInputPeer();
         int replyToId = (int)(message.ReplyToId ?? 0);
+        MessageEntity[]? entities = MessageEntityBuilder.BuildEntities(message.Spans);
 
         Message? sent = await _calls.RunAsync(
             () => _client.SendMessageAsync(
-                peer, message.Text, reply_to_msg_id: replyToId, preview: Client.LinkPreview.Disabled),
+                peer,
+                message.Text,
+                reply_to_msg_id: replyToId,
+                entities: entities,
+                preview: Client.LinkPreview.Disabled),
             cancellationToken);
 
         // Бібліотека повертає null, коли не впізнала повідомлення у відповіді: чи воно в групі, невідомо.

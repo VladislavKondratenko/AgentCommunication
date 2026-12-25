@@ -9,6 +9,7 @@ internal static class Registrations
     public static IServiceCollection AddConnection(this IServiceCollection services)
     {
         services.AddSingleton<IWindowHost, WindowHost>();
+        services.AddSingleton<IHostControl, HostControl>();
         services.AddHostedService<ConnectionResumeWorker>();
         return services;
     }

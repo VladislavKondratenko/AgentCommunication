@@ -11,7 +11,7 @@ namespace AgentCommunication.Protocol;
 
 public static class Registrations
 {
-    /// <summary>IAgentHost та IWindowHost через канал, ILanguagePreference; фоновий процес піднімається за першої потреби.</summary>
+    /// <summary>IAgentHost, IWindowHost та IHostControl через канал, ILanguagePreference; фоновий процес піднімається за першої потреби.</summary>
     public static IServiceCollection AddProtocolClient(this IServiceCollection services)
     {
         services.TryAddSingleton(_ => BuildChannelOptions());
@@ -21,11 +21,12 @@ public static class Registrations
         services.AddSingleton<IChannelClient, ChannelClient>();
         services.AddSingleton<IAgentHost, AgentHostClient>();
         services.AddSingleton<IWindowHost, WindowHostClient>();
+        services.AddSingleton<IHostControl, HostControlClient>();
 
         return services;
     }
 
-    /// <summary>IHostLock, IProtocolServer, ILanguagePreference; потребує в контейнері IAgentHost, IWindowHost і журналу.</summary>
+    /// <summary>IHostLock, IProtocolServer, ILanguagePreference; потребує в контейнері IAgentHost, IWindowHost, IHostControl і журналу.</summary>
     public static IServiceCollection AddProtocolServer(this IServiceCollection services)
     {
         services.TryAddSingleton(_ => BuildChannelOptions());

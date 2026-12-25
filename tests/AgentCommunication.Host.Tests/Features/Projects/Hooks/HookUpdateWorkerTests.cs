@@ -1,7 +1,6 @@
 using AgentCommunication.Domain.Errors;
 using AgentCommunication.Host.Features.Projects.Hooks;
 using AgentCommunication.Host.Features.Projects.Services;
-using AgentCommunication.Host.Features.Projects.Skills;
 using AgentCommunication.Host.Features.Projects.Storage;
 using AgentCommunication.Host.Tests.Features.Projects.Mocks;
 using AgentCommunication.Protocol.Window;
@@ -11,9 +10,9 @@ using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using Xunit;
 
-namespace AgentCommunication.Host.Tests.Features.Projects.Skills;
+namespace AgentCommunication.Host.Tests.Features.Projects.Hooks;
 
-public sealed class SkillUpdateWorkerTests
+public sealed class HookUpdateWorkerTests
 {
     private const string BrokenFolder = "/work/broken";
     private const string HealthyFolder = "/work/healthy";
@@ -33,7 +32,7 @@ public sealed class SkillUpdateWorkerTests
         await sandbox.GetService<IProjectEditor>().AddProjectAsync(project, CancellationToken.None);
         File.Delete(skillPath);
         IEnumerable<IHostedService> services = sandbox.GetService<IEnumerable<IHostedService>>();
-        SkillUpdateWorker worker = services.OfType<SkillUpdateWorker>().Single();
+        HookUpdateWorker worker = services.OfType<HookUpdateWorker>().Single();
 
         await RunAsync(worker);
 
@@ -45,12 +44,12 @@ public sealed class SkillUpdateWorkerTests
     {
         IOException failure = new();
         SetProjects(BrokenFolder, HealthyFolder);
-        _installer.UpdateSkillAsync(BrokenFolder, Arg.Any<CancellationToken>()).Throws(failure);
-        using SkillUpdateWorker worker = CreateWorker();
+        _installer.UpdateAsync(BrokenFolder, Arg.Any<CancellationToken>()).Throws(failure);
+        using HookUpdateWorker worker = CreateWorker();
 
         await RunAsync(worker);
 
-        await _installer.Received(1).UpdateSkillAsync(HealthyFolder, Arg.Any<CancellationToken>());
+        await _installer.Received(1).UpdateAsync(HealthyFolder, Arg.Any<CancellationToken>());
     }
 
     [Fact(DisplayName = "Пошкоджений список проєктів не зупиняє процес")]
@@ -58,7 +57,7 @@ public sealed class SkillUpdateWorkerTests
     {
         DomainException failure = new(ErrorCode.Internal, "збій");
         _store.GetProjects().Throws(failure);
-        using SkillUpdateWorker worker = CreateWorker();
+        using HookUpdateWorker worker = CreateWorker();
 
         Exception? exception = await Record.ExceptionAsync(() => RunAsync(worker));
 
@@ -71,10 +70,10 @@ public sealed class SkillUpdateWorkerTests
         using ManualResetEventSlim disk = new();
         SetProjects(HealthyFolder);
         _installer
-            .UpdateSkillAsync(HealthyFolder, Arg.Any<CancellationToken>())
+            .UpdateAsync(HealthyFolder, Arg.Any<CancellationToken>())
             .Returns(ValueTask.CompletedTask)
             .AndDoes(_ => disk.Wait(Patience));
-        using SkillUpdateWorker worker = CreateWorker();
+        using HookUpdateWorker worker = CreateWorker();
 
         await worker.StartAsync(CancellationToken.None);
         bool isStillWorking = worker.ExecuteTask?.IsCompleted is false;
@@ -84,15 +83,15 @@ public sealed class SkillUpdateWorkerTests
         Assert.True(isStillWorking);
     }
 
-    private static async Task RunAsync(SkillUpdateWorker worker)
+    private static async Task RunAsync(HookUpdateWorker worker)
     {
         await worker.StartAsync(CancellationToken.None);
         await (worker.ExecuteTask ?? Task.CompletedTask);
     }
 
-    private SkillUpdateWorker CreateWorker()
+    private HookUpdateWorker CreateWorker()
     {
-        return new(_store, _installer, NullLogger<SkillUpdateWorker>.Instance);
+        return new(_store, _installer, NullLogger<HookUpdateWorker>.Instance);
     }
 
     private void SetProjects(params IReadOnlyList<string> folders)

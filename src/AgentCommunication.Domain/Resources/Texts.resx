@@ -15,6 +15,9 @@
   <data name="SummaryEmpty" xml:space="preserve">
     <value>The claim summary is empty.</value>
   </data>
+  <data name="ContextTooLong" xml:space="preserve">
+    <value>The claim context is too long: at most {0} characters.</value>
+  </data>
   <data name="ZoneEmpty" xml:space="preserve">
     <value>The claim zone is empty.</value>
   </data>

@@ -35,6 +35,7 @@ internal static class Texts
     public static string FieldAuthor => GetText(nameof(FieldAuthor));
     public static string FieldText => GetText(nameof(FieldText));
     public static string FieldSummary => GetText(nameof(FieldSummary));
+    public static string FieldContext => GetText(nameof(FieldContext));
     public static string FieldZone => GetText(nameof(FieldZone));
     public static string FieldBranch => GetText(nameof(FieldBranch));
     public static string FieldContracts => GetText(nameof(FieldContracts));

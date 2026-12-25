@@ -2,6 +2,8 @@ using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Desktop.Features.Shell;
 using AgentCommunication.Desktop.Features.Shell.Instances;
 using AgentCommunication.Desktop.Features.Tray;
+using AgentCommunication.Desktop.Features.Updates;
+using AgentCommunication.Protocol.Versions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -72,8 +74,13 @@ internal sealed partial class App : Application
     {
         IHostMonitor monitor = _services.GetRequiredService<IHostMonitor>();
         IWindowInstance instance = _services.GetRequiredService<IWindowInstance>();
-        Task watchingHost = monitor.WatchAsync(_closing.Token).AsTask();
         Task watchingInstances = instance.WatchAsync(_closing.Token).AsTask();
-        await Task.WhenAll(watchingHost, watchingInstances);
+        IHostVersionKeeper versionKeeper = _services.GetRequiredService<IHostVersionKeeper>();
+        await versionKeeper.StopOutdatedAsync(ProgramVersion.Current, _closing.Token);
+
+        UpdateViewModel update = _services.GetRequiredService<UpdateViewModel>();
+        Task watchingHost = monitor.WatchAsync(_closing.Token).AsTask();
+        Task watchingUpdates = update.WatchAsync(_closing.Token).AsTask();
+        await Task.WhenAll(watchingInstances, watchingHost, watchingUpdates);
     }
 }

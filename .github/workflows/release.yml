@@ -50,10 +50,39 @@ jobs:
           esac
           sh tools/package.sh "$version" "$RUNNER_TEMP/package" "$RID"
 
+      # Те саме, що робить кнопка «Оновити» (X42), але без вікна: замінити програму, поки працює старий фоновий процес.
+      # Лише macOS: на відміну від Windows, на комп'ютері розробника цього не перевірити. Ознака заміни — інший inode.
+      - name: Update replaces the running app
+        if: runner.os == 'macOS'
+        timeout-minutes: 3
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          pkgutil --expand-full "$RUNNER_TEMP/package/AgentCommunication-$RID-Setup.pkg" "$RUNNER_TEMP/expanded"
+          mkdir "$RUNNER_TEMP/installed"
+          cp -R "$(find "$RUNNER_TEMP/expanded" -type d -name AgentCommunication.app | head -n 1)" "$RUNNER_TEMP/installed/"
+          app="$RUNNER_TEMP/installed/AgentCommunication.app"
+          host="$app/Contents/MacOS/AgentCommunication.Host"
+
+          AGENTCOMM_DATA_FOLDER="$RUNNER_TEMP/data" "$host" &
+          sleep 3
+          kill -0 $!
+          before=$(stat -f %i "$host")
+          "$app/Contents/MacOS/UpdateMac" apply --norestart --silent --log "$RUNNER_TEMP/update.log" \
+            --package "$(ls "$RUNNER_TEMP/package/"*-full.nupkg)" || { cat "$RUNNER_TEMP/update.log"; exit 1; }
+          if [ "$(stat -f %i "$host")" = "$before" ]; then cat "$RUNNER_TEMP/update.log"; exit 1; fi
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/MacOS/AgentCommunication.Cli" --help > /dev/null
+          if kill $! 2>/dev/null; then echo "Старий фоновий процес пережив заміну: його зупиняє вікно."; fi
+
       - uses: actions/upload-artifact@v7
         with:
           name: AgentCommunication-${{ matrix.rid }}
-          path: ${{ runner.temp }}/package/AgentCommunication-*-Setup.*
+          # Пакунок і releases.<канал>.json потрібні кнопці «Оновити» у вікні (X42).
+          path: |
+            ${{ runner.temp }}/package/AgentCommunication-*-Setup.*
+            ${{ runner.temp }}/package/AgentCommunication-*-full.nupkg
+            ${{ runner.temp }}/package/releases.*.json
           if-no-files-found: error
           compression-level: 0
 
@@ -77,6 +106,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
+          # Без будь-якого з дев'яти файлів частина людей не змогла б оновитися з вікна.
+          count=$(find installers -type f | wc -l)
+          if [ "$count" -ne 9 ]; then
+            find installers -type f
+            echo "::error::Очікувалося 9 файлів, а є $count."
+            exit 1
+          fi
           # Повторний запуск оновлює чернетку, але ніколи не підміняє файлів уже опублікованого релізу.
           is_draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)
           case "$is_draft" in

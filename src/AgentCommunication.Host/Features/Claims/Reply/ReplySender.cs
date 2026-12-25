@@ -10,22 +10,26 @@ namespace AgentCommunication.Host.Features.Claims.Reply;
 internal sealed class ReplySender : IReplySender
 {
     private readonly IClaimMessageParser _parser;
+    private readonly IMarkupParser _markup;
     private readonly IAgentMessenger _messenger;
 
-    public ReplySender(IClaimMessageParser parser, IAgentMessenger messenger)
+    public ReplySender(IClaimMessageParser parser, IMarkupParser markup, IAgentMessenger messenger)
     {
         _parser = parser;
+        _markup = markup;
         _messenger = messenger;
     }
 
     public async ValueTask SendAsync(AgentChat chat, ReplyRequest request, CancellationToken cancellationToken)
     {
-        CheckText(request.Text);
+        // Перевіряється текст уже без зірочок: «**Готово**» група прочитала б як закриття.
+        StyledText text = _markup.Parse(request.Text);
+        CheckText(text.Text);
 
         AgentPost post = new()
         {
             Chat = chat,
-            Text = request.Text,
+            Text = text,
             Kind = SentMessageKind.Reply,
             ReplyToId = request.MessageId,
         };

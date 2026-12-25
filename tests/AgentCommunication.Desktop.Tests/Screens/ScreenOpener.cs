@@ -16,6 +16,7 @@ internal static class ScreenOpener
     private const string PasswordErrorText = "Пароль не підійшов. Спробуйте ще раз.";
     private const string ConversionErrorText =
         "Telegram не відповів, тож невідомо, чи група стала супергрупою. Оновіть список, перш ніж пробувати ще раз.";
+    private const string NewVersion = "0.2.0-beta.1";
     private const string FailedText = "Telegram не відповідає. Перевірте інтернет.";
 
     public static async ValueTask OpenAsync(DesktopFixture desktop, ScreenKind screen)
@@ -67,6 +68,8 @@ internal static class ScreenOpener
             ScreenKind.ProjectNearLimit => OpenPageAsync(() => desktop.Navigator.OpenProject(Samples.Journal)),
             ScreenKind.ProjectPaused => OpenPageAsync(() => desktop.Navigator.OpenProject(Samples.Research)),
             ScreenKind.GroupChange => OpenPageAsync(() => desktop.Navigator.OpenGroupChange(Samples.Bookstore)),
+            ScreenKind.UpdateAvailable => FindUpdateAsync(desktop),
+            ScreenKind.UpdateFailed => FailUpdateAsync(desktop),
             ScreenKind.Account => OpenPageAsync(desktop.Navigator.OpenAccount),
             _ => ValueTask.CompletedTask,
         };
@@ -98,6 +101,25 @@ internal static class ScreenOpener
         await PickFolderAsync(desktop);
         NewProjectViewModel page = desktop.GetPage<NewProjectViewModel>();
         page.Picker.SelectedRow = page.Picker.Rows.Single(row => row.Group.Id == Samples.BasicGroupId);
+    }
+
+    private static async ValueTask FindUpdateAsync(DesktopFixture desktop)
+    {
+        using CancellationTokenSource closing = new();
+        desktop.UpdateClient.FindNewVersionAsync(Arg.Any<CancellationToken>()).Returns(NewVersion);
+        Task watching = desktop.Update.WatchAsync(closing.Token).AsTask();
+        await closing.CancelAsync();
+        await watching;
+    }
+
+    private static async ValueTask FailUpdateAsync(DesktopFixture desktop)
+    {
+        HttpRequestException failure = new();
+        desktop.UpdateClient
+            .LoadUpdateAsync(Arg.Any<IProgress<int>>(), Arg.Any<CancellationToken>())
+            .Returns(ValueTask.FromException(failure));
+        await FindUpdateAsync(desktop);
+        await desktop.Update.UpdateCommand.ExecuteAsync(CancellationToken.None);
     }
 
     private static async ValueTask FailConversionAsync(DesktopFixture desktop)

@@ -55,7 +55,7 @@ internal sealed class MessageSender : IMessageSender
             throw new DomainException(ErrorCode.InvalidInput, Texts.ReplyTargetInvalid);
         }
 
-        return message with { Text = MarkedTextBuilder.BuildText(message.Text) };
+        return MarkedTextBuilder.BuildMessage(message);
     }
 
     private async ValueTask<GroupMessage> SendCoreAsync(OutgoingMessage message, CancellationToken cancellationToken)

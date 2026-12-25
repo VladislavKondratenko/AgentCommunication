@@ -21,6 +21,11 @@ internal sealed record class ParsedArguments
         return GetValues(name).SingleOrDefault();
     }
 
+    public string GetValueOrEmpty(string name)
+    {
+        return FindValue(name) ?? string.Empty;
+    }
+
     public bool HasOption(string name)
     {
         return Options.ContainsKey(name);

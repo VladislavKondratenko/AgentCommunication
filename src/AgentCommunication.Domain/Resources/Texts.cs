@@ -9,6 +9,7 @@ internal static class Texts
     private static readonly ResourceManager Manager = new(typeof(Texts));
 
     public static string SummaryEmpty => ReadText(nameof(SummaryEmpty));
+    public static string ContextTooLong => ReadText(nameof(ContextTooLong));
     public static string ZoneEmpty => ReadText(nameof(ZoneEmpty));
     public static string BranchEmpty => ReadText(nameof(BranchEmpty));
     public static string ClosingKindMissing => ReadText(nameof(ClosingKindMissing));

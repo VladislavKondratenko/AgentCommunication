@@ -56,11 +56,13 @@ internal sealed class ClaimFormatter : IClaimFormatter
     private static IReadOnlyList<ForeignField> BuildFields(Claim claim)
     {
         ClaimDetails details = claim.Details;
+        IReadOnlyList<string> context = details.Context.Length == 0 ? [] : [details.Context];
 
         return
         [
             .. BuildField(Texts.FieldAuthor, [claim.AuthorName]),
             .. BuildField(Texts.FieldSummary, [details.Summary]),
+            .. BuildField(Texts.FieldContext, context),
             .. BuildField(Texts.FieldZone, details.Zone),
             .. BuildField(Texts.FieldBranch, [details.Branch]),
             .. BuildField(Texts.FieldContracts, details.Contracts),

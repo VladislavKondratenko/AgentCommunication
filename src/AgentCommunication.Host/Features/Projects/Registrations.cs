@@ -39,7 +39,7 @@ internal static class Registrations
         services.AddSingleton<IProjectEditor, ProjectEditor>();
         services.AddSingleton<IGroupWhitelist, GroupWhitelist>();
         services.AddSingleton<ISendQuota, SendQuota>();
-        services.AddHostedService<SkillUpdateWorker>();
+        services.AddHostedService<HookUpdateWorker>();
 
         return services;
     }

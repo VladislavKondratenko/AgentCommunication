@@ -4,6 +4,7 @@ using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Desktop.Features.Shared.Languages;
 using AgentCommunication.Desktop.Features.Shell;
 using AgentCommunication.Desktop.Features.Tray;
+using AgentCommunication.Desktop.Features.Updates;
 using AgentCommunication.Desktop.Features.Workspace;
 using AgentCommunication.Desktop.Features.Workspace.Navigation;
 using AgentCommunication.Domain.Connection;
@@ -27,6 +28,8 @@ internal sealed class DesktopFixture : IDisposable
         ServiceCollection services = new();
         services.AddDesktop();
         services.AddSingleton(Host);
+        services.AddSingleton(HostControl);
+        services.AddSingleton(UpdateClient);
         services.AddSingleton<ILanguagePreference>(Language);
         services.AddSingleton<TimeProvider>(Time);
         services.AddSingleton(FolderPicker);
@@ -47,6 +50,8 @@ internal sealed class DesktopFixture : IDisposable
     }
 
     public IWindowHost Host { get; } = Substitute.For<IWindowHost>();
+    public IHostControl HostControl { get; } = Substitute.For<IHostControl>();
+    public IUpdateClient UpdateClient { get; } = Substitute.For<IUpdateClient>();
     public FakeLanguagePreference Language { get; } = new();
     public FakeTimeProvider Time { get; } = new();
     public IFolderPicker FolderPicker { get; } = Substitute.For<IFolderPicker>();
@@ -57,6 +62,7 @@ internal sealed class DesktopFixture : IDisposable
     public TrayViewModel Tray => _provider.GetRequiredService<TrayViewModel>();
     public IMainWindowPresenter Presenter => _provider.GetRequiredService<IMainWindowPresenter>();
     public ShellViewModel Shell => _provider.GetRequiredService<ShellViewModel>();
+    public UpdateViewModel Update => _provider.GetRequiredService<UpdateViewModel>();
     public LoginViewModel Login => _provider.GetRequiredService<LoginViewModel>();
     public WorkspaceViewModel Workspace => _provider.GetRequiredService<WorkspaceViewModel>();
     public IWorkspaceNavigator Navigator => _provider.GetRequiredService<IWorkspaceNavigator>();

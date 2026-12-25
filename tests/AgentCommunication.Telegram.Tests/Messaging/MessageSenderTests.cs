@@ -17,6 +17,7 @@ public sealed class MessageSenderTests
     private const long AccountId = 501;
     private const long PreviousId = 10;
     private const string MarkedText = "🤖 Беру X1";
+    private const string StyledPart = "X1";
 
     private readonly ITelegramGateway _gateway = Substitute.For<ITelegramGateway>();
     private readonly IGroupWhitelist _whitelist = Substitute.For<IGroupWhitelist>();
@@ -24,6 +25,7 @@ public sealed class MessageSenderTests
     private readonly GatewayHolder _holder = new();
     private readonly MessageSender _sender;
     private string? _sentText;
+    private MessageSpan? _sentSpan;
 
     public MessageSenderTests()
     {
@@ -35,7 +37,7 @@ public sealed class MessageSenderTests
         _sender = new(_holder, _whitelist, _quota, checker);
     }
 
-    [Theory(DisplayName = "Позначка агента додається, лише якщо її ще немає")]
+    [Theory(DisplayName = "Позначка агента додається, лише якщо її ще немає, а межі виділення зсуваються разом із текстом")]
     [InlineData("Беру X1")]
     [InlineData("  Беру X1\r\n")]
     [InlineData("🤖 Беру X1")]
@@ -44,14 +46,25 @@ public sealed class MessageSenderTests
         GroupMessage sent = BuildMessage(PreviousId + 1, MarkedText);
         _gateway.SendAsync(Arg.Any<OutgoingMessage>(), Arg.Any<CancellationToken>()).Returns(call =>
         {
-            _sentText = call.Arg<OutgoingMessage>().Text;
+            OutgoingMessage outgoing = call.Arg<OutgoingMessage>();
+            _sentText = outgoing.Text;
+            _sentSpan = outgoing.Spans.Single();
             return sent;
         });
 
-        GroupMessage result = await _sender.SendAsync(BuildOutgoing(text), CancellationToken.None);
+        MessageSpan span = new()
+        {
+            Offset = text.IndexOf(StyledPart, StringComparison.Ordinal),
+            Length = StyledPart.Length,
+            Style = MessageStyle.Bold,
+        };
+        OutgoingMessage message = BuildOutgoing(text) with { Spans = [span] };
+
+        GroupMessage result = await _sender.SendAsync(message, CancellationToken.None);
 
         Assert.Same(sent, result);
         Assert.Equal(MarkedText, _sentText);
+        Assert.Equal(MarkedText.IndexOf(StyledPart, StringComparison.Ordinal), _sentSpan?.Offset);
         await AssertSentTimesAsync(1);
     }
 
