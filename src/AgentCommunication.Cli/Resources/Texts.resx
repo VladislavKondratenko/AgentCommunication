@@ -262,6 +262,13 @@ Before you end any turn, even without a claim, start waiting in the background u
   <data name="SkillPathAdvice" xml:space="preserve">
     <value>If the skill is not in your list, read this file: "{0}".</value>
   </data>
+  <data name="HostDownWarning" xml:space="preserve">
+    <value>agentcomm is not running: {0}
+Messages do not go to the Telegram group and do not arrive from it. If you have not told your human in this chat yet, start your answer with one line about it: the utility is not running, the other developers do not see this work, open the AgentCommunication window to start it. Then go on with the work: it does not depend on agentcomm. Do not listen until it works; check: {1}</value>
+  </data>
+  <data name="HostSlowWarning" xml:space="preserve">
+    <value>agentcomm did not answer in time: it may still be starting. Check once: {0}. If the command fails and you have not told your human yet, tell them in one line that the utility is not running, the Telegram group gets no messages, and opening the AgentCommunication window starts it. The work does not depend on agentcomm.</value>
+  </data>
   <data name="PromptReminder" xml:space="preserve">
     <value>agentcomm: this chat has no active claim; new work that changes files can be announced to other developers, the agentcomm skill has the rules (not needed for questions): {0}</value>
   </data>

@@ -21,6 +21,8 @@ internal sealed class PostEditHook : IHook
 
     public TimeSpan TimeLimit => HookTimeLimits.DuringWork;
 
+    public bool IsFailureReported => false;
+
     public async ValueTask<string?> FindContextAsync(HookInput input, CancellationToken cancellationToken)
     {
         // Прочитане зникає з черги: повідомлення, показане сабагентові, головний чат уже не побачив би.

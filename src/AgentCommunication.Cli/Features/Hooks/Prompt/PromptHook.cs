@@ -26,6 +26,8 @@ internal sealed class PromptHook : IHook
 
     public TimeSpan TimeLimit => HookTimeLimits.DuringWork;
 
+    public bool IsFailureReported => true;
+
     public async ValueTask<string?> FindContextAsync(HookInput input, CancellationToken cancellationToken)
     {
         // Для непідключеного репозиторію тут виняток ProjectNotFound, тож у ньому хук мовчить.

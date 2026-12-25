@@ -47,9 +47,9 @@ public sealed class HookCommandTests
 
     [Theory(DisplayName = "Непідключений репозиторій або збій: хук мовчить, код 0")]
     [InlineData(SessionStart, ErrorCode.ProjectNotFound)]
-    [InlineData(SessionStart, ErrorCode.HostUnavailable)]
+    [InlineData(SessionStart, ErrorCode.Internal)]
     [InlineData(Prompt, ErrorCode.ProjectNotFound)]
-    [InlineData(Prompt, ErrorCode.HostUnavailable)]
+    [InlineData(PostEdit, ErrorCode.HostUnavailable)]
     [InlineData(PostEdit, ErrorCode.ProjectNotFound)]
     [InlineData(PostEdit, ErrorCode.InvalidInput)]
     public async Task RunAsync_WhenHostFails(string hookName, ErrorCode code)
@@ -63,7 +63,41 @@ public sealed class HookCommandTests
         Assert.Empty(result.Output);
     }
 
-    [Fact(DisplayName = "Вичерпаний час: хук скасовує запит до фонового процесу й завершується з кодом 0")]
+    [Theory(DisplayName = "Утиліта не запустилася: чат дізнається причину й що робити, код 0 (X39)")]
+    [InlineData(SessionStart, "SessionStart")]
+    [InlineData(Prompt, "UserPromptSubmit")]
+    public async Task RunAsync_WhenHostIsDown_WarnsChat(string hookName, string eventName)
+    {
+        const string reason = "Файл процесу зник.";
+        DomainException exception = new(ErrorCode.HostUnavailable, reason);
+        _cli.Host.ReadNewMessagesAsync(CliFixture.Session, Arg.Any<CancellationToken>()).ThrowsAsync(exception);
+
+        CommandResult result = await _cli.RunHookAsync(hookName, Input);
+
+        string? context = HookOutputReader.ReadContext(result, eventName);
+        Assert.Equal(ExitCodes.Success, result.ExitCode);
+        Assert.Contains("agentcomm не працює", context);
+        Assert.Contains(reason, context);
+        Assert.Contains($"{CliFixture.ProgramCall} claims --session {CliFixture.SessionId}", context);
+    }
+
+    [Fact(DisplayName = "Новий запит без відповіді вчасно: агент спершу перевіряє, бо процес міг ще запускатися (X39)")]
+    public async Task RunAsync_WhenHostIsSlow_AsksToCheck()
+    {
+        _cli.SetExpiredTimeLimits();
+        _cli.Host
+            .ReadNewMessagesAsync(CliFixture.Session, Arg.Any<CancellationToken>())
+            .ThrowsAsync(new OperationCanceledException());
+
+        CommandResult result = await _cli.RunHookAsync(Prompt, Input);
+
+        string? context = HookOutputReader.ReadContext(result, "UserPromptSubmit");
+        Assert.Equal(ExitCodes.Success, result.ExitCode);
+        Assert.Contains("не відповіла вчасно", context);
+        Assert.Contains($"{CliFixture.ProgramCall} claims --session {CliFixture.SessionId}", context);
+    }
+
+    [Fact(DisplayName = "Вичерпаний час посеред роботи: хук скасовує запит до фонового процесу й завершується з кодом 0")]
     public async Task RunAsync_WhenTimeIsOver()
     {
         _cli.SetExpiredTimeLimits();
@@ -75,7 +109,7 @@ public sealed class HookCommandTests
                 return [];
             });
 
-        CommandResult result = await _cli.RunHookAsync(Prompt, Input);
+        CommandResult result = await _cli.RunHookAsync(PostEdit, Input);
 
         Assert.Equal(ExitCodes.Success, result.ExitCode);
         Assert.Empty(result.Output);

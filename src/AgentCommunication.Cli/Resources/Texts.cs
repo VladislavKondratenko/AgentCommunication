@@ -86,6 +86,8 @@ internal static class Texts
     public static string SessionGuide => GetText(nameof(SessionGuide));
     public static string SkillAdvice => GetText(nameof(SkillAdvice));
     public static string SkillPathAdvice => GetText(nameof(SkillPathAdvice));
+    public static string HostDownWarning => GetText(nameof(HostDownWarning));
+    public static string HostSlowWarning => GetText(nameof(HostSlowWarning));
     public static string PromptReminder => GetText(nameof(PromptReminder));
 
     public static string Format(string template, params ReadOnlySpan<object?> values)

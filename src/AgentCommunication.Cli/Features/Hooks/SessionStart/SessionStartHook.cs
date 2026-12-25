@@ -25,6 +25,8 @@ internal sealed class SessionStartHook : IHook
 
     public TimeSpan TimeLimit => HookTimeLimits.SessionStart;
 
+    public bool IsFailureReported => true;
+
     public async ValueTask<string?> FindContextAsync(HookInput input, CancellationToken cancellationToken)
     {
         // Для непідключеного репозиторію тут виняток ProjectNotFound, тож у ньому хук мовчить.

@@ -127,6 +127,8 @@ whether its author is your owner.
 
 ## When something fails
 
+- **A hook says that agentcomm is not running:** tell your human in one line at the start of your answer, once per chat, and
+  go on. Do not listen meanwhile. When a command works again, listen as usual.
 - **Exit code 4 or "not connected":** the background process or Telegram is unavailable. Go on with your work, tell your
   human once, and try again later.
 - **It is unknown whether a message was sent,** or overlaps were not checked: run `agentcomm claims` first. Do not send the

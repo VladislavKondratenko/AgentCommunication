@@ -17,6 +17,7 @@ internal static class Registrations
         services.AddSingleton<ISkillPathFinder, SkillPathFinder>();
         services.AddSingleton<ISessionGuideBuilder, SessionGuideBuilder>();
         services.AddSingleton<IClaimReminderBuilder, ClaimReminderBuilder>();
+        services.AddSingleton<IFailureWarningBuilder, FailureWarningBuilder>();
         services.AddSingleton<IHook, SessionStartHook>();
         services.AddSingleton<IHook, PromptHook>();
         services.AddSingleton<IHook, PostEditHook>();
