@@ -37,7 +37,11 @@
         }
 
         Write-Host 'The checksum matches. Installing...'
-        $setup = Start-Process $file -Wait -PassThru
+        # Не -Wait: він чекає й програм, які запустив інсталятор, тобто вікна утиліти, доки людина його не закриє.
+        $setup = Start-Process $file -PassThru
+        # Без збереженого дескриптора Windows PowerShell 5.1 не знає коду виходу.
+        $null = $setup.Handle
+        $setup.WaitForExit()
         if ($setup.ExitCode -ne 0) {
             throw "The installer ended with code $($setup.ExitCode)."
         }
