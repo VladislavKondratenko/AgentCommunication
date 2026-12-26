@@ -15,6 +15,7 @@ internal sealed class MessageDispatcher : IMessageDispatcher
     private readonly IClaimCatalog _catalog;
     private readonly IGroupHistory _history;
     private readonly ILetterBuilder _letterBuilder;
+    private readonly IVoiceTranscriber _transcriber;
     private readonly IChatInbox _inbox;
 
     public MessageDispatcher(
@@ -23,6 +24,7 @@ internal sealed class MessageDispatcher : IMessageDispatcher
         IClaimCatalog catalog,
         IGroupHistory history,
         ILetterBuilder letterBuilder,
+        IVoiceTranscriber transcriber,
         IChatInbox inbox)
     {
         _connection = connection;
@@ -30,6 +32,7 @@ internal sealed class MessageDispatcher : IMessageDispatcher
         _catalog = catalog;
         _history = history;
         _letterBuilder = letterBuilder;
+        _transcriber = transcriber;
         _inbox = inbox;
     }
 
@@ -43,6 +46,20 @@ internal sealed class MessageDispatcher : IMessageDispatcher
             await _messenger.WaitForSendingAsync(batch.GroupId, cancellationToken);
         }
 
+        LetterBatch letterBatch = await BuildLettersAsync(batch, ownerId, cancellationToken);
+        IReadOnlyList<GroupMessage> voices = _transcriber.FindVoices(letterBatch);
+        if (voices.Count > 0)
+        {
+            await AddReadyLettersAsync(letterBatch, voices[0].Id, cancellationToken);
+            letterBatch = await _transcriber.FillTranscriptsAsync(letterBatch, voices, cancellationToken);
+        }
+
+        await _inbox.AddBatchAsync(letterBatch, cancellationToken);
+    }
+
+    private async ValueTask<LetterBatch> BuildLettersAsync(
+        MessageBatch batch, long ownerId, CancellationToken cancellationToken)
+    {
         IReadOnlyList<GroupMessage> history = await _history.GetMessagesAsync(batch.GroupId, cancellationToken);
         RoutingContext context = new()
         {
@@ -50,11 +67,21 @@ internal sealed class MessageDispatcher : IMessageDispatcher
             ActiveClaims = await _catalog.GetActiveClaimsAsync(batch.GroupId, cancellationToken),
             History = history,
         };
-        LetterBatch letterBatch = new()
+        return new()
         {
             Source = batch,
             Letters = [.. batch.Messages.SelectMany(x => _letterBuilder.BuildLetters(x, context))],
         };
-        await _inbox.AddBatchAsync(letterBatch, cancellationToken);
+    }
+
+    // Лише те, що написано до першого голосового: решта, прийшовши раніше за нього, порушила б порядок розмови.
+    private async ValueTask AddReadyLettersAsync(
+        LetterBatch batch, long firstVoiceId, CancellationToken cancellationToken)
+    {
+        LetterBatch ready = batch.SelectBefore(firstVoiceId);
+        if (ready.Letters.Count > 0)
+        {
+            await _inbox.AddBatchAsync(ready, cancellationToken);
+        }
     }
 }

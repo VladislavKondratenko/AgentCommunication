@@ -59,6 +59,15 @@ internal sealed class FakeGateway : ITelegramGateway
         throw new NotSupportedException();
     public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
+    public ValueTask<UploadedImage> UploadImageAsync(OutgoingImage image, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+    public ValueTask<GroupMessage> SendImageAsync(
+        OutgoingMessage message, UploadedImage image, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+    public ValueTask<byte[]> DownloadImageAsync(ImageQuery query, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+    public ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
 
     public ValueTask<GroupPosition> ReadPositionAsync(long groupId, CancellationToken cancellationToken)
     {

@@ -56,6 +56,11 @@ internal sealed class CliFixture
         _languagePreference.Culture.Returns(culture);
     }
 
+    public void SetCurrentFolder(string folder)
+    {
+        _environment.CurrentFolder.Returns(folder);
+    }
+
     public void SetProgramPath(string path)
     {
         _environment.ProgramPath.Returns(path);

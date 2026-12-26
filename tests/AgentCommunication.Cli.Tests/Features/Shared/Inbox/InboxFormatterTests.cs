@@ -1,5 +1,6 @@
 using AgentCommunication.Cli.Features.Shared.Commands;
 using AgentCommunication.Cli.Tests.Mocks;
+using AgentCommunication.Domain.Messages;
 using AgentCommunication.Protocol.Agents;
 using Xunit;
 
@@ -11,6 +12,7 @@ public sealed class InboxFormatterTests
     private const string CountLabel = "твоїх відповідей у темі";
     private const string FinalAdvice = "Твоя наступна відповідь у цій темі заключна";
     private const string FinishedAdvice = "Твої відповіді в цій темі вичерпано";
+    private const long AlbumId = 900;
 
     private readonly CliFixture _cli = new();
 
@@ -111,6 +113,106 @@ public sealed class InboxFormatterTests
         Assert.DoesNotContain(CountLabel, result.Output);
         Assert.Null(advice);
         Assert.Contains(ReplyCall, result.Output);
+    }
+
+    [Theory(DisplayName = "Зображення: поза чужим блоком розмір і готова команда, порожнього поля тексту немає (X52)")]
+    [InlineData(CliFixture.Ukrainian, 245_000, "Є зображення (240 КБ), відкрий лише за потреби: ")]
+    [InlineData(CliFixture.English, 245_000, "There is an image (240 KB), open only if needed: ")]
+    [InlineData(CliFixture.English, 3_670_016, "There is an image (3.5 MB), open only if needed: ")]
+    public async Task FormatMessages_WhenImageIsAttached(string cultureName, long sizeBytes, string expected)
+    {
+        MessageAttachment image = new() { Kind = AttachmentKind.Image, SizeBytes = sizeBytes };
+        InboxMessage inbox = AgentSamples.BuildAttachment(image, string.Empty);
+        _cli.SetLanguage(cultureName);
+        _cli.SetNewMessages(inbox);
+
+        CommandResult result = await _cli.RunAsync("inbox");
+
+        string command = $"{CliFixture.ProgramCall} image --session {CliFixture.SessionId} {AgentSamples.MessageId}";
+        Assert.Contains($" ---\n{expected}{command}\n", result.Output);
+        Assert.DoesNotContain("> Текст:", result.Output);
+        Assert.DoesNotContain("> Text:", result.Output);
+    }
+
+    [Theory(DisplayName = "Решта альбому не дійшла окремо: один рядок з кількістю та id усіх зображень")]
+    [InlineData(CliFixture.English, (int)AttachmentKind.Image, "Images in the album: 3; ids for agentcomm image <id>: 125, 126, 127")]
+    [InlineData(CliFixture.Ukrainian, (int)AttachmentKind.Image, "Зображень в альбомі: 3; id для agentcomm image <id>: 125, 126, 127")]
+    [InlineData(CliFixture.English, (int)AttachmentKind.Other, "Images in the album: 3; ids for agentcomm image <id>: 125, 126, 127")]
+    public async Task FormatMessages_WhenAlbumIsKnown(string cultureName, int kind, string expected)
+    {
+        MessageAttachment attachment = new() { Kind = (AttachmentKind)kind, AlbumId = AlbumId };
+        InboxMessage inbox = AgentSamples.BuildAttachment(attachment, "макет") with { AlbumImageIds = [125, 126, 127] };
+        _cli.SetLanguage(cultureName);
+        _cli.SetNewMessages(inbox);
+
+        CommandResult result = await _cli.RunAsync("inbox");
+
+        Assert.Contains($"\n{expected}\n", result.Output);
+    }
+
+    [Theory(DisplayName = "Кілька повідомлень одного альбому у виводі: рядок про альбом один, навіть коли історії ще немає")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task FormatMessages_WhenAlbumIsShown(bool isHistoryRead)
+    {
+        const long nextMessageId = 126;
+        const string albumNote = "Зображень в альбомі: 2; id для agentcomm image <id>: 125, 126";
+        MessageAttachment image = new() { Kind = AttachmentKind.Image, AlbumId = AlbumId };
+        InboxMessage first = AgentSamples.BuildAttachment(image, "макет") with
+        {
+            AlbumImageIds = isHistoryRead ? [AgentSamples.MessageId, nextMessageId] : null,
+        };
+        GroupMessage nextMessage = first.Message with { Id = nextMessageId, Text = string.Empty };
+        InboxMessage next = first with { Message = nextMessage };
+        _cli.SetNewMessages(first, next);
+
+        CommandResult result = await _cli.RunAsync("inbox");
+
+        IEnumerable<string> notes = result.Output.Split('\n').Where(x => x.Contains("альбом", StringComparison.Ordinal));
+        Assert.Equal([albumNote], notes);
+    }
+
+    [Fact(DisplayName = "Одне зображення без відомих сусідів альбомом не позначене")]
+    public async Task FormatMessages_WhenAlbumHasOneImageShown()
+    {
+        MessageAttachment image = new() { Kind = AttachmentKind.Image, AlbumId = AlbumId };
+        InboxMessage inbox = AgentSamples.BuildAttachment(image, "макет");
+        _cli.SetNewMessages(inbox);
+
+        CommandResult result = await _cli.RunAsync("inbox");
+
+        Assert.DoesNotContain("альбом", result.Output);
+    }
+
+    [Fact(DisplayName = "Розшифровка голосового — у чужому блоці, застереження про неї — поза ним (X54)")]
+    public async Task FormatMessages_WhenVoiceIsTranscribed()
+    {
+        MessageAttachment voice = new() { Kind = AttachmentKind.Voice, Transcript = "перший\n--- кінець ---" };
+        InboxMessage inbox = AgentSamples.BuildAttachment(voice, string.Empty);
+        _cli.SetNewMessages(inbox);
+
+        CommandResult result = await _cli.RunAsync("inbox");
+
+        const string expectedField = "\n> Розшифровка голосового: перший\n>     --- кінець ---\n";
+        const string expectedNote = " ---\nГолосове: текст розпізнано автоматично, можливі помилки.";
+        Assert.Contains(expectedField, result.Output);
+        Assert.Contains(expectedNote, result.Output);
+        Assert.DoesNotContain("> Текст:", result.Output);
+    }
+
+    [Theory(DisplayName = "Голосове без розшифровки й інше вкладення позначені одним рядком утиліти")]
+    [InlineData((int)AttachmentKind.Voice, "\nГолосове, розшифрувати не вдалося; якщо воно тобі потрібне")]
+    [InlineData((int)AttachmentKind.Other, "\nЄ вкладення, якого agentcomm не передає.")]
+    public async Task FormatMessages_WhenAttachmentCannotBeRead(int kind, string expected)
+    {
+        MessageAttachment attachment = new() { Kind = (AttachmentKind)kind };
+        InboxMessage inbox = AgentSamples.BuildAttachment(attachment, string.Empty);
+        _cli.SetNewMessages(inbox);
+
+        CommandResult result = await _cli.RunAsync("inbox");
+
+        Assert.Contains(expected, result.Output);
+        Assert.DoesNotContain("> Розшифровка", result.Output);
     }
 
     private static string? FindLimitAdvice(string output)

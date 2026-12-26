@@ -16,6 +16,14 @@ internal sealed class SendQuota : ISendQuota
         _usageReader = usageReader;
     }
 
+    public void CheckCanSend(long groupId)
+    {
+        IReadOnlyList<ProjectSettings> projects = _store.GetProjects();
+        ProjectSettings project = GetProject(projects, groupId);
+        DailyUsage usage = _usageReader.GetUsageToday(project);
+        EnsureCanSend(project, usage);
+    }
+
     public ValueTask CheckAndAddAsync(long groupId, CancellationToken cancellationToken)
     {
         // Перевірка й лічба — в одній зміні сховища, інакше одночасні надсилання перевищили б ліміт.
@@ -24,14 +32,19 @@ internal sealed class SendQuota : ISendQuota
 
     private IReadOnlyList<ProjectSettings> CountSentMessage(IReadOnlyList<ProjectSettings> projects, long groupId)
     {
-        ProjectSettings project = projects.FindByGroup(groupId)
-            ?? throw new DomainException(ErrorCode.GroupNotAllowed, Texts.GroupNotConnected);
+        ProjectSettings project = GetProject(projects, groupId);
         DailyUsage usage = _usageReader.GetUsageToday(project);
         EnsureCanSend(project, usage);
 
         DailyUsage changedUsage = usage with { SentCount = usage.SentCount + 1 };
         ProjectSettings changedProject = project with { Usage = changedUsage };
         return projects.ReplaceProject(changedProject);
+    }
+
+    private static ProjectSettings GetProject(IReadOnlyList<ProjectSettings> projects, long groupId)
+    {
+        return projects.FindByGroup(groupId)
+            ?? throw new DomainException(ErrorCode.GroupNotAllowed, Texts.GroupNotConnected);
     }
 
     private static void EnsureCanSend(ProjectSettings project, DailyUsage usage)

@@ -14,6 +14,9 @@ internal sealed class FakeGroup : IGroupMessenger
 
     private readonly TimeProvider _timeProvider;
     private readonly List<GroupMessage> _messages = [];
+    private readonly List<OutgoingMessage> _outgoing = [];
+    private readonly List<OutgoingImage> _uploadedImages = [];
+    private readonly List<long> _transcribedIds = [];
 
     private long _lastId;
 
@@ -24,10 +27,31 @@ internal sealed class FakeGroup : IGroupMessenger
 
     public int ReadCount { get; private set; }
     public int SentCount { get; private set; }
+    public long LastSentId { get; private set; }
+    public int DownloadCount { get; private set; }
+    public IReadOnlyList<OutgoingMessage> Outgoing => _outgoing;
+
+    /// <summary>Зображення, чиї байти почали передаватися, хоч би чим це скінчилося.</summary>
+    public IReadOnlyList<OutgoingImage> UploadedImages => _uploadedImages;
+
+    /// <summary>Доки не завершено, передача зображення триває.</summary>
+    public Task UploadGate { get; set; } = Task.CompletedTask;
     public bool IsReadFailing { get; set; }
     public long? FailingGroupId { get; set; }
     public long? HangingGroupId { get; set; }
     public bool IsReadLagging { get; set; }
+    public byte[] ImageContent { get; set; } = [];
+
+    /// <summary>Доки не завершено, завантаження триває.</summary>
+    public Task DownloadGate { get; set; } = Task.CompletedTask;
+    public string? Transcript { get; set; }
+    public Exception? TranscriptFailure { get; set; }
+
+    /// <summary>Доки не завершено, розшифрування триває.</summary>
+    public Task TranscriptGate { get; set; } = Task.CompletedTask;
+
+    /// <summary>Голосові, на які витрачено спробу розшифрування.</summary>
+    public IReadOnlyList<long> TranscribedIds => _transcribedIds;
 
     /// <summary>Виконується, коли повідомлення вже в групі, а відправник ще не отримав відповіді.</summary>
     public Action<GroupMessage> AfterPublished { get; set; } = _ => { };
@@ -41,6 +65,22 @@ internal sealed class FakeGroup : IGroupMessenger
     {
         GroupMessage message = BuildMessage(authorId, text) with { ReplyToId = replyToId };
         _messages.Add(message);
+        return message;
+    }
+
+    public GroupMessage AddAttachment(GroupMessage draft, AttachmentKind kind)
+    {
+        MessageAttachment attachment = new() { Kind = kind };
+        GroupMessage message = draft with { Attachment = attachment };
+        ReplaceMessage(message);
+        return message;
+    }
+
+    public GroupMessage AddAlbumImage(long authorId, string text, long albumId)
+    {
+        MessageAttachment image = new() { Kind = AttachmentKind.Image, AlbumId = albumId };
+        GroupMessage message = AddMessage(authorId, text) with { Attachment = image };
+        ReplaceMessage(message);
         return message;
     }
 
@@ -81,12 +121,37 @@ internal sealed class FakeGroup : IGroupMessenger
         return [.. visible.SkipLast(hiddenCount)];
     }
 
+    public async ValueTask<IUploadedImage> UploadImageAsync(
+        OutgoingMessage message, OutgoingImage image, CancellationToken cancellationToken)
+    {
+        _uploadedImages.Add(image);
+        await UploadGate.WaitAsync(cancellationToken);
+        return new FakeUploadedImage();
+    }
+
     public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken)
     {
         GroupMessage sent = AddReply(OwnerId, $"{AgentMark.Value} {message.Text}", message.ReplyToId);
         SentCount++;
+        LastSentId = sent.Id;
+        _outgoing.Add(message);
         AfterPublished(sent);
         return ValueTask.FromResult(sent);
+    }
+
+    public async ValueTask<byte[]> DownloadImageAsync(ImageQuery query, CancellationToken cancellationToken)
+    {
+        DownloadCount++;
+        await DownloadGate.WaitAsync(cancellationToken);
+        return ImageContent;
+    }
+
+    public async ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        _transcribedIds.Add(query.MessageId);
+        await TranscriptGate.WaitAsync(cancellationToken);
+        return TranscriptFailure is null ? Transcript : throw TranscriptFailure;
     }
 
     private GroupMessage BuildMessage(long authorId, string text)

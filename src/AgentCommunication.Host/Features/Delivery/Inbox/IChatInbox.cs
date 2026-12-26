@@ -12,6 +12,8 @@ internal interface IChatInbox
     /// <summary>Робить чат оркестратором групи; роль в іншого чату на зв'язку — помилка OrchestratorTaken (X44).</summary>
     public ValueTask SetOrchestratorAsync(OrchestratorAppointment appointment, CancellationToken cancellationToken);
     public AgentChat? FindOrchestrator(long groupId);
+    /// <summary>Повідомлення, які AddBatchAsync уперше поклав би у скриньки; сам нічого не змінює.</summary>
+    public IReadOnlySet<long> FindNewMessageIds(LetterBatch batch);
     public ValueTask AddBatchAsync(LetterBatch batch, CancellationToken cancellationToken);
 
     /// <summary>Прибирає непрочитаний лист про видалене повідомлення.</summary>

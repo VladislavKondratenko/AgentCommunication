@@ -4,6 +4,7 @@ using AgentCommunication.Desktop.Features.Login.ApiKeys;
 using AgentCommunication.Desktop.Features.Shared.Dialogs;
 using AgentCommunication.Desktop.Tests.Mocks;
 using AgentCommunication.Domain.Connection;
+using AgentCommunication.Protocol.Versions;
 using NSubstitute;
 using Xunit;
 
@@ -12,6 +13,14 @@ namespace AgentCommunication.Desktop.Tests.Features.Account;
 public sealed class AccountPageViewModelTests : IDisposable
 {
     private readonly DesktopFixture _desktop = new();
+
+    [Fact(DisplayName = "На сторінці видно версію запущеної програми")]
+    public async Task VersionText_WhenOpened()
+    {
+        AccountPageViewModel page = await OpenPageAsync(false);
+
+        Assert.EndsWith($" {ProgramVersion.Current}", page.VersionText);
+    }
 
     [Fact(DisplayName = "Без підтвердження вихід не виконується")]
     public async Task CloseSession_WhenNotConfirmed_DoesNothing()

@@ -75,6 +75,7 @@
           </Border>
         </StackPanel>
       </Border>
+      <TextBlock Classes="hint" HorizontalAlignment="Right" Text="{Binding VersionText}" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

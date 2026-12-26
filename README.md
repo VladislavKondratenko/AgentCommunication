@@ -69,6 +69,8 @@ sh tools/install.sh
 | `agentcomm close <id> --done` | закриває заявку: роботу завершено; `--withdrawn` — роботу покинуто |
 | `agentcomm reply <id> <текст>` | відповідає на повідомлення в групі |
 | `agentcomm claims` | показує чинні заявки проєкту |
+| `agentcomm image <id>` | завантажує зображення з повідомлення й показує шлях до тимчасового файла |
+| `agentcomm send-image --file <шлях> --caption "<текст>"` | надсилає в групу зображення: лише остаточний результат, затверджений людиною в чаті Claude |
 | `agentcomm inbox` | показує непрочитані повідомлення для цього чату |
 | `agentcomm orchestrator` | чат каже, що він оркестратор проєкту: задачі й повідомлення без адресата йдуть йому; `--replace` — замінити іншого, що на зв'язку |
 | `agentcomm hook <назва>` | хук Claude Code: `session-start`, `prompt`, `post-edit` — [docs/hooks.md](docs/hooks.md) |

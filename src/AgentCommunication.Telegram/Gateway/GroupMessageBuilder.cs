@@ -25,6 +25,7 @@ internal static class GroupMessageBuilder
             // Реакції теж змінюють дату редагування, але таку зміну Telegram позначає прихованою.
             EditedAt = isEdited && isEditHidden is false ? ConvertTime(message.edit_date) : null,
             ReplyToId = FindReplyTarget(message),
+            Attachment = AttachmentBuilder.BuildAttachment(message),
         };
     }
 
@@ -56,7 +57,7 @@ internal static class GroupMessageBuilder
         return new(time);
     }
 
-    private static long ComputePeerId(Peer peer)
+    public static long ComputePeerId(Peer peer)
     {
         return peer switch
         {

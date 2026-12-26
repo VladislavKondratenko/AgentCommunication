@@ -14,33 +14,51 @@ internal sealed class InboxFormatter : IInboxFormatter
 
     private readonly IForeignTextFormatter _foreignText;
     private readonly ICommandGuide _guide;
+    private readonly IAttachmentFormatter _attachments;
 
-    public InboxFormatter(IForeignTextFormatter foreignText, ICommandGuide guide)
+    public InboxFormatter(IForeignTextFormatter foreignText, ICommandGuide guide, IAttachmentFormatter attachments)
     {
         _foreignText = foreignText;
         _guide = guide;
+        _attachments = attachments;
     }
 
     public string FormatMessages(IReadOnlyList<InboxMessage> messages, string sessionId)
     {
-        IEnumerable<string> parts = messages.Select(x => FormatMessage(x, sessionId));
+        IEnumerable<string> parts = messages.Select(x => FormatMessage(x, messages, sessionId));
 
         return string.Join(LineBreak, [Texts.InboxIntroduction, .. parts]);
     }
 
-    private string FormatMessage(InboxMessage inbox, string sessionId)
+    private string FormatMessage(InboxMessage inbox, IReadOnlyList<InboxMessage> shown, string sessionId)
     {
-        List<ForeignField> fields =
-        [
-            new() { Label = Texts.FieldAuthor, Text = inbox.Message.AuthorName },
-            new() { Label = Texts.FieldText, Text = inbox.Message.Text },
-        ];
+        IReadOnlyList<ForeignField> fields = BuildFields(inbox.Message);
         string header = FormatHeader(inbox);
         IReadOnlyList<string> advice = BuildAdvice(inbox);
         string block = _foreignText.FormatBlock(fields);
+        IReadOnlyList<string> attachment = _attachments.BuildLines(inbox.Message, shown, sessionId);
         IReadOnlyList<string> replyHint = BuildReplyHint(inbox, sessionId);
 
-        return string.Join(LineBreak, [header, .. advice, block, .. replyHint]);
+        return string.Join(LineBreak, [header, .. advice, block, .. attachment, .. replyHint]);
+    }
+
+    // Порожнє поле лише витрачало б токени; розшифровка — теж чужий текст, тож їй місце в блоці (A5).
+    private static IReadOnlyList<ForeignField> BuildFields(GroupMessage message)
+    {
+        (string Label, string? Text)[] candidates =
+        [
+            (Texts.FieldAuthor, message.AuthorName),
+            (Texts.FieldText, message.Text),
+            (Texts.FieldTranscript, message.Attachment?.Transcript),
+        ];
+        IEnumerable<(string Label, string? Text)> filled = candidates.Where(x => string.IsNullOrWhiteSpace(x.Text) is false);
+
+        return [.. filled.Select(BuildField)];
+    }
+
+    private static ForeignField BuildField((string Label, string? Text) field)
+    {
+        return new() { Label = field.Label, Text = field.Text ?? string.Empty };
     }
 
     // Без готової команди там, де відповідь зайва або вже не надішлеться: рядок лише витрачав би токени.

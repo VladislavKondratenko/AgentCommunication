@@ -14,7 +14,7 @@ internal static class LetterFreshness
             return false;
         }
 
-        GroupMessage known = letter.Content.Message;
+        GroupMessage known = LetterTranscript.ReplaceText(letter.Content.Message, transcript: null);
         GroupMessage? current = batch.Messages.FirstOrDefault(x => x.Id == known.Id);
         if (current is null)
         {

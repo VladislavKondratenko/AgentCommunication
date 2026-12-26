@@ -1,3 +1,4 @@
+using AgentCommunication.Host.Features.Delivery.Handover;
 using AgentCommunication.Protocol.Server;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -5,7 +6,7 @@ using Microsoft.Extensions.Hosting;
 namespace AgentCommunication.Host.Features.Connection.Startup;
 
 /// <summary>
-/// Життя єдиного екземпляра: замок, канал, решта служб. Сам звільняє host, бо лише так замок переживе з'єднання з Telegram.
+/// Життя єдиного екземпляра: замок, чати, канал, решта служб. Сам звільняє host, бо лише так замок переживе з'єднання з Telegram.
 /// </summary>
 internal static class HostRunner
 {
@@ -26,7 +27,11 @@ internal static class HostRunner
     private static async Task RunServicesAsync(IHost host)
     {
         IProtocolServer server = host.Services.GetRequiredService<IProtocolServer>();
+        IChatRestorer chatRestorer = host.Services.GetRequiredService<IChatRestorer>();
         IHostApplicationLifetime lifetime = host.Services.GetRequiredService<IHostApplicationLifetime>();
+
+        // До каналу: перший же запит має бачити чати, які були відкриті перед оновленням (X55).
+        await chatRestorer.RestoreAsync(lifetime.ApplicationStopping);
 
         // Канал, що не піднявся, не повинен запускати служб: достукатися до них було б нічим.
         Task serving = server.RunAsync(lifetime.ApplicationStopping).AsTask();

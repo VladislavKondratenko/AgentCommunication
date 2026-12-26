@@ -1,3 +1,5 @@
+using WTelegram;
+
 namespace AgentCommunication.Telegram.Gateway;
 
 /// <summary>
@@ -20,6 +22,11 @@ internal sealed class LibraryCallRunner : IDisposable
 
     public ValueTask<TResult> RunAsync<TResult>(Func<Task<TResult>> call, CancellationToken cancellationToken) =>
         RunCoreAsync(token => call().WaitAsync(RequestTimeout, _timeProvider, token), cancellationToken);
+
+    // Файл може передаватися довго; збоєм є лише хвилина без жодної нової частини.
+    public ValueTask<TResult> RunTransferAsync<TResult>(
+        Func<Client.ProgressCallback, Task<TResult>> transfer, CancellationToken cancellationToken) =>
+        RunCoreAsync(token => WaitForTransferAsync(transfer, token), cancellationToken);
 
     // Межа часу діє, доки людину ні про що не спитали; далі вхід чекає на неї скільки треба.
     public ValueTask<TResult> RunLoginAsync<TResult>(Func<Task<TResult>> call, CancellationToken cancellationToken) =>
@@ -69,6 +76,23 @@ internal sealed class LibraryCallRunner : IDisposable
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             throw new OperationCanceledException(cancellationToken);
+        }
+    }
+
+    private async Task<TResult> WaitForTransferAsync<TResult>(
+        Func<Client.ProgressCallback, Task<TResult>> transfer, CancellationToken cancellationToken)
+    {
+        using CancellationTokenSource stall = new(RequestTimeout, _timeProvider);
+        using CancellationTokenSource linked =
+            CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, stall.Token);
+        CancellationToken limitedToken = linked.Token;
+        return await transfer(AcceptProgress).WaitAsync(limitedToken);
+
+        // Скасувати передачу бібліотека не вміє: покинуту зупиняє лише виняток звідси.
+        void AcceptProgress(long transmitted, long totalSize)
+        {
+            limitedToken.ThrowIfCancellationRequested();
+            stall.CancelAfter(RequestTimeout);
         }
     }
 

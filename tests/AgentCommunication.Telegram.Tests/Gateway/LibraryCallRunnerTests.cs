@@ -1,5 +1,7 @@
 using AgentCommunication.Telegram.Gateway;
+using AgentCommunication.Telegram.Notices;
 using AgentCommunication.Telegram.Tests.Mocks;
+using WTelegram;
 using Xunit;
 
 namespace AgentCommunication.Telegram.Tests.Gateway;
@@ -24,6 +26,48 @@ public sealed class LibraryCallRunnerTests
 
         await AssertUnavailableAsync(request);
         Assert.Equal([RequestLimit], _instantTime.Pauses);
+    }
+
+    [Fact(DisplayName = "Передача файла триває довше за хвилину, доки надходять нові частини, і обривається без них")]
+    public async Task RunTransferAsync_WhenPartsComeSlowly()
+    {
+        const int slowParts = 5;
+        TimeSpan partTime = RequestLimit * 0.75;
+        ManualTimeProvider time = new();
+        using LibraryCallRunner calls = new(time);
+        Client.ProgressCallback? progress = null;
+        ValueTask<int> transfer = calls.RunTransferAsync(StartTransfer, CancellationToken.None);
+
+        for (int part = 0; part < slowParts; part++)
+        {
+            time.Advance(partTime);
+            progress?.Invoke(part, slowParts);
+        }
+
+        bool wasFinished = transfer.IsCompleted;
+        time.Advance(RequestLimit);
+
+        Assert.False(wasFinished);
+        await AssertUnavailableAsync(transfer);
+        Assert.ThrowsAny<OperationCanceledException>(() => progress?.Invoke(slowParts, slowParts));
+
+        Task<int> StartTransfer(Client.ProgressCallback callback)
+        {
+            progress = callback;
+            return _call.Task;
+        }
+    }
+
+    [Fact(DisplayName = "Відмова через розмір під час передачі не стає помилкою зв'язку")]
+    public async Task RunTransferAsync_WhenContentIsTooLarge()
+    {
+        using LibraryCallRunner calls = new(TimeProvider.System);
+        _call.SetException(ImageErrors.BuildTooLarge());
+
+        GatewayException exception = await Assert.ThrowsAsync<GatewayException>(
+            () => calls.RunTransferAsync(_ => _call.Task, CancellationToken.None).AsTask());
+
+        Assert.Equal(NoticeCode.ImageTooLarge, exception.Notice.Code);
     }
 
     [Fact(DisplayName = "Вхід, що не дійшов до QR-коду чи запиту коду, завершується за хвилину")]

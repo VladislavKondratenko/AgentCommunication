@@ -1,4 +1,5 @@
 using AgentCommunication.Domain.Messages;
+using AgentCommunication.Telegram;
 
 namespace AgentCommunication.Host.Features.Claims.Sending;
 
@@ -9,4 +10,6 @@ internal sealed record class AgentPost
     public required StyledText Text { get; init; }
     public required SentMessageKind Kind { get; init; }
     public long? ReplyToId { get; init; }
+    /// <summary>Є зображення — текст стає його підписом.</summary>
+    public OutgoingImage? Image { get; init; }
 }

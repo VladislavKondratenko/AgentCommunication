@@ -161,6 +161,7 @@ internal static class Texts
     public static string FormatLeftToday(object value) => Format("LeftToday", value);
     public static string FormatRemoveConfirmTitle(object value) => Format("RemoveConfirmTitle", value);
     public static string FormatRemoveConfirmText(object value) => Format("RemoveConfirmText", value);
+    public static string FormatVersion(object value) => Format("Version", value);
     public static string FormatUpdateTitle(object value) => Format("UpdateTitle", value);
     public static string FormatUpdateDownloading(object value) => Format("UpdateDownloading", value);
 

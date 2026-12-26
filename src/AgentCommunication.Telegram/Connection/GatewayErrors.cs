@@ -14,6 +14,7 @@ internal static class GatewayErrors
         {
             GatewayFailure.Unavailable or GatewayFailure.Revoked => ErrorCode.NotConnected,
             GatewayFailure.NotSupergroup => ErrorCode.GroupNotSupergroup,
+            GatewayFailure.InvalidRequest => ErrorCode.InvalidInput,
             GatewayFailure.Storage => ErrorCode.Internal,
             _ => ErrorCode.TelegramFailed,
         };

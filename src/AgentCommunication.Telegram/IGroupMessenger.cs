@@ -6,5 +6,15 @@ namespace AgentCommunication.Telegram;
 public interface IGroupMessenger
 {
     public ValueTask<IReadOnlyList<GroupMessage>> ReadHistoryAsync(HistoryQuery query, CancellationToken cancellationToken);
+    /// <summary>
+    /// Передає байти, поки в групі ще нічого немає; результат прикладають до того самого повідомлення й надсилають.
+    /// Усе, через що надсилання відмовило б, перевіряється тут до мережі, але ліміт не списується.
+    /// </summary>
+    public ValueTask<IUploadedImage> UploadImageAsync(
+        OutgoingMessage message, OutgoingImage image, CancellationToken cancellationToken);
     public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken);
+    /// <summary>Немає повідомлення чи зображення в ньому або воно завелике — DomainException з InvalidInput.</summary>
+    public ValueTask<byte[]> DownloadImageAsync(ImageQuery query, CancellationToken cancellationToken);
+    /// <summary>Null — Telegram не розшифрував: вичерпано безплатні спроби, запис задовгий або минув час очікування.</summary>
+    public ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken);
 }

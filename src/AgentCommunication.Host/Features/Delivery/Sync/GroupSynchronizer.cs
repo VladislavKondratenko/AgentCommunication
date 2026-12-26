@@ -14,6 +14,7 @@ internal sealed class GroupSynchronizer : IGroupSynchronizer
     private readonly IGroupHistory _history;
     private readonly IMessageDispatcher _dispatcher;
     private readonly IChatInbox _inbox;
+    private readonly IChangedImageCleaner _imageCleaner;
     private readonly ILogger<GroupSynchronizer> _logger;
     private readonly GroupQueue _queue = new();
 
@@ -22,12 +23,14 @@ internal sealed class GroupSynchronizer : IGroupSynchronizer
         IGroupHistory history,
         IMessageDispatcher dispatcher,
         IChatInbox inbox,
+        IChangedImageCleaner imageCleaner,
         ILogger<GroupSynchronizer> logger)
     {
         _schedule = schedule;
         _history = history;
         _dispatcher = dispatcher;
         _inbox = inbox;
+        _imageCleaner = imageCleaner;
         _logger = logger;
     }
 
@@ -88,6 +91,7 @@ internal sealed class GroupSynchronizer : IGroupSynchronizer
             Kind = MessageBatchKind.History,
             Messages = await _history.FetchMessagesAsync(groupId, cancellationToken),
         };
+        await _imageCleaner.AcceptHistoryAsync(batch, cancellationToken);
         await _dispatcher.DispatchAsync(batch, cancellationToken);
 
         _schedule.SetSynced(groupId, version);
@@ -100,6 +104,7 @@ internal sealed class GroupSynchronizer : IGroupSynchronizer
     private async ValueTask AcceptCoreAsync(GroupEvent groupEvent, CancellationToken cancellationToken)
     {
         _schedule.CheckConnection();
+        await _imageCleaner.AcceptEventAsync(groupEvent, cancellationToken);
         // Історія приймає події й тоді, коли скриньки чекають синхронізації: за нею агент бачить чинні заявки.
         await _history.ApplyAsync(groupEvent, cancellationToken);
         if (groupEvent.Message is not GroupMessage message)

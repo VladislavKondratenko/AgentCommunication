@@ -5,45 +5,47 @@ using AgentCommunication.Host.Features.Claims.History;
 using AgentCommunication.Host.Features.Claims.Reply;
 using AgentCommunication.Host.Features.Claims.Submit;
 using AgentCommunication.Host.Features.Delivery.Inbox;
+using AgentCommunication.Host.Features.Images.Download;
+using AgentCommunication.Host.Features.Images.Send;
 using AgentCommunication.Protocol.Agents;
 
 namespace AgentCommunication.Host.Features.Delivery.Agents;
 
 internal sealed class AgentHost : IAgentHost
 {
-    private readonly IAgentChatFinder _chatFinder;
-    private readonly IConnectionWaiter _connectionWaiter;
+    private readonly IChatPreparer _chatPreparer;
     private readonly IClaimSubmitter _submitter;
     private readonly IClaimCloser _closer;
     private readonly IReplySender _replySender;
+    private readonly IImageDownloader _imageDownloader;
+    private readonly IImageSender _imageSender;
     private readonly IClaimCatalog _catalog;
     private readonly IChatInbox _inbox;
-    private readonly IChatActivity _activity;
 
     public AgentHost(
-        IAgentChatFinder chatFinder,
-        IConnectionWaiter connectionWaiter,
+        IChatPreparer chatPreparer,
         IClaimSubmitter submitter,
         IClaimCloser closer,
         IReplySender replySender,
+        IImageDownloader imageDownloader,
+        IImageSender imageSender,
         IClaimCatalog catalog,
-        IChatInbox inbox,
-        IChatActivity activity)
+        IChatInbox inbox)
     {
-        _chatFinder = chatFinder;
-        _connectionWaiter = connectionWaiter;
+        _chatPreparer = chatPreparer;
         _submitter = submitter;
         _closer = closer;
         _replySender = replySender;
+        _imageDownloader = imageDownloader;
+        _imageSender = imageSender;
         _catalog = catalog;
         _inbox = inbox;
-        _activity = activity;
     }
 
     public async ValueTask<SubmitClaimResult> SubmitClaimAsync(
         SubmitClaimRequest request, CancellationToken cancellationToken)
     {
-        AgentChat chat = await PrepareChatAsync(request.Session, cancellationToken);
+        AgentChat chat = await _chatPreparer.PrepareChatAsync(request.Session, cancellationToken);
         return await _submitter.SubmitAsync(chat, request.Details, cancellationToken);
     }
 
@@ -51,7 +53,7 @@ internal sealed class AgentHost : IAgentHost
     {
         ClaimClosing closing = new()
         {
-            Chat = await PrepareChatAsync(request.Session, cancellationToken),
+            Chat = await _chatPreparer.PrepareChatAsync(request.Session, cancellationToken),
             ClaimId = request.ClaimId,
             Kind = request.Kind,
         };
@@ -60,8 +62,20 @@ internal sealed class AgentHost : IAgentHost
 
     public async ValueTask SendReplyAsync(ReplyRequest request, CancellationToken cancellationToken)
     {
-        AgentChat chat = await PrepareChatAsync(request.Session, cancellationToken);
+        AgentChat chat = await _chatPreparer.PrepareChatAsync(request.Session, cancellationToken);
         await _replySender.SendAsync(chat, request, cancellationToken);
+    }
+
+    public async ValueTask<string> DownloadImageAsync(ImageRequest request, CancellationToken cancellationToken)
+    {
+        AgentChat chat = await _chatPreparer.PrepareChatAsync(request.Session, cancellationToken);
+        return await _imageDownloader.FetchAsync(chat, request.MessageId, cancellationToken);
+    }
+
+    public async ValueTask SendImageAsync(SendImageRequest request, CancellationToken cancellationToken)
+    {
+        AgentChat chat = await _chatPreparer.PrepareChatAsync(request.Session, cancellationToken);
+        await _imageSender.SendAsync(chat, request, cancellationToken);
     }
 
     // Роль зберігається локально, тож з'єднання з Telegram не потрібне.
@@ -69,7 +83,7 @@ internal sealed class AgentHost : IAgentHost
     {
         OrchestratorAppointment appointment = new()
         {
-            Chat = await GetChatAsync(request.Session, cancellationToken),
+            Chat = await _chatPreparer.GetChatAsync(request.Session, cancellationToken),
             IsReplacing = request.IsReplacing,
         };
         await _inbox.SetOrchestratorAsync(appointment, cancellationToken);
@@ -78,7 +92,7 @@ internal sealed class AgentHost : IAgentHost
     public async ValueTask<IReadOnlyList<Claim>> GetActiveClaimsAsync(
         AgentSession session, CancellationToken cancellationToken)
     {
-        AgentChat chat = await PrepareChatAsync(session, cancellationToken);
+        AgentChat chat = await _chatPreparer.PrepareChatAsync(session, cancellationToken);
         return await _catalog.GetActiveClaimsAsync(chat.GroupId, cancellationToken);
     }
 
@@ -86,29 +100,14 @@ internal sealed class AgentHost : IAgentHost
     public async ValueTask<IReadOnlyList<Claim>> GetOwnClaimsAsync(
         AgentSession session, CancellationToken cancellationToken)
     {
-        AgentChat chat = await GetChatAsync(session, cancellationToken);
+        AgentChat chat = await _chatPreparer.GetChatAsync(session, cancellationToken);
         return _catalog.GetOwnClaims(chat);
     }
 
     public async ValueTask<IReadOnlyList<InboxMessage>> ReadNewMessagesAsync(
         AgentSession session, CancellationToken cancellationToken)
     {
-        AgentChat chat = await GetChatAsync(session, cancellationToken);
+        AgentChat chat = await _chatPreparer.GetChatAsync(session, cancellationToken);
         return await _inbox.ReadAsync(chat, cancellationToken);
-    }
-
-    private async ValueTask<AgentChat> PrepareChatAsync(AgentSession session, CancellationToken cancellationToken)
-    {
-        AgentChat chat = await GetChatAsync(session, cancellationToken);
-        await _connectionWaiter.WaitConnectionAsync(cancellationToken);
-        await _inbox.RegisterChatAsync(chat, cancellationToken);
-        return chat;
-    }
-
-    private async ValueTask<AgentChat> GetChatAsync(AgentSession session, CancellationToken cancellationToken)
-    {
-        AgentChat chat = await _chatFinder.GetChatAsync(session, cancellationToken);
-        _activity.AddSighting(chat, session.Link);
-        return chat;
     }
 }

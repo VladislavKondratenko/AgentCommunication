@@ -33,7 +33,7 @@ public sealed class DeliveryStateTests : IDisposable
         Assert.Contains(nameof(InboxMessageKind.Task), familiarText, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "Файл бети 6 без нових полів читається: оркестратора немає, лист на місці")]
+    [Fact(DisplayName = "Файл бети 6 без нових полів читається: оркестратора й альбому немає, лист на місці")]
     public async Task Load_WhenFileIsOld()
     {
         const string json = """
@@ -59,6 +59,7 @@ public sealed class DeliveryStateTests : IDisposable
         Letter letter = Assert.Single(state.Letters);
         Assert.Equal(InboxMessageKind.Task, letter.Content.Kind);
         Assert.Null(letter.AssignedAt);
+        Assert.Null(letter.Content.AlbumImageIds);
         Assert.Empty(state.Orchestrators);
     }
 

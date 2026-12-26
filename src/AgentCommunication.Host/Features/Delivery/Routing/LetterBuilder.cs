@@ -21,6 +21,12 @@ internal sealed class LetterBuilder : ILetterBuilder
 
     public IReadOnlyList<Letter> BuildLetters(GroupMessage message, RoutingContext context)
     {
+        // Стікер, відео чи геолокація без підпису агентові нічого не скажуть, а токени забрали б (X52).
+        if (message.Attachment is { Kind: AttachmentKind.Other } && string.IsNullOrWhiteSpace(message.Text))
+        {
+            return [];
+        }
+
         SentMessage? target = FindReplyTarget(message);
         if (_taskParser.Parse(message) is not null)
         {

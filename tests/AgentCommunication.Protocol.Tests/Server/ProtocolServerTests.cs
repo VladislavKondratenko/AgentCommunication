@@ -31,7 +31,8 @@ public sealed class ProtocolServerTests
         arrival.SetResult([message]);
         IReadOnlyList<InboxMessage>[] results = await Task.WhenAll(waiting);
 
-        Assert.All(results, x => Assert.Equal([message], x));
+        InboxMessage[] expected = [message];
+        Assert.All(results, x => Assert.Equivalent(expected, x, strict: true));
     }
 
     [Theory(DisplayName = "Клієнт пішов — очікування на сервері скасовано"), AutoData]

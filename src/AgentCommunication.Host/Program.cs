@@ -4,6 +4,7 @@ using AgentCommunication.Host.Features.Claims;
 using AgentCommunication.Host.Features.Connection;
 using AgentCommunication.Host.Features.Connection.Startup;
 using AgentCommunication.Host.Features.Delivery;
+using AgentCommunication.Host.Features.Images;
 using AgentCommunication.Host.Features.Projects;
 using AgentCommunication.Host.Features.Projects.Hooks;
 using AgentCommunication.Host.Features.Projects.Skills;
@@ -39,7 +40,7 @@ builder.Services.Configure<ProjectStoreOptions>(options => options.DataFolder = 
 builder.Services.Configure<HookOptions>(options => options.ProgramPath = HookProgram.FindProgramPath());
 builder.Services.Configure<SkillOptions>(options => options.SourcePath = SkillLocation.BuildPath(AppContext.BaseDirectory));
 builder.Services.AddDomain().AddTelegram().AddProtocolServer();
-builder.Services.AddProjects().AddConnection().AddClaims().AddDelivery();
+builder.Services.AddProjects().AddConnection().AddClaims().AddImages().AddDelivery();
 
 using IHost host = builder.Build();
 ILanguagePreference language = host.Services.GetRequiredService<ILanguagePreference>();

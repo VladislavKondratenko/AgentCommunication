@@ -7,6 +7,7 @@ using AgentCommunication.Host.Features.Claims;
 using AgentCommunication.Host.Features.Delivery;
 using AgentCommunication.Host.Features.Delivery.Sync;
 using AgentCommunication.Host.Features.Delivery.Wake;
+using AgentCommunication.Host.Features.Images;
 using AgentCommunication.Host.Features.Projects.Services;
 using AgentCommunication.Host.Features.Projects.Storage;
 using AgentCommunication.Host.Tests.Features.Delivery.Mocks;
@@ -193,8 +194,9 @@ internal sealed class HostSandbox : IDisposable
         services.AddSingleton<IGroupMessenger>(Group);
         services.AddSingleton(Substitute.For<IGroupFeed>());
         services.AddSingleton<ILanguagePreference>(new UkrainianPreference());
+        services.AddSingleton<ILocalCipher>(new FakeCipher());
 
-        services.AddDomain().AddClaims().AddDelivery();
+        services.AddDomain().AddClaims().AddImages().AddDelivery();
         services.AddSingleton<ISessionMessenger>(Messenger);
         return services.BuildServiceProvider(validateScopes: true);
     }

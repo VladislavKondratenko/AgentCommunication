@@ -30,4 +30,6 @@ internal enum NoticeCode
     StorageFailed = 24,
     RightsMissing = 25,
     TooManyGroups = 26,
+    ImageMissing = 27,
+    ImageTooLarge = 28,
 }

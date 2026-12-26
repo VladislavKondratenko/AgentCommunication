@@ -29,14 +29,24 @@ internal sealed class AgentMessenger : IAgentMessenger
         _logger = logger;
     }
 
-    public ValueTask<GroupMessage> SendAsync(AgentPost post, CancellationToken cancellationToken)
+    public async ValueTask<GroupMessage> SendAsync(AgentPost post, CancellationToken cancellationToken)
     {
-        return _queue.RunAsync(post.Chat.GroupId, () => SendCoreAsync(post, cancellationToken), cancellationToken);
+        IUploadedImage? image = await UploadImageAsync(post, cancellationToken);
+        return await _queue.RunAsync(
+            post.Chat.GroupId, () => SendCoreAsync(post, image, cancellationToken), cancellationToken);
     }
 
-    public ValueTask<GroupMessage> SendReplyAsync(AgentPost post, CancellationToken cancellationToken)
+    public async ValueTask<GroupMessage> SendReplyAsync(AgentPost post, CancellationToken cancellationToken)
     {
-        return _queue.RunAsync(post.Chat.GroupId, () => SendReplyCoreAsync(post, cancellationToken), cancellationToken);
+        if (post.Image is not null)
+        {
+            // Попередня перевірка, щоб не передавати байтів даремно; остаточна — у черзі.
+            await _limiter.CheckLimitAsync(post, cancellationToken);
+        }
+
+        IUploadedImage? image = await UploadImageAsync(post, cancellationToken);
+        return await _queue.RunAsync(
+            post.Chat.GroupId, () => SendReplyCoreAsync(post, image, cancellationToken), cancellationToken);
     }
 
     public ValueTask WaitForSendingAsync(long groupId, CancellationToken cancellationToken)
@@ -44,22 +54,42 @@ internal sealed class AgentMessenger : IAgentMessenger
         return _queue.RunAsync(groupId, () => ValueTask.CompletedTask, cancellationToken);
     }
 
-    // Перевірка всередині черги: інакше дві одночасні відповіді разом обійшли б межу.
-    private async ValueTask<GroupMessage> SendReplyCoreAsync(AgentPost post, CancellationToken cancellationToken)
+    private static OutgoingMessage BuildMessage(AgentPost post)
     {
-        await _limiter.CheckLimitAsync(post, cancellationToken);
-        return await SendCoreAsync(post, cancellationToken);
-    }
-
-    private async ValueTask<GroupMessage> SendCoreAsync(AgentPost post, CancellationToken cancellationToken)
-    {
-        OutgoingMessage outgoing = new()
+        return new()
         {
             GroupId = post.Chat.GroupId,
             Text = post.Text.Text,
             Spans = post.Text.Spans,
             ReplyToId = post.ReplyToId,
         };
+    }
+
+    // Поза чергою: поки передається велике зображення, решта повідомлень групи не чекає.
+    private async ValueTask<IUploadedImage?> UploadImageAsync(AgentPost post, CancellationToken cancellationToken)
+    {
+        if (post.Image is null)
+        {
+            return null;
+        }
+
+        _sentMessages.CheckState();
+        OutgoingMessage message = BuildMessage(post);
+        return await _messenger.UploadImageAsync(message, post.Image, cancellationToken);
+    }
+
+    // Перевірка всередині черги: інакше дві одночасні відповіді разом обійшли б межу.
+    private async ValueTask<GroupMessage> SendReplyCoreAsync(
+        AgentPost post, IUploadedImage? image, CancellationToken cancellationToken)
+    {
+        await _limiter.CheckLimitAsync(post, cancellationToken);
+        return await SendCoreAsync(post, image, cancellationToken);
+    }
+
+    private async ValueTask<GroupMessage> SendCoreAsync(
+        AgentPost post, IUploadedImage? image, CancellationToken cancellationToken)
+    {
+        OutgoingMessage outgoing = BuildMessage(post) with { Image = image };
         _sentMessages.CheckState();
         GroupMessage sent = await _messenger.SendAsync(outgoing, cancellationToken);
 

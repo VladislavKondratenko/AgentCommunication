@@ -26,4 +26,6 @@ internal enum ProtocolMethod
     ConvertGroup = 21,
     StopOutdated = 22,
     SetOrchestrator = 23,
+    DownloadImage = 24,
+    SendImage = 25,
 }

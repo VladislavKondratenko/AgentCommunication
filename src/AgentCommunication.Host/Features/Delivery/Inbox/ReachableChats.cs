@@ -13,9 +13,8 @@ internal sealed class ReachableChats : IReachableChats
 
     // Адреси й прибраних чатів: лише так видно, що після /clear новий чат замінив саме цей. Токенів тут немає (A10).
     private readonly Dictionary<AgentChat, string> _lastAddresses = [];
+    private readonly ChangeSignal _change = new();
     private readonly TimeProvider _timeProvider;
-
-    private TaskCompletionSource _change = BuildChange();
 
     public ReachableChats(TimeProvider timeProvider)
     {
@@ -36,6 +35,19 @@ internal sealed class ReachableChats : IReachableChats
         {
             PublishChange();
         }
+    }
+
+    public void RestoreChats(IReadOnlyList<ReachableChat> chats)
+    {
+        lock (_lock)
+        {
+            foreach (ReachableChat chat in chats)
+            {
+                RestoreChat(chat);
+            }
+        }
+
+        PublishChange();
     }
 
     public void AddFailure(ReachableChat chat)
@@ -140,42 +152,28 @@ internal sealed class ReachableChats : IReachableChats
         }
     }
 
-    public Task GetNextChange()
-    {
-        lock (_lock)
-        {
-            return _change.Task;
-        }
-    }
+    public Task GetNextChange() => _change.GetNext();
+    public void PublishChange() => _change.Publish();
 
-    public void PublishChange()
+    private void RestoreChat(ReachableChat chat)
     {
-        lock (_lock)
+        // Адресу пам'ятаємо й для заміненого чату: за нею видно наступника. Уже записана — чат сам звернувся раніше.
+        bool isUnknown = _lastAddresses.TryAdd(chat.Chat, chat.Link.Address);
+        if (isUnknown && FindOtherSessions(chat.Chat, chat.Link).Count == 0)
         {
-            _change.SetResult();
-            _change = BuildChange();
+            _chats[chat.Chat] = chat with { FailureCount = 0 };
         }
-    }
-
-    private static TaskCompletionSource BuildChange()
-    {
-        // Інакше той, хто чекає на зміну, виконувався б усередині блокування.
-        return new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 
     // Та сама сесія в іншій групі лишається: чат перейшов до теки іншого проєкту, але живий.
-    private void RemoveReplaced(AgentChat chat, SessionLink link)
+    private IReadOnlyList<AgentChat> FindOtherSessions(AgentChat chat, SessionLink link)
     {
-        IReadOnlyList<AgentChat> replaced =
+        return
         [
             .. _chats.Values
                 .Where(x => x.Link.Address == link.Address && x.Chat.SessionId != chat.SessionId)
                 .Select(x => x.Chat),
         ];
-        foreach (AgentChat other in replaced)
-        {
-            _chats.Remove(other);
-        }
     }
 
     private void SetLink(AgentChat chat, SessionLink? link)
@@ -183,21 +181,25 @@ internal sealed class ReachableChats : IReachableChats
         if (link is null)
         {
             _chats.Remove(chat);
+            // Порожня адреса лишає слід, що чат звертався: пізнє відновлення не поверне йому старого каналу.
+            _lastAddresses.TryAdd(chat, string.Empty);
+            return;
         }
-        else
+
+        foreach (AgentChat other in FindOtherSessions(chat, link))
         {
-            RemoveReplaced(chat, link);
-            ReachableChat? known = _chats.GetValueOrDefault(chat);
-            // Звернення доводить, що чат живий, але не що його канал відповідає.
-            int failureCount = known?.Link == link ? known.FailureCount : 0;
-            _chats[chat] = new()
-            {
-                Chat = chat,
-                Link = link,
-                LastSeenAt = _timeProvider.GetUtcNow(),
-                FailureCount = failureCount,
-            };
-            _lastAddresses[chat] = link.Address;
+            _chats.Remove(other);
         }
+        ReachableChat? known = _chats.GetValueOrDefault(chat);
+        // Звернення доводить, що чат живий, але не що його канал відповідає.
+        int failureCount = known?.Link == link ? known.FailureCount : 0;
+        _chats[chat] = new()
+        {
+            Chat = chat,
+            Link = link,
+            LastSeenAt = _timeProvider.GetUtcNow(),
+            FailureCount = failureCount,
+        };
+        _lastAddresses[chat] = link.Address;
     }
 }

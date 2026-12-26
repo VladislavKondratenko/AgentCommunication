@@ -21,6 +21,9 @@
   <data name="AnswerNotExpected" xml:space="preserve">
     <value>Telegram is not waiting for this answer now.</value>
   </data>
+  <data name="CaptionTooLong" xml:space="preserve">
+    <value>The caption is too long: with the agent mark it can have at most {0} characters.</value>
+  </data>
   <data name="CodeExpired" xml:space="preserve">
     <value>The code has expired. Start the login again.</value>
   </data>
@@ -47,6 +50,12 @@
   </data>
   <data name="GroupUnavailable" xml:space="preserve">
     <value>This account has no access to the group.</value>
+  </data>
+  <data name="ImageMissing" xml:space="preserve">
+    <value>There is no image in this message, or the message no longer exists.</value>
+  </data>
+  <data name="ImageTooLarge" xml:space="preserve">
+    <value>The image is too large: the limit is {0} MB.</value>
   </data>
   <data name="KeyInvalid" xml:space="preserve">
     <value>The key is not valid: api_id is a number and api_hash is 32 characters, 0-9 and a-f.</value>
@@ -125,6 +134,9 @@
   </data>
   <data name="ConversionUnknown" xml:space="preserve">
     <value>Telegram did not answer, so it is unknown whether the group became a supergroup. Refresh the list before trying again.</value>
+  </data>
+  <data name="UploadOutdated" xml:space="preserve">
+    <value>The connection to Telegram changed while the image was being uploaded. Nothing was sent; send the image again.</value>
   </data>
   <data name="WriteForbidden" xml:space="preserve">
     <value>You are not allowed to write in this group.</value>

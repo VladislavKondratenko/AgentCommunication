@@ -54,6 +54,20 @@ public sealed class ProtocolClientTests
         await channel.AgentHost.Received(Once).SetOrchestratorAsync(orchestrator, Arg.Any<CancellationToken>());
     }
 
+    [Theory(DisplayName = "Зображення: шлях повертається, надсилання доходить без втрат"), AutoData]
+    public async Task ImageExchange_WhenServerRuns(ImageRequest download, SendImageRequest upload, string expectedPath)
+    {
+        await using TestChannel channel = new();
+        channel.AgentHost.DownloadImageAsync(download, Arg.Any<CancellationToken>()).Returns(expectedPath);
+        channel.StartServer();
+
+        string path = await channel.AgentClient.DownloadImageAsync(download, channel.Token);
+        await channel.AgentClient.SendImageAsync(upload, channel.Token);
+
+        Assert.Equal(expectedPath, path);
+        await channel.AgentHost.Received(Once).SendImageAsync(upload, Arg.Any<CancellationToken>());
+    }
+
     [Theory(DisplayName = "Активні й власні заявки повертаються без втрат і не плутаються між собою"), AutoData]
     public async Task ClaimQueries_WhenServerRuns(AgentSession session, Claim active, Claim own)
     {
@@ -80,7 +94,8 @@ public sealed class ProtocolClientTests
 
         IReadOnlyList<InboxMessage> unreadList = await channel.AgentClient.ReadNewMessagesAsync(session, channel.Token);
 
-        Assert.Equal([unread], unreadList);
+        InboxMessage actual = Assert.Single(unreadList);
+        Assert.Equivalent(unread, actual, strict: true);
     }
 
     [Theory(DisplayName = "Стан з'єднання й репозиторій повертаються від своїх реалізацій"), AutoData]

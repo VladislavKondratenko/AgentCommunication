@@ -13,6 +13,12 @@ internal interface IReachableChats
     public void UpdateLink(AgentChat chat, SessionLink? link);
 
     /// <summary>
+    /// Повертає чати, збережені перед оновленням (X55), з їхнім часом звернення. Чат, що вже звернувся сам, важливіший,
+    /// зокрема інша сесія з тією самою адресою.
+    /// </summary>
+    public void RestoreChats(IReadOnlyList<ReachableChat> chats);
+
+    /// <summary>
     /// Канал не відповів. Друга невдача поспіль прибирає його, якщо чат не встиг дати новий. Одночасні спроби, розпочаті з
     /// тим самим записом чату, — одна невдача.
     /// </summary>

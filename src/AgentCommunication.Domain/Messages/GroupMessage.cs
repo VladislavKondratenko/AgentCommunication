@@ -11,4 +11,5 @@ public sealed record class GroupMessage
     public required DateTimeOffset SentAt { get; init; }
     public DateTimeOffset? EditedAt { get; init; }
     public long? ReplyToId { get; init; }
+    public MessageAttachment? Attachment { get; init; }
 }

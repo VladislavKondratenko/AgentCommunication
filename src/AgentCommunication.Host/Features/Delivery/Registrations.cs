@@ -1,5 +1,6 @@
 using AgentCommunication.Host.Features.Claims.Storage;
 using AgentCommunication.Host.Features.Delivery.Agents;
+using AgentCommunication.Host.Features.Delivery.Handover;
 using AgentCommunication.Host.Features.Delivery.Inbox;
 using AgentCommunication.Host.Features.Delivery.Routing;
 using AgentCommunication.Host.Features.Delivery.Sync;
@@ -16,29 +17,46 @@ internal static class Registrations
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IStateStore<DeliveryState>, StateStore<DeliveryState>>();
+        services.AddSingleton<IChatHandoverFile, ChatHandoverFile>();
+        services.AddSingleton<IChatHandoverStore, ChatHandoverStore>();
+        services.AddSingleton<IChatRestorer, ChatRestorer>();
         services.AddSingleton<IReachableChats, ReachableChats>();
         services.AddSingleton<ILetterRecipientFinder, LetterRecipientFinder>();
         services.AddSingleton<IOrchestratorLetterFilter, OrchestratorLetterFilter>();
         services.AddSingleton<IOrchestratorAppointer, OrchestratorAppointer>();
         services.AddSingleton<IDeliveryPlanner, DeliveryPlanner>();
         services.AddSingleton<ILetterCleaner, LetterCleaner>();
+        services.AddSingleton<IAlbumFinder, AlbumFinder>();
         services.AddSingleton<IChatInbox, ChatInbox>();
         services.AddSingleton<IClaimLetterBuilder, ClaimLetterBuilder>();
         services.AddSingleton<ILetterBuilder, LetterBuilder>();
+        services.AddSingleton<IVoiceTranscriber, VoiceTranscriber>();
         services.AddSingleton<IMessageDispatcher, MessageDispatcher>();
-        services.AddSingleton<ISyncSchedule, SyncSchedule>();
-        services.AddSingleton<IGroupRoster, GroupRoster>();
-        services.AddSingleton<IGroupSynchronizer, GroupSynchronizer>();
-        services.AddSingleton<IConnectionWaiter, ConnectionWaiter>();
-        services.AddSingleton<IAgentChatFinder, AgentChatFinder>();
-        services.AddSingleton<IChatActivity, ChatActivity>();
-        services.AddSingleton<IAgentHost, AgentHost>();
+        services.AddSync();
         services.AddSingleton<ISessionMessenger, SessionMessenger>();
         services.AddSingleton<ISignalSchedule, SignalSchedule>();
         services.AddSingleton<IChatWaker, ChatWaker>();
+        services.AddAgents();
         services.AddHostedService<DeliveryWorker>();
         services.AddHostedService<WakeWorker>();
 
         return services;
+    }
+
+    private static void AddSync(this IServiceCollection services)
+    {
+        services.AddSingleton<ISyncSchedule, SyncSchedule>();
+        services.AddSingleton<IGroupRoster, GroupRoster>();
+        services.AddSingleton<IChangedImageCleaner, ChangedImageCleaner>();
+        services.AddSingleton<IGroupSynchronizer, GroupSynchronizer>();
+    }
+
+    private static void AddAgents(this IServiceCollection services)
+    {
+        services.AddSingleton<IConnectionWaiter, ConnectionWaiter>();
+        services.AddSingleton<IAgentChatFinder, AgentChatFinder>();
+        services.AddSingleton<IChatActivity, ChatActivity>();
+        services.AddSingleton<IChatPreparer, ChatPreparer>();
+        services.AddSingleton<IAgentHost, AgentHost>();
     }
 }

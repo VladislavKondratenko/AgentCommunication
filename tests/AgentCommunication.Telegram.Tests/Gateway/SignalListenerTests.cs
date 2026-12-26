@@ -24,7 +24,7 @@ public sealed class SignalListenerTests
     {
         IGroupWhitelist whitelist = Substitute.For<IGroupWhitelist>();
         whitelist.IsAllowed(GroupId).Returns(true);
-        _listener = new(whitelist, _signals, _calls);
+        _listener = new(whitelist, _signals, new TranscriptInbox(), _calls);
     }
 
     [Fact(DisplayName = "Нове повідомлення дозволеної групи стає подією без номера телефону автора, чуже зникає")]

@@ -32,12 +32,14 @@ internal sealed class WTelegramGatewayFactory : ITelegramGatewayFactory
         LibraryCallRunner calls = new(_timeProvider);
         ClientSettings settings = new(request, calls);
         SignalQueue signals = new();
-        SignalListener listener = new(_whitelist, signals, calls);
+        TranscriptInbox transcripts = new();
+        SignalListener listener = new(_whitelist, signals, transcripts, calls);
         Client client = CreateClient(request, settings);
         listener.StartListening(client);
 
         SupergroupFinder groups = new(client, calls, _cache);
-        return new WTelegramGateway(client, settings, calls, groups, signals);
+        VoiceTranscriber voices = new(calls, transcripts, _timeProvider);
+        return new WTelegramGateway(client, settings, calls, groups, voices, signals);
     }
 
     private static Client CreateClient(GatewayRequest request, ClientSettings settings)

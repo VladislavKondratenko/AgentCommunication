@@ -7,7 +7,7 @@ namespace AgentCommunication.Host.Features.Delivery.Wake;
 /// <summary>Будить чати, щойно для них щось з'явилося, і стежить, чи вони ще відкриті (X43).</summary>
 internal sealed class WakeWorker : BackgroundService
 {
-    private static readonly TimeSpan CheckPeriod = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan CheckPeriod = TimeSpan.FromSeconds(5);
 
     // Чат, що саме звернувся, встигає сам забрати лист, а кілька листів поспіль стають одним сигналом.
     private static readonly TimeSpan SettlePause = TimeSpan.FromMilliseconds(500);

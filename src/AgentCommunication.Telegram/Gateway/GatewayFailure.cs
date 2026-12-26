@@ -17,4 +17,6 @@ internal enum GatewayFailure
     NotSupergroup = 6,
     /// <summary>Збій диска чи сховища ключів на цьому комп'ютері; Telegram тут ні до чого.</summary>
     Storage = 7,
+    /// <summary>Просять те, чого в повідомленні немає або чого межа не пропускає; повтор не допоможе.</summary>
+    InvalidRequest = 8,
 }

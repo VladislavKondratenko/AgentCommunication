@@ -17,6 +17,8 @@ internal sealed class WTelegramGateway : ITelegramGateway
     private readonly LibraryCallRunner _calls;
     private readonly SupergroupFinder _groups;
     private readonly BasicGroupConversion _conversion;
+    private readonly ImageTransfer _images;
+    private readonly VoiceTranscriber _voices;
     private readonly SignalQueue _signals;
 
     public WTelegramGateway(
@@ -24,6 +26,7 @@ internal sealed class WTelegramGateway : ITelegramGateway
         ClientSettings settings,
         LibraryCallRunner calls,
         SupergroupFinder groups,
+        VoiceTranscriber voices,
         SignalQueue signals)
     {
         _client = client;
@@ -31,6 +34,8 @@ internal sealed class WTelegramGateway : ITelegramGateway
         _calls = calls;
         _groups = groups;
         _conversion = new(client, calls);
+        _images = new(client, calls);
+        _voices = voices;
         _signals = signals;
     }
 
@@ -97,26 +102,29 @@ internal sealed class WTelegramGateway : ITelegramGateway
         return HistoryPageBuilder.BuildPage(history);
     }
 
-    public async ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken)
+    public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken) =>
+        SendCoreAsync(message, media: null, cancellationToken);
+    public ValueTask<UploadedImage> UploadImageAsync(OutgoingImage image, CancellationToken cancellationToken) =>
+        _images.UploadAsync(image, cancellationToken);
+    public ValueTask<GroupMessage> SendImageAsync(
+        OutgoingMessage message, UploadedImage image, CancellationToken cancellationToken) =>
+        SendCoreAsync(message, image.Media, cancellationToken);
+
+    public async ValueTask<byte[]> DownloadImageAsync(ImageQuery query, CancellationToken cancellationToken)
     {
-        Channel group = await _groups.FindAsync(message.GroupId, cancellationToken);
-        InputPeer peer = group.ToInputPeer();
-        int replyToId = (int)(message.ReplyToId ?? 0);
-        MessageEntity[]? entities = MessageEntityBuilder.BuildEntities(message.Spans);
+        Channel group = await _groups.FindAsync(query.GroupId, cancellationToken);
+        return await _images.DownloadAsync(group, query, cancellationToken);
+    }
 
-        Message? sent = await _calls.RunAsync(
-            () => _client.SendMessageAsync(
-                peer,
-                message.Text,
-                reply_to_msg_id: replyToId,
-                entities: entities,
-                preview: Client.LinkPreview.Disabled),
-            cancellationToken);
+    public ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken)
+    {
+        return _voices.FindTranscriptAsync(query, RequestTranscriptAsync, cancellationToken);
 
-        // Бібліотека повертає null, коли не впізнала повідомлення у відповіді: чи воно в групі, невідомо.
-        return sent is null
-            ? throw new GatewayException(GatewayFailure.Unavailable, NoticeCode.NoConnection)
-            : GroupMessageBuilder.BuildMessage(sent, _client.User);
+        async Task<Messages_TranscribedAudio> RequestTranscriptAsync(CancellationToken limitedToken)
+        {
+            Channel group = await _groups.FindAsync(query.GroupId, limitedToken);
+            return await _client.Messages_TranscribeAudio(group, (int)query.MessageId);
+        }
     }
 
     public async ValueTask<GroupPosition> ReadPositionAsync(long groupId, CancellationToken cancellationToken)
@@ -155,5 +163,29 @@ internal sealed class WTelegramGateway : ITelegramGateway
         await _calls.RunAsync(() => _client.Updates_GetState(), cancellationToken);
         string name = GroupMessageBuilder.BuildName(user) ?? GroupMessageBuilder.BuildUnknownName(user.id);
         return new() { UserId = user.id, Name = name };
+    }
+
+    private async ValueTask<GroupMessage> SendCoreAsync(
+        OutgoingMessage message, InputMedia? media, CancellationToken cancellationToken)
+    {
+        Channel group = await _groups.FindAsync(message.GroupId, cancellationToken);
+        InputPeer peer = group.ToInputPeer();
+        int replyToId = (int)(message.ReplyToId ?? 0);
+        MessageEntity[]? entities = MessageEntityBuilder.BuildEntities(message.Spans);
+
+        Message? sent = await _calls.RunAsync(
+            () => _client.SendMessageAsync(
+                peer,
+                message.Text,
+                media,
+                reply_to_msg_id: replyToId,
+                entities: entities,
+                preview: Client.LinkPreview.Disabled),
+            cancellationToken);
+
+        // Бібліотека повертає null, коли не впізнала повідомлення у відповіді: чи воно в групі, невідомо.
+        return sent is null
+            ? throw new GatewayException(GatewayFailure.Unavailable, NoticeCode.NoConnection)
+            : GroupMessageBuilder.BuildMessage(sent, _client.User);
     }
 }

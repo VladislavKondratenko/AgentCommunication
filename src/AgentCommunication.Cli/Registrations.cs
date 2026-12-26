@@ -1,5 +1,6 @@
 using AgentCommunication.Cli.Features.Claims;
 using AgentCommunication.Cli.Features.Hooks;
+using AgentCommunication.Cli.Features.Images;
 using AgentCommunication.Cli.Features.Messages;
 using AgentCommunication.Cli.Features.Orchestration;
 using AgentCommunication.Cli.Features.Shared;
@@ -18,6 +19,7 @@ internal static class Registrations
         services.AddShared();
         services.AddClaims();
         services.AddMessages();
+        services.AddImages();
         services.AddOrchestration();
         services.AddHooks();
 

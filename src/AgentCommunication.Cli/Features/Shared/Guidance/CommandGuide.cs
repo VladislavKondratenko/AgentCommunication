@@ -1,3 +1,4 @@
+using System.Globalization;
 using AgentCommunication.Cli.Features.Shared.Sessions;
 using AgentCommunication.Cli.Resources;
 
@@ -42,6 +43,13 @@ internal sealed class CommandGuide : ICommandGuide
     public string BuildInboxLine(string sessionId)
     {
         return BuildLine(CommandNames.Inbox, sessionId, string.Empty);
+    }
+
+    public string BuildImageLine(string sessionId, long messageId)
+    {
+        string arguments = messageId.ToString(CultureInfo.InvariantCulture);
+
+        return BuildLine(CommandNames.Image, sessionId, arguments);
     }
 
     public string BuildOrchestratorLine(string sessionId)

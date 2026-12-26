@@ -107,6 +107,25 @@ public sealed class SendQuotaTests : IDisposable
         Assert.Equal(NextMessage, project.SentToday);
     }
 
+    [Fact(DisplayName = "Попередня перевірка відмовляє на ліміті й паузі, але сама нічого не рахує")]
+    public async Task CheckCanSend_WhenLimitIsNearAndPaused()
+    {
+        await AddLimitedProjectAsync();
+        await SendAsync(Limit - NextMessage);
+
+        Quota.CheckCanSend(ProjectsSandbox.GroupId);
+        Quota.CheckCanSend(ProjectsSandbox.GroupId);
+        ProjectSummary project = await GetProjectAsync();
+        await SendAsync(NextMessage);
+        DomainException limit = Assert.Throws<DomainException>(() => Quota.CheckCanSend(ProjectsSandbox.GroupId));
+        await Editor.UpdatePauseForAllAsync(isPaused: true, CancellationToken.None);
+        DomainException pause = Assert.Throws<DomainException>(() => Quota.CheckCanSend(ProjectsSandbox.GroupId));
+
+        Assert.Equal(Limit - NextMessage, project.SentToday);
+        Assert.Equal(ErrorCode.LimitReached, limit.Code);
+        Assert.Equal(ErrorCode.Paused, pause.Code);
+    }
+
     [Fact(DisplayName = "Група без проєкту не дозволена")]
     public async Task CheckAndAdd_WhenGroupIsUnknown()
     {

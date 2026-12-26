@@ -45,6 +45,14 @@ internal static class AgentSamples
         return new() { Kind = kind, Message = message, IsFromOwner = false };
     }
 
+    public static InboxMessage BuildAttachment(MessageAttachment attachment, string text)
+    {
+        InboxMessage inbox = BuildMessage(InboxMessageKind.PersonMessage, text);
+        GroupMessage message = inbox.Message with { Attachment = attachment };
+
+        return inbox with { Message = message };
+    }
+
     public static InboxMessage BuildReply()
     {
         return BuildMessage(InboxMessageKind.ReplyToClaim, ReplyText);

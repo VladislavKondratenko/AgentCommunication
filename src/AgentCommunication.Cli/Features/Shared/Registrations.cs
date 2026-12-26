@@ -25,6 +25,7 @@ internal static class Registrations
         services.AddSingleton<IErrorDescriber, ErrorDescriber>();
         services.AddSingleton<IProgramCallBuilder, ProgramCallBuilder>();
         services.AddSingleton<ICommandGuide, CommandGuide>();
+        services.AddSingleton<IAttachmentFormatter, AttachmentFormatter>();
         services.AddSingleton<IInboxFormatter, InboxFormatter>();
 
         return services;

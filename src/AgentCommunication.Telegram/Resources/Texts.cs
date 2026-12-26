@@ -11,6 +11,7 @@ internal static class Texts
     public static string AlreadyLoggedIn => ReadText(nameof(AlreadyLoggedIn));
     public static string AnswerEmpty => ReadText(nameof(AnswerEmpty));
     public static string AnswerNotExpected => ReadText(nameof(AnswerNotExpected));
+    public static string CaptionTooLong => ReadText(nameof(CaptionTooLong));
     public static string CodeExpired => ReadText(nameof(CodeExpired));
     public static string CodeWrong => ReadText(nameof(CodeWrong));
     public static string ConnectionLost => ReadText(nameof(ConnectionLost));
@@ -20,6 +21,8 @@ internal static class Texts
     public static string FloodWait => ReadText(nameof(FloodWait));
     public static string GroupNotAllowed => ReadText(nameof(GroupNotAllowed));
     public static string GroupUnavailable => ReadText(nameof(GroupUnavailable));
+    public static string ImageMissing => ReadText(nameof(ImageMissing));
+    public static string ImageTooLarge => ReadText(nameof(ImageTooLarge));
     public static string KeyInvalid => ReadText(nameof(KeyInvalid));
     public static string KeyMissing => ReadText(nameof(KeyMissing));
     public static string KeyRefused => ReadText(nameof(KeyRefused));
@@ -46,6 +49,7 @@ internal static class Texts
     public static string TooManyGroups => ReadText(nameof(TooManyGroups));
     public static string UnexpectedFailure => ReadText(nameof(UnexpectedFailure));
     public static string ConversionUnknown => ReadText(nameof(ConversionUnknown));
+    public static string UploadOutdated => ReadText(nameof(UploadOutdated));
     public static string WriteForbidden => ReadText(nameof(WriteForbidden));
 
     public static string FormatText(string template, object? value)

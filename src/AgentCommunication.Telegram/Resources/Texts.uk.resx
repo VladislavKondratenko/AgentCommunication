@@ -21,6 +21,9 @@
   <data name="AnswerNotExpected" xml:space="preserve">
     <value>Зараз Telegram не чекає цієї відповіді.</value>
   </data>
+  <data name="CaptionTooLong" xml:space="preserve">
+    <value>Підпис задовгий: разом із позначкою агента — не більше {0} символів.</value>
+  </data>
   <data name="CodeExpired" xml:space="preserve">
     <value>Код застарів. Почніть вхід заново.</value>
   </data>
@@ -47,6 +50,12 @@
   </data>
   <data name="GroupUnavailable" xml:space="preserve">
     <value>Група недоступна цьому акаунту.</value>
+  </data>
+  <data name="ImageMissing" xml:space="preserve">
+    <value>У цьому повідомленні немає зображення, або самого повідомлення вже немає.</value>
+  </data>
+  <data name="ImageTooLarge" xml:space="preserve">
+    <value>Зображення завелике: межа — {0} МБ.</value>
   </data>
   <data name="KeyInvalid" xml:space="preserve">
     <value>Ключ неправильний: api_id — число, api_hash — 32 символи, 0-9 та a-f.</value>
@@ -125,6 +134,9 @@
   </data>
   <data name="ConversionUnknown" xml:space="preserve">
     <value>Telegram не відповів, тож невідомо, чи група стала супергрупою. Оновіть список, перш ніж пробувати ще раз.</value>
+  </data>
+  <data name="UploadOutdated" xml:space="preserve">
+    <value>З'єднання з Telegram змінилося, поки передавалося зображення. Нічого не надіслано; надішліть зображення ще раз.</value>
   </data>
   <data name="WriteForbidden" xml:space="preserve">
     <value>У цій групі вам заборонено писати.</value>

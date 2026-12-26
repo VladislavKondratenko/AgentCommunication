@@ -11,13 +11,16 @@ internal sealed class SignalListener
 
     private readonly IGroupWhitelist _whitelist;
     private readonly SignalQueue _signals;
+    private readonly TranscriptInbox _transcripts;
     private readonly LibraryCallRunner _calls;
     private int _keepAliveCount;
 
-    public SignalListener(IGroupWhitelist whitelist, SignalQueue signals, LibraryCallRunner calls)
+    public SignalListener(
+        IGroupWhitelist whitelist, SignalQueue signals, TranscriptInbox transcripts, LibraryCallRunner calls)
     {
         _whitelist = whitelist;
         _signals = signals;
+        _transcripts = transcripts;
         _calls = calls;
     }
 
@@ -34,6 +37,11 @@ internal sealed class SignalListener
         foreach (Update update in updates.UpdateList.Where(IsGroupUpdate))
         {
             AcceptGroupUpdate(update, updates);
+        }
+
+        foreach (UpdateTranscribedAudio update in updates.UpdateList.OfType<UpdateTranscribedAudio>())
+        {
+            AcceptTranscript(update);
         }
 
         return Task.CompletedTask;
@@ -89,5 +97,24 @@ internal sealed class SignalListener
             Events = GroupEventReader.ReadEvents(update, updates),
         };
         _signals.AddSignal(signal);
+    }
+
+    private void AcceptTranscript(UpdateTranscribedAudio update)
+    {
+        long groupId = GroupMessageBuilder.ComputePeerId(update.peer);
+        bool isPartial = update.flags.HasFlag(UpdateTranscribedAudio.Flags.pending);
+        if (_whitelist.IsAllowed(groupId) is false || isPartial)
+        {
+            return;
+        }
+
+        VoiceQuery voice = new() { GroupId = groupId, MessageId = update.msg_id };
+        TranscriptUpdate transcript = new()
+        {
+            Voice = voice,
+            TranscriptionId = update.transcription_id,
+            Text = update.text,
+        };
+        _transcripts.AddUpdate(transcript);
     }
 }

@@ -30,5 +30,6 @@ public sealed class RegistrationsTests
         Assert.NotNull(provider.GetRequiredService<IGroupConverter>());
         Assert.NotNull(provider.GetRequiredService<IGroupMessenger>());
         Assert.NotNull(provider.GetRequiredService<IGroupFeed>());
+        Assert.NotNull(provider.GetRequiredService<ILocalCipher>());
     }
 }

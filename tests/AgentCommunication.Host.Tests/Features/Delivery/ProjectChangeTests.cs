@@ -108,6 +108,25 @@ public sealed class ProjectChangeTests : IAsyncLifetime
         Assert.Empty(remaining);
     }
 
+    [Fact(DisplayName = "Після оновлення проєкту вже немає: відновлені чати його групи зникають, решта лишається")]
+    public async Task Refresh_WhenRestoredChatHasNoProject()
+    {
+        DateTimeOffset seenAt = _sandbox.Clock.GetUtcNow();
+        ReachableChat kept = ReachableChatExample.Build("kept", seenAt);
+        ReachableChat template = ReachableChatExample.Build("removed", seenAt);
+        ReachableChat removed = template with { Chat = template.Chat with { GroupId = FakeGroup.OtherGroupId } };
+        IReachableChats reachableChats = _sandbox.GetService<IReachableChats>();
+        reachableChats.RestoreChats([kept, removed]);
+        const int expectedCount = 2;
+        int restoredCount = reachableChats.GetAll().Count;
+
+        await _sandbox.ReadMissedAsync(_token);
+
+        ReachableChat remaining = Assert.Single(reachableChats.GetAll());
+        Assert.Equal(expectedCount, restoredCount);
+        Assert.Equal(kept, remaining);
+    }
+
     private async ValueTask<GroupMessage> PublishTaskAsync()
     {
         GroupMessage task = _sandbox.Group.AddMessage(FakeGroup.OwnerId, TaskText);

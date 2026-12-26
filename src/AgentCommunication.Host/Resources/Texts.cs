@@ -25,6 +25,15 @@ internal static class Texts
     public static string Delivery_ProjectNotFound => GetText(nameof(Delivery_ProjectNotFound));
     public static string Delivery_WakeReminder => GetText(nameof(Delivery_WakeReminder));
     public static string Delivery_WakeSignal => GetText(nameof(Delivery_WakeSignal));
+    public static string Images_CaptionEmpty => GetText(nameof(Images_CaptionEmpty));
+    public static string Images_CaptionIsTask => GetText(nameof(Images_CaptionIsTask));
+    public static string Images_Damaged => GetText(nameof(Images_Damaged));
+    public static string Images_FileNotFound => GetText(nameof(Images_FileNotFound));
+    public static string Images_FileTooLarge => GetText(nameof(Images_FileTooLarge));
+    public static string Images_FileUnreadable => GetText(nameof(Images_FileUnreadable));
+    public static string Images_FolderLinked => GetText(nameof(Images_FolderLinked));
+    public static string Images_NotImage => GetText(nameof(Images_NotImage));
+    public static string Images_PathNotFull => GetText(nameof(Images_PathNotFull));
     public static string DailyLimitTooSmall => GetText(nameof(DailyLimitTooSmall));
     public static string GroupAlreadyUsed => GetText(nameof(GroupAlreadyUsed));
     public static string GroupNotConnected => GetText(nameof(GroupNotConnected));

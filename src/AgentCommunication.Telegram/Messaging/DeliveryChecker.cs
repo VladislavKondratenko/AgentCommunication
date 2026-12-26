@@ -57,13 +57,21 @@ internal sealed class DeliveryChecker : IDeliveryChecker
         {
             HistorySlice history = await _historyReader.ReadAsync(gateway, range, cancellationToken);
             return history.Messages.FirstOrDefault(
-                message => message.Text == trace.Message.Text && IsOwn(message, history, trace.AuthorId));
+                message => IsSameContent(message, trace) && IsOwn(message, history, trace.AuthorId));
         }
         catch (GatewayException)
         {
             // Відповіді й досі немає: наступна спроба або чесне «невідомо».
             return null;
         }
+    }
+
+    // Той самий текст без зображення — інше повідомлення, і навпаки.
+    private static bool IsSameContent(GroupMessage message, SentMessageTrace trace)
+    {
+        bool hasImage = message.Attachment is { Kind: AttachmentKind.Image };
+        bool isImageExpected = trace.Image is not null;
+        return message.Text == trace.Message.Text && hasImage == isImageExpected;
     }
 
     // В анонімного адміністратора автор — сама група, тож його повідомлення видно лише за ознакою вихідного.

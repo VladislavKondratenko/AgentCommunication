@@ -20,6 +20,7 @@ internal static class Registrations
         services.AddSingleton<IClaimCatalog, ClaimCatalog>();
         services.AddSingleton<ISentMessageLog, SentMessageLog>();
         services.AddSingleton<IDialogLimiter, DialogLimiter>();
+        services.AddSingleton<IAgentTextBuilder, AgentTextBuilder>();
         services.AddSingleton<IAgentMessenger, AgentMessenger>();
         services.AddSingleton<IOverlapReader, OverlapReader>();
         services.AddSingleton<IClaimSubmitter, ClaimSubmitter>();

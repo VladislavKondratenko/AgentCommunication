@@ -3,7 +3,8 @@ using AgentCommunication.Protocol.Agents;
 
 namespace AgentCommunication.Host.Features.Delivery.Inbox;
 
-/// <summary>Чат, якому можна подати сигнал (X43). Лише в пам'яті: канал містить токен (A10).</summary>
+/// <summary>Чат, якому можна подати сигнал (X43). Канал містить токен, тож запис лежить лише в пам'яті,
+/// а на час оновлення — у зашифрованому файлі (A10, X55).</summary>
 internal sealed record class ReachableChat
 {
     public required AgentChat Chat { get; init; }

@@ -47,7 +47,8 @@ public sealed class ChatInboxTests : IAsyncLifetime
             cleaner,
             _sandbox.GetService<IReachableChats>(),
             _sandbox.GetService<IOrchestratorAppointer>(),
-            _sandbox.GetService<IDialogLimiter>());
+            _sandbox.GetService<IDialogLimiter>(),
+            _sandbox.GetService<IAlbumFinder>());
         GroupMessage task = await PublishTaskAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(

@@ -17,6 +17,7 @@ internal sealed class ChatInbox : IChatInbox
     private readonly IReachableChats _reachableChats;
     private readonly IOrchestratorAppointer _appointer;
     private readonly IDialogLimiter _dialogLimiter;
+    private readonly IAlbumFinder _albumFinder;
 
     public ChatInbox(
         IStateStore<DeliveryState> store,
@@ -24,7 +25,8 @@ internal sealed class ChatInbox : IChatInbox
         ILetterCleaner cleaner,
         IReachableChats reachableChats,
         IOrchestratorAppointer appointer,
-        IDialogLimiter dialogLimiter)
+        IDialogLimiter dialogLimiter,
+        IAlbumFinder albumFinder)
     {
         _store = store;
         _planner = planner;
@@ -32,6 +34,7 @@ internal sealed class ChatInbox : IChatInbox
         _reachableChats = reachableChats;
         _appointer = appointer;
         _dialogLimiter = dialogLimiter;
+        _albumFinder = albumFinder;
     }
 
     public ValueTask RegisterChatAsync(AgentChat chat, CancellationToken cancellationToken)
@@ -56,6 +59,14 @@ internal sealed class ChatInbox : IChatInbox
     public AgentChat? FindOrchestrator(long groupId)
     {
         return _store.GetState().FindOrchestrator(groupId);
+    }
+
+    public IReadOnlySet<long> FindNewMessageIds(LetterBatch batch)
+    {
+        DeliveryState state = _store.GetState();
+        DeliveryState placed = _planner.PlaceBatch(state, batch);
+        IEnumerable<long> knownIds = FindMessageIds(state, batch.Source.GroupId);
+        return FindMessageIds(placed, batch.Source.GroupId).Except(knownIds).ToHashSet();
     }
 
     public async ValueTask AddBatchAsync(LetterBatch batch, CancellationToken cancellationToken)
@@ -124,6 +135,11 @@ internal sealed class ChatInbox : IChatInbox
         return _readingCounts.GetValueOrDefault(chat);
     }
 
+    private static IEnumerable<long> FindMessageIds(DeliveryState state, long groupId)
+    {
+        return state.Letters.Where(x => x.GroupId == groupId).Select(x => x.Content.Message.Id);
+    }
+
     private IReadOnlyList<Letter> FindPortion(DeliveryState state, AgentChat chat)
     {
         IReadOnlyList<Letter> unread = _planner.FindLetters(state, chat);
@@ -143,7 +159,8 @@ internal sealed class ChatInbox : IChatInbox
             .. letters
                 .Select(x => x.Content)
                 .DistinctBy(x => x.Message.Id)
-                .Select(x => AgentMark.IsMarked(x.Message.Text) ? FillReplyCount(x, chat) : x),
+                .Select(x => AgentMark.IsMarked(x.Message.Text) ? FillReplyCount(x, chat) : x)
+                .Select(_albumFinder.FillImageIds),
         ];
     }
 

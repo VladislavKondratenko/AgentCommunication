@@ -81,6 +81,8 @@ internal sealed class FileSecretStore : ISecretStore
 
     private static void WriteFile(string path, byte[] content)
     {
+        // Чужий файл чи посилання на цьому місці зберегли б свої права або відвели б запис деінде.
+        File.Delete(path);
         using FileStream file = CreateFile(path);
         file.Write(content);
         file.Flush(flushToDisk: true);
@@ -90,7 +92,7 @@ internal sealed class FileSecretStore : ISecretStore
     {
         FileStreamOptions options = new()
         {
-            Mode = FileMode.Create,
+            Mode = FileMode.CreateNew,
             Access = FileAccess.Write,
             Share = FileShare.None,
         };

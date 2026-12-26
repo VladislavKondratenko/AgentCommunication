@@ -120,4 +120,31 @@
   <data name="SkillSourceNotFound" xml:space="preserve">
     <value>The skill file was not found: {0}. Reinstall the app.</value>
   </data>
+  <data name="Images_CaptionEmpty" xml:space="preserve">
+    <value>The caption is empty. Write what the image shows and why you are sending it.</value>
+  </data>
+  <data name="Images_CaptionIsTask" xml:space="preserve">
+    <value>This caption reads as a task. Write it without #task at the start: only people give tasks.</value>
+  </data>
+  <data name="Images_Damaged" xml:space="preserve">
+    <value>The image is damaged, so it was not sent.</value>
+  </data>
+  <data name="Images_FileNotFound" xml:space="preserve">
+    <value>There is no file {0}.</value>
+  </data>
+  <data name="Images_FileTooLarge" xml:space="preserve">
+    <value>The image is larger than {0} MB.</value>
+  </data>
+  <data name="Images_FileUnreadable" xml:space="preserve">
+    <value>The file {0} cannot be read: it is in use by another program or access is denied.</value>
+  </data>
+  <data name="Images_FolderLinked" xml:space="preserve">
+    <value>{0} is a symbolic link. The app does not store images through links: delete the link and try again.</value>
+  </data>
+  <data name="Images_NotImage" xml:space="preserve">
+    <value>The content is not a PNG, JPEG or WebP image.</value>
+  </data>
+  <data name="Images_PathNotFull" xml:space="preserve">
+    <value>The full path to the image is required, not {0}.</value>
+  </data>
 </root>

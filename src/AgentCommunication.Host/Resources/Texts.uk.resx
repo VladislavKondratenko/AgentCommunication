@@ -120,4 +120,31 @@
   <data name="SkillSourceNotFound" xml:space="preserve">
     <value>Не знайдено файл скіла: {0}. Встановіть утиліту заново.</value>
   </data>
+  <data name="Images_CaptionEmpty" xml:space="preserve">
+    <value>Підпис порожній. Напишіть, що на зображенні й навіщо ви його надсилаєте.</value>
+  </data>
+  <data name="Images_CaptionIsTask" xml:space="preserve">
+    <value>Цей підпис читається як задача. Напишіть його без #задача на початку: задачі дають лише люди.</value>
+  </data>
+  <data name="Images_Damaged" xml:space="preserve">
+    <value>Зображення пошкоджено, тож його не надіслано.</value>
+  </data>
+  <data name="Images_FileNotFound" xml:space="preserve">
+    <value>Файла {0} немає.</value>
+  </data>
+  <data name="Images_FileTooLarge" xml:space="preserve">
+    <value>Зображення більше за {0} МБ.</value>
+  </data>
+  <data name="Images_FileUnreadable" xml:space="preserve">
+    <value>Файл {0} не читається: його тримає інша програма або немає доступу.</value>
+  </data>
+  <data name="Images_FolderLinked" xml:space="preserve">
+    <value>{0} — символьне посилання. Через посилання утиліта зображень не зберігає: видаліть його й спробуйте ще раз.</value>
+  </data>
+  <data name="Images_NotImage" xml:space="preserve">
+    <value>Вміст не є зображенням PNG, JPEG або WebP.</value>
+  </data>
+  <data name="Images_PathNotFull" xml:space="preserve">
+    <value>Потрібен повний шлях до зображення, а не {0}.</value>
+  </data>
 </root>

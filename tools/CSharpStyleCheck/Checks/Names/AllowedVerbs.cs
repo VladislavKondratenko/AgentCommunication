@@ -21,7 +21,7 @@ internal static class AllowedVerbs
         activate unload
         reject align restore archive reorder
         serialize deserialize
-        watch cancel wait track submit launch request react classify bind expect
+        watch cancel wait download upload track submit launch request react classify bind expect
         reorder reopen fetch
         send resend confirm issue consume
         """;

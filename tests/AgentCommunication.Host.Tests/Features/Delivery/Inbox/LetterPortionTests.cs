@@ -54,6 +54,22 @@ public sealed class LetterPortionTests
         Assert.Same(first, portion[0]);
     }
 
+    [Fact(DisplayName = "Розшифроване голосове рахується в розмір порції так само, як текст")]
+    public void SelectNext_WhenVoiceHasTranscript()
+    {
+        string transcript = new('x', HalfLength + 1);
+        MessageAttachment voice = new() { Kind = AttachmentKind.Voice, Transcript = transcript };
+        Letter empty = BuildLetter(1, InboxMessageKind.Task, 0);
+        GroupMessage message = empty.Content.Message with { Attachment = voice };
+        InboxMessage content = empty.Content with { Message = message };
+        Letter first = empty with { Content = content };
+        Letter second = BuildLetter(2, InboxMessageKind.Task);
+
+        IReadOnlyList<Letter> portion = LetterPortion.SelectNext([first, second]);
+
+        Assert.Same(first, Assert.Single(portion));
+    }
+
     [Fact(DisplayName = "Листи про одне повідомлення йдуть разом і рахуються один раз")]
     public void SelectNext_WhenMessageHasSeveralLetters()
     {

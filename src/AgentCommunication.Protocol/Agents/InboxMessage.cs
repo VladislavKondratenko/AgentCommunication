@@ -10,4 +10,9 @@ public sealed record class InboxMessage
     public required bool IsFromOwner { get; init; }
     /// <summary>Скільки відповідей цей чат уже надіслав у цій темі (<see cref="DialogLimits"/>); 0 і тоді, коли межі немає.</summary>
     public int OwnReplyCount { get; init; }
+    /// <summary>
+    /// Усі зображення того самого альбому за зростанням id: підпис має лише одне, і решта може не дійти окремо.
+    /// <c>null</c> — інших зображень немає або вони ще невідомі.
+    /// </summary>
+    public IReadOnlyList<long>? AlbumImageIds { get; init; }
 }

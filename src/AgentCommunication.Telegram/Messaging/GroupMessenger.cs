@@ -23,8 +23,7 @@ internal sealed class GroupMessenger : IGroupMessenger
     public async ValueTask<IReadOnlyList<GroupMessage>> ReadHistoryAsync(
         HistoryQuery query, CancellationToken cancellationToken)
     {
-        GroupAccess.RequireAllowed(_whitelist, query.GroupId);
-        ITelegramGateway gateway = _holder.Current ?? throw GatewayErrors.BuildNotConnected();
+        ITelegramGateway gateway = RequireGateway(query.GroupId);
         HistoryRange range = new() { GroupId = query.GroupId, Since = query.Since, AfterId = 0 };
         try
         {
@@ -37,6 +36,46 @@ internal sealed class GroupMessenger : IGroupMessenger
         }
     }
 
+    public ValueTask<IUploadedImage> UploadImageAsync(
+        OutgoingMessage message, OutgoingImage image, CancellationToken cancellationToken) =>
+        _sender.UploadImageAsync(message, image, cancellationToken);
     public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken) =>
         _sender.SendAsync(message, cancellationToken);
+
+    public async ValueTask<byte[]> DownloadImageAsync(ImageQuery query, CancellationToken cancellationToken)
+    {
+        ITelegramGateway gateway = RequireGateway(query.GroupId);
+        try
+        {
+            return IsMessageId(query.MessageId)
+                ? await gateway.DownloadImageAsync(query, cancellationToken)
+                : throw ImageErrors.BuildMissing();
+        }
+        catch (GatewayException exception)
+        {
+            throw GatewayErrors.ConvertToDomain(exception);
+        }
+    }
+
+    public async ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken)
+    {
+        ITelegramGateway gateway = RequireGateway(query.GroupId);
+        try
+        {
+            return IsMessageId(query.MessageId) ? await gateway.FindTranscriptAsync(query, cancellationToken) : null;
+        }
+        catch (GatewayException exception)
+        {
+            throw GatewayErrors.ConvertToDomain(exception);
+        }
+    }
+
+    // Telegram має 32-бітні id: більше число мовчки перетворилося б на id іншого повідомлення.
+    private static bool IsMessageId(long messageId) => messageId is > 0 and <= int.MaxValue;
+
+    private ITelegramGateway RequireGateway(long groupId)
+    {
+        GroupAccess.RequireAllowed(_whitelist, groupId);
+        return _holder.Current ?? throw GatewayErrors.BuildNotConnected();
+    }
 }

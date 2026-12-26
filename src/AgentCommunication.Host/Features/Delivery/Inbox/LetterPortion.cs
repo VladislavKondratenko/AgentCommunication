@@ -1,3 +1,4 @@
+using AgentCommunication.Domain.Messages;
 using AgentCommunication.Protocol.Agents;
 
 namespace AgentCommunication.Host.Features.Delivery.Inbox;
@@ -26,8 +27,9 @@ internal static class LetterPortion
         int length = 0;
         foreach (IGrouping<long, Letter> message in messages)
         {
-            string text = message.First().Content.Message.Text;
-            length += text.Length + WrapperLength;
+            GroupMessage content = message.First().Content.Message;
+            int transcriptLength = content.Attachment?.Transcript?.Length ?? 0;
+            length += content.Text.Length + transcriptLength + WrapperLength;
             if (selectedIds.Count > 0 && length > MaximumLength)
             {
                 break;

@@ -18,6 +18,13 @@ internal interface ITelegramGateway : IAsyncDisposable
     public ValueTask<IReadOnlyList<long>> GetSupergroupIdsAsync(CancellationToken cancellationToken);
     public ValueTask<HistoryPage> ReadHistoryPageAsync(HistoryPageQuery query, CancellationToken cancellationToken);
     public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken);
+    /// <summary>Лише передає байти в Telegram; у групі зображення з'являється після <see cref="SendImageAsync"/>.</summary>
+    public ValueTask<UploadedImage> UploadImageAsync(OutgoingImage image, CancellationToken cancellationToken);
+    public ValueTask<GroupMessage> SendImageAsync(
+        OutgoingMessage message, UploadedImage image, CancellationToken cancellationToken);
+    public ValueTask<byte[]> DownloadImageAsync(ImageQuery query, CancellationToken cancellationToken);
+    /// <summary>Null — Telegram не розшифрував або не встиг.</summary>
+    public ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken);
     public ValueTask<GroupPosition> ReadPositionAsync(long groupId, CancellationToken cancellationToken);
     public ValueTask<GroupChanges> ReadChangesAsync(GroupPosition position, CancellationToken cancellationToken);
     /// <summary>Закінчується лише винятком: з'єднання втрачено або читання скасовано.</summary>

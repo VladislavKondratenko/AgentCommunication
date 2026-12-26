@@ -1,3 +1,4 @@
+using System.Globalization;
 using AgentCommunication.Domain.Errors;
 using AgentCommunication.Domain.Messages;
 using AgentCommunication.Telegram.Connection;
@@ -25,21 +26,40 @@ internal sealed class MessageSender : IMessageSender
         _deliveryChecker = deliveryChecker;
     }
 
-    public async ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken)
+    public async ValueTask<IUploadedImage> UploadImageAsync(
+        OutgoingMessage message, OutgoingImage image, CancellationToken cancellationToken)
     {
         OutgoingMessage prepared = PrepareMessage(message);
-        await _sendOrder.WaitAsync(cancellationToken);
+        RequireCaptionLimit(prepared.Text);
         try
         {
-            return await SendCoreAsync(prepared, cancellationToken);
+            RequireSizeLimit(image);
+            ITelegramGateway gateway = RequireGateway(message.GroupId);
+            _quota.CheckCanSend(message.GroupId);
+            UploadedImage uploaded = await gateway.UploadImageAsync(image, cancellationToken);
+            return new ImageUpload { Gateway = gateway, Image = uploaded };
         }
         catch (GatewayException exception)
         {
             throw GatewayErrors.ConvertToDomain(exception);
         }
-        finally
+    }
+
+    public async ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken)
+    {
+        OutgoingMessage prepared = PrepareMessage(message);
+        if (prepared.Image is not null)
         {
-            _sendOrder.Release();
+            RequireCaptionLimit(prepared.Text);
+        }
+
+        try
+        {
+            return await SendInOrderAsync(prepared, cancellationToken);
+        }
+        catch (GatewayException exception)
+        {
+            throw GatewayErrors.ConvertToDomain(exception);
         }
     }
 
@@ -58,10 +78,56 @@ internal sealed class MessageSender : IMessageSender
         return MarkedTextBuilder.BuildMessage(message);
     }
 
+    private static void RequireSizeLimit(OutgoingImage image)
+    {
+        if (image.Content.Length > ImageLimits.MaximumBytes)
+        {
+            throw ImageErrors.BuildTooLarge();
+        }
+    }
+
+    private static void RequireCaptionLimit(string caption)
+    {
+        if (caption.Length > ImageLimits.MaximumCaptionLength)
+        {
+            string limit = ImageLimits.MaximumCaptionLength.ToString(CultureInfo.InvariantCulture);
+            string text = Texts.FormatText(Texts.CaptionTooLong, limit);
+            throw new DomainException(ErrorCode.InvalidInput, text);
+        }
+    }
+
+    // Telegram не обіцяє, що передані частини файла впізнає інше з'єднання, а тим паче інший акаунт.
+    private static UploadedImage RequireUploaded(IUploadedImage image, ITelegramGateway gateway)
+    {
+        return image is ImageUpload upload && ReferenceEquals(upload.Gateway, gateway)
+            ? upload.Image
+            : throw new DomainException(ErrorCode.NotConnected, Texts.UploadOutdated);
+    }
+
+    private ITelegramGateway RequireGateway(long groupId)
+    {
+        GroupAccess.RequireAllowed(_whitelist, groupId);
+        return _holder.Current ?? throw GatewayErrors.BuildNotConnected();
+    }
+
+    private async ValueTask<GroupMessage> SendInOrderAsync(OutgoingMessage message, CancellationToken cancellationToken)
+    {
+        await _sendOrder.WaitAsync(cancellationToken);
+        try
+        {
+            return await SendCoreAsync(message, cancellationToken);
+        }
+        finally
+        {
+            _sendOrder.Release();
+        }
+    }
+
     private async ValueTask<GroupMessage> SendCoreAsync(OutgoingMessage message, CancellationToken cancellationToken)
     {
-        GroupAccess.RequireAllowed(_whitelist, message.GroupId);
-        ITelegramGateway gateway = _holder.Current ?? throw GatewayErrors.BuildNotConnected();
+        // Поки зображення завантажувалося чи тривала черга, групу могли відв'язати, а з'єднання — змінитися.
+        ITelegramGateway gateway = RequireGateway(message.GroupId);
+        UploadedImage? image = message.Image is null ? null : RequireUploaded(message.Image, gateway);
         HistoryPageQuery lastQuery = new() { GroupId = message.GroupId, BeforeId = 0, Limit = LastMessageOnly };
         HistoryPage last = await gateway.ReadHistoryPageAsync(lastQuery, cancellationToken);
         await _quota.CheckAndAddAsync(message.GroupId, cancellationToken);
@@ -69,6 +135,7 @@ internal sealed class MessageSender : IMessageSender
         SentMessageTrace trace = new()
         {
             Message = message,
+            Image = image,
             PreviousId = last.NewestId ?? 0,
             AuthorId = gateway.AccountId,
         };
@@ -80,7 +147,9 @@ internal sealed class MessageSender : IMessageSender
     {
         try
         {
-            return await gateway.SendAsync(trace.Message, CancellationToken.None);
+            return trace.Image is null
+                ? await gateway.SendAsync(trace.Message, CancellationToken.None)
+                : await gateway.SendImageAsync(trace.Message, trace.Image, CancellationToken.None);
         }
         catch (GatewayException exception) when (exception.Failure == GatewayFailure.Unavailable)
         {

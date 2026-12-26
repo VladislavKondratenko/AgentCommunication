@@ -27,6 +27,7 @@ public static class Registrations
     {
         services.AddSingleton<ISecretStore, FileSecretStore>();
         services.AddSingleton<ISavedLogin, SavedLogin>();
+        services.AddSingleton<ILocalCipher, LocalCipher>();
         if (OperatingSystem.IsWindows())
         {
             services.AddSingleton<ISecretCipher, DpapiSecretCipher>();

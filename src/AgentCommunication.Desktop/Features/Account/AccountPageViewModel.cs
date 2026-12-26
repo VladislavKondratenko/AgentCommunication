@@ -5,6 +5,7 @@ using AgentCommunication.Desktop.Features.Shared.Languages;
 using AgentCommunication.Desktop.Features.Shared.Themes;
 using AgentCommunication.Desktop.Resources;
 using AgentCommunication.Domain.Connection;
+using AgentCommunication.Protocol.Versions;
 using AgentCommunication.Protocol.Window;
 
 namespace AgentCommunication.Desktop.Features.Account;
@@ -49,6 +50,7 @@ internal sealed class AccountPageViewModel : HostScreenViewModel
     public string StateText => ConnectionText.Format(_snapshot.Connection);
     public string? AccountName => _snapshot.Connection?.AccountName;
     public string KeyDetails => $"api_id {_snapshot.Connection?.MaskedApiId}";
+    public string VersionText => Texts.FormatVersion(ProgramVersion.Current);
     public bool HasProjects => _snapshot.Projects.Count > 0;
 
     public void Apply(HostSnapshot snapshot)

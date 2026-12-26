@@ -420,6 +420,9 @@
   <data name="Theme" xml:space="preserve">
     <value>Theme</value>
   </data>
+  <data name="Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
   <data name="ThemeHint" xml:space="preserve">
     <value>For this window</value>
   </data>

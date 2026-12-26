@@ -99,6 +99,7 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
         DateTimeOffset now = _timeProvider.GetUtcNow();
         IEnumerable<Letter> renewed = batch.Letters
             .Where(x => LetterFreshness.IsRenewal(x, obsolete))
+            .Select(x => LetterTranscript.RestoreText(x, obsolete))
             .Select(x => SetRecipient(x, obsolete).MarkAssigned(now));
         return state with { Letters = [.. state.Letters.Except(obsolete), .. renewed] };
     }

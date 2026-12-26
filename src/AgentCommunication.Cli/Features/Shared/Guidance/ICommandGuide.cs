@@ -9,5 +9,6 @@ internal interface ICommandGuide
     public string BuildReplyLine(string sessionId);
     public string BuildReplyLineTo(string sessionId, long messageId);
     public string BuildInboxLine(string sessionId);
+    public string BuildImageLine(string sessionId, long messageId);
     public string BuildOrchestratorLine(string sessionId);
 }

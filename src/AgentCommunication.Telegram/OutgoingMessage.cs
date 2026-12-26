@@ -9,4 +9,6 @@ public sealed record class OutgoingMessage
     public required string Text { get; init; }
     public IReadOnlyList<MessageSpan> Spans { get; init; } = [];
     public long? ReplyToId { get; init; }
+    /// <summary>Є зображення — текст стає його підписом.</summary>
+    public IUploadedImage? Image { get; init; }
 }

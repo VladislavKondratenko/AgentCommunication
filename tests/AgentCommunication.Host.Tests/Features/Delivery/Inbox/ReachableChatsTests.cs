@@ -174,6 +174,76 @@ public sealed class ReachableChatsTests
         Assert.Equal(0, _chats.CountChats(OtherGroupId));
     }
 
+    [Fact(DisplayName = "Відновлений чат має свій час звернення, без попередніх невдач, і сповіщає про зміну")]
+    public void RestoreChats_WhenListIsEmpty()
+    {
+        const int failureCount = 1;
+        DateTimeOffset seenAt = _time.GetUtcNow().AddMinutes(-1);
+        ReachableChat expected = new() { Chat = _chat, Link = Link, LastSeenAt = seenAt };
+        ReachableChat saved = expected with { FailureCount = failureCount };
+        Task change = _chats.GetNextChange();
+
+        _chats.RestoreChats([saved]);
+
+        ReachableChat restored = Assert.Single(_chats.GetAll());
+        Assert.Equal(expected, restored);
+        Assert.True(change.IsCompleted);
+    }
+
+    [Fact(DisplayName = "Чат, що вже звернувся сам, відновлення не перезаписує")]
+    public void RestoreChats_WhenChatIsKnown()
+    {
+        DateTimeOffset seenAt = _time.GetUtcNow().AddMinutes(-1);
+        ReachableChat saved = new() { Chat = _chat, Link = Link, LastSeenAt = seenAt };
+        _chats.UpdateLink(_chat, NewLink);
+        ReachableChat known = Assert.Single(_chats.GetAll());
+
+        _chats.RestoreChats([saved]);
+
+        ReachableChat remaining = Assert.Single(_chats.GetAll());
+        Assert.Equal(known, remaining);
+    }
+
+    [Fact(DisplayName = "Чат уже звернувся без каналу: пізнє відновлення старого каналу не повертає")]
+    public void RestoreChats_WhenChatCameWithoutLink()
+    {
+        ReachableChat saved = new() { Chat = _chat, Link = Link, LastSeenAt = _time.GetUtcNow() };
+        _chats.UpdateLink(_chat, null);
+
+        _chats.RestoreChats([saved]);
+
+        Assert.Empty(_chats.GetAll());
+    }
+
+    [Fact(DisplayName = "За тією самою адресою вже інша сесія: старої не відновлено, а нова — її наступник")]
+    public void RestoreChats_WhenAddressIsTaken()
+    {
+        AgentChat cleared = BuildChat("cleared", GroupId);
+        ReachableChat saved = new() { Chat = _chat, Link = Link, LastSeenAt = _time.GetUtcNow() };
+        _chats.UpdateLink(cleared, Link);
+
+        _chats.RestoreChats([saved]);
+
+        bool isSuccessor = _chats.IsSuccessor(_chat, cleared);
+        ReachableChat remaining = Assert.Single(_chats.GetAll());
+        Assert.Equal(cleared, remaining.Chat);
+        Assert.True(isSuccessor);
+    }
+
+    [Fact(DisplayName = "Відновлений чат після /clear замінює нова сесія з тією самою адресою")]
+    public void IsSuccessor_WhenPreviousIsRestored()
+    {
+        AgentChat cleared = BuildChat("cleared", GroupId);
+        ReachableChat saved = new() { Chat = _chat, Link = Link, LastSeenAt = _time.GetUtcNow() };
+        _chats.RestoreChats([saved]);
+
+        _chats.UpdateLink(cleared, Link);
+
+        bool isSuccessor = _chats.IsSuccessor(_chat, cleared);
+        Assert.True(isSuccessor);
+        Assert.False(_chats.IsReachable(_chat));
+    }
+
     private static AgentChat BuildChat(string sessionId, long groupId)
     {
         return new() { SessionId = sessionId, GroupId = groupId };

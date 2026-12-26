@@ -61,6 +61,20 @@ public sealed class FileSecretStoreTests : IDisposable
         Assert.Single(Directory.GetFiles(_dataFolder));
     }
 
+    [Fact(DisplayName = "Залишок перерваного запису не заважає новому")]
+    public void WriteSecret_WhenTemporaryFileIsLeft()
+    {
+        byte[] value = [1, 2, 3];
+        Directory.CreateDirectory(_dataFolder);
+        File.WriteAllBytes(_temporaryPath, value);
+        FileSecretStore store = CreateStore();
+
+        store.WriteSecret(SecretKind.Session, value);
+
+        Assert.Equal(value, store.ReadSecret(SecretKind.Session));
+        Assert.Single(Directory.GetFiles(_dataFolder));
+    }
+
     [Fact(DisplayName = "Збій посеред запису: попередня сесія лишається цілою")]
     public void WriteSecret_WhenWritingFails()
     {
