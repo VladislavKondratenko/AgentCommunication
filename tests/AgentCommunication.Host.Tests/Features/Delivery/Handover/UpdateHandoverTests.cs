@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using AgentCommunication.Domain;
 using AgentCommunication.Host.Features.Claims;
@@ -112,7 +113,8 @@ public sealed class UpdateHandoverTests : IDisposable
         {
             entered.Set();
             release.Wait();
-            return [];
+            // Запис після кінця тесту завадив би стерти його теку.
+            throw new CryptographicException();
         });
         await using ServiceProvider services = BuildServices(cipher);
         services.GetRequiredService<IReachableChats>().UpdateLink(_chat.Chat, _chat.Link);
