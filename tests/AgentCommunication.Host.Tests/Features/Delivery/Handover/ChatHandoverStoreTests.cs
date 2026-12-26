@@ -3,6 +3,7 @@ using AgentCommunication.Host.Features.Connection.Startup;
 using AgentCommunication.Host.Features.Delivery.Handover;
 using AgentCommunication.Host.Features.Delivery.Inbox;
 using AgentCommunication.Host.Features.Projects.Storage;
+using AgentCommunication.Host.Tests.Features.Claims.Mocks;
 using AgentCommunication.Host.Tests.Features.Delivery.Mocks;
 using AgentCommunication.Host.Tests.Features.Projects.Mocks;
 using AgentCommunication.Telegram;
@@ -220,15 +221,18 @@ public sealed class ChatHandoverStoreTests : IDisposable
         using ManualResetEventSlim release = new();
         ILocalCipher cipher = Substitute.For<ILocalCipher>();
         cipher.Encode(Arg.Any<byte[]>()).Returns(_ => WaitRelease(entered, release));
-        ChatHandoverStore store = BuildStore(cipher);
+        // Журнал у пам'яті: фоновий потік допише його вже після тесту, а відкритий файл завадив би стерти теку.
+        LogRecorder log = new();
+        using ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddProvider(log));
+        ChatHandoverStore store = new(_file, cipher, _time, loggerFactory.CreateLogger<ChatHandoverStore>());
 
         Task saving = store.SaveAsync(_chats, _token).AsTask();
         entered.Wait(_token);
         await AdvanceUntilCompletedAsync(saving);
+        IReadOnlyList<LogLevel> levels = log.Levels;
         release.Set();
 
-        string log = ReadLog();
-        Assert.Contains(nameof(TimeoutException), log, StringComparison.Ordinal);
+        Assert.Equal([LogLevel.Warning], levels);
     }
 
     public void Dispose()
