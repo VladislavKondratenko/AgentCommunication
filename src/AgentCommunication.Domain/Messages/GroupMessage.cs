@@ -12,4 +12,6 @@ public sealed record class GroupMessage
     public DateTimeOffset? EditedAt { get; init; }
     public long? ReplyToId { get; init; }
     public MessageAttachment? Attachment { get; init; }
+    /// <summary>Кого згадано на самому початку, хіба що після хештегу: «#task @ім'я …» (X57).</summary>
+    public MessageAddressee Addressee { get; init; }
 }
