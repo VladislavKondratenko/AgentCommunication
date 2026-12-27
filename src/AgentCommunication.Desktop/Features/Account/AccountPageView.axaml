@@ -73,6 +73,15 @@
               <themes:ThemePicker Grid.Column="1" DataContext="{Binding ThemePicker}" />
             </Grid>
           </Border>
+          <Border Classes="row next">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Classes="heading" Text="{x:Static texts:Texts.UpdateSection}" />
+                <TextBlock Classes="hint" Classes.error="{Binding UpdateCheck.IsFailed}" TextWrapping="Wrap" Text="{Binding UpdateCheck.Details}" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+              <Button Grid.Column="1" VerticalAlignment="Center" Content="{Binding UpdateCheck.ActionText}" Command="{Binding UpdateCheck.ActionCommand}" />
+            </Grid>
+          </Border>
         </StackPanel>
       </Border>
       <TextBlock Classes="hint" HorizontalAlignment="Right" Text="{Binding VersionText}" />

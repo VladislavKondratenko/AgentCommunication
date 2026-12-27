@@ -46,6 +46,7 @@ internal sealed class UpdateViewModel : ObservableObject
 
     public AsyncCommand UpdateCommand { get; }
     public IRelayCommand PostponeCommand { get; }
+    public string? NewVersion => _version;
     public bool IsVisible => _version is not null && _version != _postponedVersion;
     public bool IsUpdating => _progress is not null;
     public bool IsFailed => _isFailed;
@@ -77,6 +78,22 @@ internal sealed class UpdateViewModel : ObservableObject
         {
             // Програму закрито.
         }
+    }
+
+    /// <summary>
+    /// Перевірка на прохання людини: знайдене показується, навіть якщо раніше натиснули «Пізніше». False — не вдалося дізнатися.
+    /// </summary>
+    public async ValueTask<bool> CheckNowAsync(CancellationToken cancellationToken)
+    {
+        if (UpdateCommand.IsRunning)
+        {
+            return true;
+        }
+
+        _postponedVersion = null;
+        string? errorText = await _runner.RunAsync(FindVersionAsync, cancellationToken);
+        OnPropertyChanged(string.Empty);
+        return errorText is null;
     }
 
     private async ValueTask CheckAsync(CancellationToken cancellationToken)

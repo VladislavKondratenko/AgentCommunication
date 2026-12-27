@@ -474,6 +474,24 @@
   <data name="UpdateInstalling" xml:space="preserve">
     <value>Встановлення: вікно зараз закриється й відкриється знову.</value>
   </data>
+  <data name="UpdateSection" xml:space="preserve">
+    <value>Оновлення</value>
+  </data>
+  <data name="UpdateCheck" xml:space="preserve">
+    <value>Перевірити оновлення</value>
+  </data>
+  <data name="UpdateCheckHint" xml:space="preserve">
+    <value>Утиліта перевіряє їх сама щогодини</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Перевіряємо…</value>
+  </data>
+  <data name="UpdateLatest" xml:space="preserve">
+    <value>У вас найновіша версія</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Не вдалося перевірити. Перевірте інтернет і спробуйте ще раз.</value>
+  </data>
   <data name="UpdateFailed" xml:space="preserve">
     <value>Не вдалося оновити. Перевірте інтернет і спробуйте ще раз.</value>
   </data>
