@@ -44,7 +44,8 @@ internal sealed class UpdateCheckViewModel : ObservableObject
 
         SetState(UpdateCheckState.Checking);
         bool isChecked = await _update.CheckNowAsync(cancellationToken);
-        SetState(isChecked ? UpdateCheckState.Checked : UpdateCheckState.Failed);
+        UpdateCheckState result = isChecked ? UpdateCheckState.Checked : UpdateCheckState.Failed;
+        SetState(result);
     }
 
     private void SetState(UpdateCheckState state)
