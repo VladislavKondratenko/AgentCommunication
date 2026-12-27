@@ -33,10 +33,11 @@ public sealed class DeliveryStateTests : IDisposable
 
         using JsonDocument document = JsonDocument.Parse(json);
         JsonElement familiar = document.RootElement.GetProperty(LettersKey);
+        JsonElement orchestratorLetters = document.RootElement.GetProperty("OrchestratorLetters");
         string familiarText = familiar.GetRawText();
         Assert.Equal(letters, restored.Letters);
         Assert.Equal(1, familiar.GetArrayLength());
-        Assert.Equal(2, document.RootElement.GetProperty("OrchestratorLetters").GetArrayLength());
+        Assert.Equal(2, orchestratorLetters.GetArrayLength());
         Assert.Contains(nameof(InboxMessageKind.Task), familiarText, StringComparison.Ordinal);
     }
 

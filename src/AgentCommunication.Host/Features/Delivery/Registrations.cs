@@ -19,9 +19,7 @@ internal static class Registrations
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IStateStore<DeliveryState>, StateStore<DeliveryState>>();
-        services.AddSingleton<IChatHandoverFile, ChatHandoverFile>();
-        services.AddSingleton<IChatHandoverStore, ChatHandoverStore>();
-        services.AddSingleton<IChatRestorer, ChatRestorer>();
+        services.AddHandover();
         services.AddSingleton<IReachableChats, ReachableChats>();
         services.AddSingleton<ILetterRecipientFinder, LetterRecipientFinder>();
         services.AddSingleton<IOrchestratorLetterFilter, OrchestratorLetterFilter>();
@@ -45,6 +43,13 @@ internal static class Registrations
         services.AddHostedService<WakeWorker>();
 
         return services;
+    }
+
+    private static void AddHandover(this IServiceCollection services)
+    {
+        services.AddSingleton<IChatHandoverFile, ChatHandoverFile>();
+        services.AddSingleton<IChatHandoverStore, ChatHandoverStore>();
+        services.AddSingleton<IChatRestorer, ChatRestorer>();
     }
 
     private static void AddSync(this IServiceCollection services)
