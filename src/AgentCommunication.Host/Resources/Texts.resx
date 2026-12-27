@@ -96,8 +96,11 @@
   <data name="Claims_StateBroken" xml:space="preserve">
     <value>The state file is damaged: {0}. Delete it: active claims will be read from the group again, but unread messages will be lost.</value>
   </data>
+  <data name="Claims_AgreementAlreadySent" xml:space="preserve">
+    <value>This chat has already confirmed the agreement in this topic, so this message was not sent. Nothing more is needed; if the boundary changed, use an ordinary reply, or tell the person when no replies are left.</value>
+  </data>
   <data name="Claims_DialogFinished" xml:space="preserve">
-    <value>This chat has already sent all {0} replies allowed in this topic, so this one was not sent. Show the positions of all sides to the person: people decide from here.</value>
+    <value>This chat has already sent all {0} replies allowed in this topic, so this one was not sent. If you have agreed and have not confirmed it yet, one closing message can be sent with reply --agreed; otherwise show the positions of all sides to the person: people decide from here.</value>
   </data>
   <data name="Delivery_OrchestratorTaken" xml:space="preserve">
     <value>The orchestrator role in this project belongs to another chat that is open or was working less than 15 minutes ago. Ask the person; if they agree, replace it with --replace.</value>

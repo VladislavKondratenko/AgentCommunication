@@ -27,6 +27,24 @@ public sealed class ReplyCommandTests
         Assert.Equal(ExitCodes.Success, result.ExitCode);
     }
 
+    [Fact(DisplayName = "Прапорець --agreed доходить до запиту як заключне підтвердження")]
+    public async Task RunAsync_WhenAgreedIsGiven()
+    {
+        ReplyRequest expected = new()
+        {
+            Session = CliFixture.Session,
+            MessageId = AgentSamples.MessageId,
+            Text = AgentSamples.ReplyText,
+            IsAgreement = true,
+        };
+
+        CommandResult result = await _cli.RunAsync(
+            "reply", $"{AgentSamples.MessageId}", "--agreed", AgentSamples.ReplyText);
+
+        await _cli.Host.Received().SendReplyAsync(expected, Arg.Any<CancellationToken>());
+        Assert.Equal(ExitCodes.Success, result.ExitCode);
+    }
+
     [Fact(DisplayName = "Відхилений текст, схожий на заявку: видно пояснення фонового процесу, stdout порожній")]
     public async Task RunAsync_WhenHostRejectsText()
     {

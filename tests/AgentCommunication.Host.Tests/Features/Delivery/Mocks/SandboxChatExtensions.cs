@@ -58,19 +58,19 @@ internal static class SandboxChatExtensions
     }
 
     /// <summary>Чат відповідає в групі; повертає надіслане вже після того, як його розкладено по скриньках.</summary>
-    public static async ValueTask<GroupMessage> SendReplyAsync(
+    public static ValueTask<GroupMessage> SendReplyAsync(
         this HostSandbox sandbox, string sessionId, long messageId)
     {
-        List<GroupMessage> sent = [];
-        sandbox.Group.AfterPublished = sent.Add;
-        ReplyRequest request = new()
-        {
-            Session = BuildLinkedSession(sessionId),
-            MessageId = messageId,
-            Text = "Беру лише вхід",
-        };
-        await sandbox.Agents.SendReplyAsync(request, CancellationToken.None);
-        return await sandbox.PublishAsync(sent[0]);
+        ReplyRequest request = BuildReply(sessionId, messageId);
+        return SendAndPublishAsync(sandbox, request);
+    }
+
+    /// <summary>Те саме для заключного підтвердження домовленості.</summary>
+    public static ValueTask<GroupMessage> SendAgreementAsync(
+        this HostSandbox sandbox, string sessionId, long messageId)
+    {
+        ReplyRequest request = BuildReply(sessionId, messageId) with { IsAgreement = true };
+        return SendAndPublishAsync(sandbox, request);
     }
 
     public static ValueTask SendSignalsAsync(this HostSandbox sandbox, CancellationToken cancellationToken)
@@ -93,6 +93,24 @@ internal static class SandboxChatExtensions
         }
 
         return received;
+    }
+
+    private static ReplyRequest BuildReply(string sessionId, long messageId)
+    {
+        return new()
+        {
+            Session = BuildLinkedSession(sessionId),
+            MessageId = messageId,
+            Text = "Беру лише вхід",
+        };
+    }
+
+    private static async ValueTask<GroupMessage> SendAndPublishAsync(HostSandbox sandbox, ReplyRequest request)
+    {
+        List<GroupMessage> sent = [];
+        sandbox.Group.AfterPublished = sent.Add;
+        await sandbox.Agents.SendReplyAsync(request, CancellationToken.None);
+        return await sandbox.PublishAsync(sent[0]);
     }
 
     private static OrchestratorRequest BuildRequest(string sessionId)

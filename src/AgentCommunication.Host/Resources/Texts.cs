@@ -13,6 +13,7 @@ internal static class Texts
 
     public static string Claims_ClaimNotFound => GetText(nameof(Claims_ClaimNotFound));
     public static string Claims_ConnectionFailed => GetText(nameof(Claims_ConnectionFailed));
+    public static string Claims_AgreementAlreadySent => GetText(nameof(Claims_AgreementAlreadySent));
     public static string Claims_DialogFinished => GetText(nameof(Claims_DialogFinished));
     public static string Claims_HistoryNotRead => GetText(nameof(Claims_HistoryNotRead));
     public static string Claims_NotConnected => GetText(nameof(Claims_NotConnected));

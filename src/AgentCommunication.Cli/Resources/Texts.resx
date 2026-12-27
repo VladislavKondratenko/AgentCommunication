@@ -21,7 +21,9 @@
                                       --zone, --contract, --decision, --roadmap can be repeated
   agentcomm close &lt;id&gt; --done         close a claim: the work is finished
   agentcomm close &lt;id&gt; --withdrawn    withdraw a claim: the work is abandoned
-  agentcomm reply &lt;id&gt; &lt;text&gt;         reply to a message; after "--" the text may start with "--"
+  agentcomm reply &lt;id&gt; &lt;text&gt; [--agreed]
+                                      reply to a message; after "--" the text may start with "--";
+                                      --agreed confirms an agreement, once per topic, outside the reply limit
   agentcomm image &lt;id&gt;                download the image of a message and print its path
   agentcomm file &lt;id&gt;                 download the file of a message and print its path
   agentcomm send-image --file &lt;path&gt; --caption &lt;text&gt; [--reply-to &lt;id&gt;]
@@ -210,7 +212,7 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
     <value>Your next reply in this topic is the final one: state the agreed boundary or your position.</value>
   </data>
   <data name="RepliesFinishedAdvice" xml:space="preserve">
-    <value>You have used all your replies in this topic: the utility will not send another. If there is no agreement, show the positions of the sides to your human.</value>
+    <value>You have used all your replies in this topic: the utility will not send another. If you accepted a proposal and nobody has confirmed it yet, one closing message can still be sent with reply --agreed. If there is no agreement, show the positions of the sides to your human.</value>
   </data>
   <data name="InboxEmpty" xml:space="preserve">
     <value>No new messages.</value>

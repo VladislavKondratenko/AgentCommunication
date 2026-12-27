@@ -31,15 +31,9 @@ internal sealed class ReplyCommand : ICommand
 
     public string Name => CommandNames.Reply;
 
-    private static ArgumentSchema Schema => new()
-    {
-        Options = [SessionOption.Definition],
-        Positionals = [Texts.PositionalMessageId, Texts.PositionalReplyText],
-    };
-
     public async ValueTask<CommandResult> RunAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken)
     {
-        ParsedArguments parsed = _parser.Parse(arguments, Schema);
+        ParsedArguments parsed = _parser.Parse(arguments, ReplyOptions.Schema);
         long messageId = _idParser.Parse(parsed.Positionals[0]);
         string text = parsed.Positionals[1];
         _validator.Validate(text);
@@ -49,6 +43,7 @@ internal sealed class ReplyCommand : ICommand
             Session = _sessionProvider.GetSession(parsed),
             MessageId = messageId,
             Text = text,
+            IsAgreement = parsed.HasOption(ReplyOptions.Agreed),
         };
         await _host.SendReplyAsync(request, cancellationToken);
 

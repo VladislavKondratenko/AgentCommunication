@@ -22,6 +22,7 @@ internal sealed class ReplySender : IReplySender
             Text = _textBuilder.BuildText(request.Text),
             Kind = SentMessageKind.Reply,
             ReplyToId = request.MessageId,
+            IsAgreement = request.IsAgreement,
         };
         await _messenger.SendReplyAsync(post, cancellationToken);
     }

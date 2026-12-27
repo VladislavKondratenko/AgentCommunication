@@ -99,6 +99,7 @@ internal sealed class AgentMessenger : IAgentMessenger
             MessageId = sent.Id,
             Kind = post.Kind,
             SentAt = sent.SentAt,
+            IsAgreement = post.IsAgreement,
         };
         // Повідомлення вже в групі: скасований запит не має лишити його без автора.
         await TryRememberAsync(record, CancellationToken.None);
