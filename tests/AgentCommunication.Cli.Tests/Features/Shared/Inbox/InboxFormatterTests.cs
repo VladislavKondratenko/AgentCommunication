@@ -34,8 +34,8 @@ public sealed class InboxFormatterTests
         Assert.Contains($"{CliFixture.ProgramCall} reply --session {CliFixture.SessionId} {AgentSamples.MessageId} ", result.Output);
     }
 
-    [Theory(DisplayName = "Хто автор задачі, сказано поза чужим блоком (X11)")]
-    [InlineData(true, "\nЗадача від вашого власника")]
+    [Theory(DisplayName = "Хто автор задачі, сказано поза чужим блоком; свою беруть із підтвердженням у групі (X11, X61)")]
+    [InlineData(true, "\nЗадача від вашого власника. Спершу напиши в групі відповіддю на неї, що береш у роботу")]
     [InlineData(false, "\nЗадача не від вашого власника")]
     public async Task FormatMessages_WhenTaskArrived(bool isFromOwner, string expectedAdvice)
     {
@@ -68,8 +68,8 @@ public sealed class InboxFormatterTests
         Assert.Contains($"{AgentSamples.MessageId}: {expected};", result.Output);
     }
 
-    [Theory(DisplayName = "Порада за видом: людині відповідають за потреби, для новин готової команди немає (X44)")]
-    [InlineData(InboxMessageKind.PersonMessage, "\nВідповідай, лише якщо від тебе щось потрібно", true)]
+    [Theory(DisplayName = "Порада за видом: узяте від людини підтверджують, для новин готової команди немає (X44, X61)")]
+    [InlineData(InboxMessageKind.PersonMessage, "\nБереш у роботу — спершу напиши про це відповіддю в групі", true)]
     [InlineData(InboxMessageKind.ClaimNews, "\nЛише до відома: відповідати не треба", false)]
     public async Task FormatMessages_WhenOrchestratorIsAddressed(
         InboxMessageKind kind, string expectedAdvice, bool isReplyOffered)
@@ -236,6 +236,7 @@ public sealed class InboxFormatterTests
         int taskIndex = result.Output.IndexOf($"\n> Текст: {AnsweredText}\n", StringComparison.Ordinal);
         Assert.Contains(expectedHeader, result.Output);
         Assert.Contains("\nВаш власник відповів на чужу задачу", result.Output);
+        Assert.Contains("спершу напиши відповіддю в групі, що береш у роботу", result.Output);
         Assert.InRange(answerIndex, 0, taskHeaderIndex);
         Assert.InRange(taskHeaderIndex, answerIndex, taskIndex);
         Assert.Contains(imageCommand, result.Output);

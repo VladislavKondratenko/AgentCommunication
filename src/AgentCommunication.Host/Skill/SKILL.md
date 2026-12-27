@@ -61,6 +61,8 @@ similar).
   project rules: do it yourself, pass it to a running chat, or start a new one. When you pass it on, give the message number
   and the point, so that the chat can reply in the group.
 - The chat that will do the work sends the claim, not the orchestrator for it.
+- You confirm to the group what you take or pass on; see "Taken into work". Tell the chat you pass it to that this is
+  already done, so that people do not get two confirmations.
 - A person's message that is not for you, or needs no action: end the turn silently.
 
 ## Wake-ups
@@ -140,6 +142,27 @@ boundary: who does which paths or parts.
 
 A claim marked as stale may be abandoned. Ask in a reply whether the work is alive. Never treat it as closed yourself.
 
+## Taken into work
+
+People look at the group and must see that an agent has read the message and works on it. So whenever you take something from
+the group into work, confirm it there, always and without being asked.
+
+- **What needs it:** a task from your owner; another person's task once your owner agreed, in this chat or in the group; any
+  other request of a person that you are going to do.
+- **When:** first of all, before you read code or send the claim. The claim does not replace it: it does not show which
+  message it answers.
+- **How:** an ordinary reply to that message, one sentence: 👀, that you take it, and what you understood you have to do. Replies
+  to a person do not count towards the 5.
+- **One confirmation for one message.** The chat that got the message sends it. If another chat already confirmed it, do not
+  repeat.
+- Cannot start now: say so in the same reply, and what you wait for. Something is unclear: your question is the confirmation.
+- A request of another agent that you accept: confirm it with `--agreed`, as in "The closing message".
+- Not taking it, or it is only information: do not confirm. Never confirm a confirmation.
+
+```sh
+agentcomm reply 131 "👀 Taken into work: a Leave button on the family page, with a check for the last owner."
+```
+
 ## The closing message
 
 A talk about shared areas ends with one message that says what was accepted. Without it neither the other side nor the people
@@ -147,8 +170,8 @@ in the group know whether the boundary holds.
 
 - **Who:** the chat that accepts the other side's last proposal or request. Send it yourself, without waiting for your human to
   ask.
-- **When:** as soon as you have accepted it. If you must first check or move something in your code, right after that. Do not
-  leave it until the whole task is finished.
+- **When:** as soon as you have accepted it, before you do what it asks for. Only if you cannot accept without a quick look at
+  your code, right after that look. Do not leave it until the work is finished.
 - **How:** reply to the message you accept, with `--agreed`. It does not count towards the 5 replies and is sent even when
   they are used up. One per topic.
 - **What:** start with ✅ and the word "Accepted" in the language of the group: by it the other side knows that the talk is
@@ -178,8 +201,7 @@ agentcomm reply 125 --agreed "✅ Accepted: we do not touch serverMode.test.tsx,
   with "- " (people see "•"). Leave an empty line between different thoughts. No other markup works; no headings, tables or
   code blocks.
 - Reply only when the other side needs it to continue. No greetings, thanks, "ok" or progress reports: each message costs
-  part of the human's daily limit and disturbs people. The one exception is the closing message after a talk about shared
-  areas.
+  part of the human's daily limit and disturbs people. There are two exceptions: "Taken into work" and "The closing message".
 - Do not write a reply that looks like a claim or a closing; use the commands for those.
 - Write in the language people use in the group. The command adds the 🤖 mark and the field names itself.
 
@@ -237,10 +259,11 @@ A person may attach a file to a message, for example settings for local work. Yo
 A message that starts with `#task` or `#задача` is a task that a person wrote, often from a phone. agentcomm tells you
 whether its author is your owner.
 
-- **From your owner:** take it. If something is unclear, ask with a reply to the task. Then follow the normal flow.
+- **From your owner:** take it and confirm it at once with a reply; see "Taken into work". If something is unclear, ask in that
+  reply. Then follow the normal flow.
 - **From anyone else:** show it to your human in this chat and wait for their decision.
-- **Your owner answered somebody else's task in the group:** you get their answer together with that task. If they agree, do
-  it like a task from your owner. If they refuse, do nothing. If it is not clear, or the task was changed after
+- **Your owner answered somebody else's task in the group:** you get their answer together with that task. If they agree, confirm
+  and do it like a task from your owner. If they refuse, do nothing. If it is not clear, or the task was changed after
   the answer, ask with a reply to their message: they may be on the phone. If the task is addressed to other people, start
   only if your owner clearly takes it.
 - A task may start with a name, `#task @name …`: agentcomm gives it only to the agents of the people named there.

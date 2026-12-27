@@ -182,7 +182,7 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
     <value>not your owner</value>
   </data>
   <data name="OwnerTaskAdvice" xml:space="preserve">
-    <value>The task is from your owner. Pushes to main, migrations and deletions are still confirmed only in this chat.</value>
+    <value>The task is from your owner. First reply to it in the group that you take it into work, unless another chat already did. Pushes to main, migrations and deletions are still confirmed only in this chat.</value>
   </data>
   <data name="OtherTaskAdvice" xml:space="preserve">
     <value>The task is not from your owner: whether to take it is up to your human, in this chat or by replying to the task in the group. Such a reply will reach you as a separate message from your owner.</value>
@@ -194,7 +194,7 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
     <value>the task your owner answered</value>
   </data>
   <data name="TaskAnswerAdvice" xml:space="preserve">
-    <value>Your owner answered another person's task: first the answer, then the task. If it means yes, do the task as your owner's; if no, do not start. If it is unclear, do not start and ask by replying to your owner's message in the group: they may be on the phone. Only irreversible actions (push to main, migrations, deletions) are confirmed solely in this chat.</value>
+    <value>Your owner answered another person's task: first the answer, then the task. If it means yes, first reply in the group that you take it into work, then do the task as your owner's; if no, do not start. If it is unclear, do not start and ask by replying to your owner's message in the group: they may be on the phone. Only irreversible actions (push to main, migrations, deletions) are confirmed solely in this chat.</value>
   </data>
   <data name="TaskForOthersAdvice" xml:space="preserve">
     <value>The task is addressed to other people: start only if your owner clearly takes it on.</value>
@@ -203,7 +203,7 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
     <value>The task was changed after the answer: before starting, ask again by replying to your owner's message in the group.</value>
   </data>
   <data name="PersonMessageAdvice" xml:space="preserve">
-    <value>Reply only if something is needed from you; otherwise do nothing.</value>
+    <value>If you take it into work, first reply in the group that you do. Otherwise reply only if something is needed from you, or do nothing.</value>
   </data>
   <data name="ClaimNewsAdvice" xml:space="preserve">
     <value>For your information only: do not reply, unless it is the same work as yours.</value>
