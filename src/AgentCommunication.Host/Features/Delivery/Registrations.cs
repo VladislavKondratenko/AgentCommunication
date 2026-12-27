@@ -5,6 +5,7 @@ using AgentCommunication.Host.Features.Delivery.Inbox;
 using AgentCommunication.Host.Features.Delivery.Questions;
 using AgentCommunication.Host.Features.Delivery.Routing;
 using AgentCommunication.Host.Features.Delivery.Sync;
+using AgentCommunication.Host.Features.Delivery.Unanswered;
 using AgentCommunication.Host.Features.Delivery.Wake;
 using AgentCommunication.Protocol.Agents;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,6 +40,7 @@ internal static class Registrations
         services.AddSingleton<IChatWaker, ChatWaker>();
         services.AddAgents();
         services.AddQuestions();
+        services.AddUnanswered();
         services.AddHostedService<DeliveryWorker>();
         services.AddHostedService<WakeWorker>();
 
@@ -60,6 +62,17 @@ internal static class Registrations
         services.AddSingleton<IQuestionSchedule, QuestionSchedule>();
         services.AddSingleton<IQuestionPoller, QuestionPoller>();
         services.AddHostedService<QuestionWorker>();
+    }
+
+    private static void AddUnanswered(this IServiceCollection services)
+    {
+        services.AddSingleton<ITaskAnswerFinder, TaskAnswerFinder>();
+        services.AddSingleton<IUnansweredTaskReader, UnansweredTaskReader>();
+        services.AddSingleton<INoticeSchedule, NoticeSchedule>();
+        services.AddSingleton<INoticeTextBuilder, NoticeTextBuilder>();
+        services.AddSingleton<INoticeSender, NoticeSender>();
+        services.AddSingleton<IUnansweredTaskWatcher, UnansweredTaskWatcher>();
+        services.AddHostedService<UnansweredTaskWorker>();
     }
 
     private static void AddAgents(this IServiceCollection services)

@@ -25,6 +25,9 @@ internal static class Texts
     public static string Claims_StillConnecting => GetText(nameof(Claims_StillConnecting));
     public static string Delivery_OrchestratorTaken => GetText(nameof(Delivery_OrchestratorTaken));
     public static string Delivery_ProjectNotFound => GetText(nameof(Delivery_ProjectNotFound));
+    public static string Delivery_TaskUnansweredByOther => GetText(nameof(Delivery_TaskUnansweredByOther));
+    public static string Delivery_TaskUnconfirmed => GetText(nameof(Delivery_TaskUnconfirmed));
+    public static string Delivery_TaskWithoutChat => GetText(nameof(Delivery_TaskWithoutChat));
     public static string Delivery_WakeReminder => GetText(nameof(Delivery_WakeReminder));
     public static string Delivery_WakeSignal => GetText(nameof(Delivery_WakeSignal));
     public static string Images_CaptionEmpty => GetText(nameof(Images_CaptionEmpty));
