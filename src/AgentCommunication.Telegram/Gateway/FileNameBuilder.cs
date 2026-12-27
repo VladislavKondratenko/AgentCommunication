@@ -8,7 +8,11 @@ namespace AgentCommunication.Telegram.Gateway;
 /// </summary>
 internal static class FileNameBuilder
 {
+    private const string Ellipsis = "…";
     private const int MaximumLength = 100;
+    // Кінець довший за будь-яке звичне розширення: саме за ним видно, що це за файл.
+    private const int EndLength = 30;
+    private const int StartLength = MaximumLength - EndLength - 1;
 
     /// <summary>Null — показувати нічого.</summary>
     public static string? BuildName(string? source)
@@ -21,9 +25,10 @@ internal static class FileNameBuilder
         }
 
         // Символ поза основною площиною займає два місця: половина його не є текстом.
-        bool isSplit = char.IsHighSurrogate(name[MaximumLength - 1]);
-        int length = isSplit ? MaximumLength - 1 : MaximumLength;
-        return name[..length].TrimEnd();
+        int endIndex = name.Length - EndLength;
+        int startLength = char.IsHighSurrogate(name[StartLength - 1]) ? StartLength - 1 : StartLength;
+        int endStart = char.IsLowSurrogate(name[endIndex]) ? endIndex + 1 : endIndex;
+        return $"{name[..startLength]}{Ellipsis}{name[endStart..]}";
     }
 
     private static bool IsVisible(Rune rune)

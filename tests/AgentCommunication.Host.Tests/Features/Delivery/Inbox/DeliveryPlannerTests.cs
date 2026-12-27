@@ -141,7 +141,8 @@ public sealed class DeliveryPlannerTests
 
         DeliveryState placed = _planner.PlaceBatch(state, batch);
 
-        Assert.Equal([otherTask, consent], placed.Letters);
+        Letter expected = consent with { HasUnreadTask = true };
+        Assert.Equal([otherTask, expected], placed.Letters);
     }
 
     private static AgentChat BuildChat(string sessionId)

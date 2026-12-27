@@ -65,10 +65,27 @@ internal sealed class LetterBuilder : ILetterBuilder
         }
 
         GroupMessage? target = context.FindReplyTarget(message);
-        bool isForeignTask = target is not null
-            && target.AuthorId != context.OwnerId
-            && _taskParser.Parse(target) is not null;
-        return isForeignTask ? target : null;
+        if (target is null || target.AuthorId == context.OwnerId)
+        {
+            return null;
+        }
+
+        return _taskParser.Parse(target) is null ? FindAlbumTask(target, context) : target;
+    }
+
+    // Підпис має лише одне повідомлення альбому, а відповісти людина може на будь-яке (X58).
+    private GroupMessage? FindAlbumTask(GroupMessage item, RoutingContext context)
+    {
+        if (item.Attachment?.AlbumId is not long albumId)
+        {
+            return null;
+        }
+
+        return context.History
+            .Where(x => x.AuthorId == item.AuthorId && x.Attachment?.AlbumId == albumId)
+            .Where(x => _taskParser.Parse(x) is not null)
+            .OrderBy(x => x.Id)
+            .FirstOrDefault();
     }
 
     private IReadOnlyList<Letter> BuildReplies(GroupMessage message, SentMessage target, RoutingContext context)

@@ -99,7 +99,7 @@ internal sealed class WTelegramGateway : ITelegramGateway
 
         Messages_MessagesBase history = await _calls.RunAsync(
             () => _client.Messages_GetHistory(peer, offset_id: beforeId, limit: query.Limit), cancellationToken);
-        return HistoryPageBuilder.BuildPage(history, GetOwner());
+        return HistoryPageBuilder.BuildPage(history, LoadOwner(history));
     }
 
     public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken) =>
@@ -110,7 +110,8 @@ internal sealed class WTelegramGateway : ITelegramGateway
         OutgoingMessage message, UploadedImage image, CancellationToken cancellationToken) =>
         SendCoreAsync(message, image.Media, cancellationToken);
 
-    public async ValueTask<byte[]> DownloadAttachmentAsync(AttachmentQuery query, CancellationToken cancellationToken)
+    public async ValueTask<AttachmentContent> DownloadAttachmentAsync(
+        AttachmentQuery query, CancellationToken cancellationToken)
     {
         Channel group = await _groups.FindAsync(query.GroupId, cancellationToken);
         return await _attachments.DownloadAsync(group, query, cancellationToken);
@@ -141,7 +142,7 @@ internal sealed class WTelegramGateway : ITelegramGateway
         Channel group = await _groups.FindAsync(position.GroupId, cancellationToken);
         Updates_ChannelDifferenceBase difference = await _calls.RunAsync(
             () => _client.Updates_GetChannelDifference(group, null, position.Value, ChangesLimit), cancellationToken);
-        return GroupChangesBuilder.BuildChanges(difference, GetOwner());
+        return GroupChangesBuilder.BuildChanges(difference, LoadOwner(difference));
     }
 
     public async ValueTask DisposeAsync()
@@ -167,6 +168,14 @@ internal sealed class WTelegramGateway : ITelegramGateway
 
     private User GetOwner() =>
         _client.User ?? throw new GatewayException(GatewayFailure.Unavailable, NoticeCode.NoConnection);
+
+    // Якщо власник писав у групу, відповідь несе його чинні імена: окремий запит не потрібен.
+    private User LoadOwner(IPeerResolver answer)
+    {
+        User owner = GetOwner();
+        OwnerUsernames.AcceptPeers(owner, answer);
+        return owner;
+    }
 
     private GroupMessage BuildSent(Message sent)
     {

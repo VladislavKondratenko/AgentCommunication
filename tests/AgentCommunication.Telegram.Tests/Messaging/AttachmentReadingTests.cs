@@ -40,11 +40,11 @@ public sealed class AttachmentReadingTests
     [Fact(DisplayName = "Зображення й розшифровка дозволеної групи повертаються як є")]
     public async Task Read_WhenGroupIsAllowed()
     {
-        byte[] content = [1, 2, 3];
+        AttachmentContent content = new() { Content = [1, 2, 3], EditedAt = DateTimeOffset.UnixEpoch };
         _gateway.DownloadAttachmentAsync(Image, Arg.Any<CancellationToken>()).Returns(content);
         _gateway.FindTranscriptAsync(Voice, Arg.Any<CancellationToken>()).Returns(Transcript);
 
-        byte[] downloaded = await _messenger.DownloadAttachmentAsync(Image, CancellationToken.None);
+        AttachmentContent downloaded = await _messenger.DownloadAttachmentAsync(Image, CancellationToken.None);
         string? transcript = await _messenger.FindTranscriptAsync(Voice, CancellationToken.None);
 
         Assert.Same(content, downloaded);

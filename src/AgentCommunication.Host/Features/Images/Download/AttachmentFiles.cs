@@ -11,6 +11,8 @@ namespace AgentCommunication.Host.Features.Images.Download;
 // partial вимагає генератор регулярних виразів (S1).
 internal sealed partial class AttachmentFiles
 {
+    // Серед файлів бувають секрети (X59): іншим користувачам комп'ютера їх читати не слід.
+    private const UnixFileMode OwnerOnly = UnixFileMode.UserRead | UnixFileMode.UserWrite;
     private const string TemporarySuffix = ".tmp";
     private const string Extensions =
         $"{ImageFormats.PngExtension}|{ImageFormats.JpegExtension}|{ImageFormats.WebpExtension}|{AttachmentExtensions.File}";
@@ -104,6 +106,12 @@ internal sealed partial class AttachmentFiles
             // Без цього FileStream лише вдає асинхронність і блокує потік пулу.
             Options = FileOptions.Asynchronous,
         };
+        if (OperatingSystem.IsWindows())
+        {
+            return new(path, options);
+        }
+
+        options.UnixCreateMode = OwnerOnly;
         return new(path, options);
     }
 

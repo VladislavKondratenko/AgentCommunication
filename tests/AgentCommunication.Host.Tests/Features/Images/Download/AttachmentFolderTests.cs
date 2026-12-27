@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using AgentCommunication.Domain.Errors;
 using AgentCommunication.Domain.Messages;
 using AgentCommunication.Host.Features.Images.Download;
@@ -113,6 +114,17 @@ public sealed class AttachmentFolderTests : IDisposable
 
         Assert.True(isFreeRemoved);
         Assert.False(File.Exists(busy));
+    }
+
+    [UnixFact(DisplayName = "Завантажене читає лише власник: у файлі може бути секрет (X59)")]
+    [UnsupportedOSPlatform("windows")]
+    public async Task SaveFile_WhenOnUnix()
+    {
+        const UnixFileMode expected = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+
+        string path = await SaveFileAsync(1, 1);
+
+        Assert.Equal(expected, File.GetUnixFileMode(path));
     }
 
     [Fact(DisplayName = "Усе завантажене зі зміненого повідомлення стирається, сусіднє лишається")]

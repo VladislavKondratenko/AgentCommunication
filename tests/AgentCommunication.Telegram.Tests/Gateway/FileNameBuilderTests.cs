@@ -6,6 +6,9 @@ namespace AgentCommunication.Telegram.Tests.Gateway;
 public sealed class FileNameBuilderTests
 {
     private const int MaximumLength = 100;
+    private const int StartLength = 69;
+    private const int EndLength = 30;
+    private const string Extension = ".exe";
 
     [Theory(DisplayName = "Лишається тільки видиме: без керівних символів, розривів рядка, зміни напрямку й нульової ширини")]
     [InlineData(".env", ".env")]
@@ -33,18 +36,30 @@ public sealed class FileNameBuilderTests
         Assert.Null(name);
     }
 
-    [Fact(DisplayName = "Довга назва обрізається до 100 символів, а емодзі на межі не ділиться навпіл")]
+    [Fact(DisplayName = "Довга назва лишає початок і кінець: розширення видно, а разом не більше 100 символів")]
     public void BuildName_WhenNameIsLong()
     {
         string exact = new('a', MaximumLength);
-        string beforeEmoji = new('a', MaximumLength - 1);
+        string start = new('a', StartLength);
+        string end = Extension.PadLeft(EndLength, 'b');
 
         string? kept = FileNameBuilder.BuildName(exact);
-        string? cut = FileNameBuilder.BuildName($"{exact}b");
-        string? cutAtEmoji = FileNameBuilder.BuildName($"{beforeEmoji}😀");
+        string? cut = FileNameBuilder.BuildName($"{exact}{end}");
 
         Assert.Equal(exact, kept);
-        Assert.Equal(exact, cut);
-        Assert.Equal(beforeEmoji, cutAtEmoji);
+        Assert.Equal($"{start}…{end}", cut);
+        Assert.Equal(MaximumLength, cut?.Length);
+    }
+
+    [Fact(DisplayName = "Емодзі на обох межах вирізаного не ділиться навпіл")]
+    public void BuildName_WhenEmojiIsAtCut()
+    {
+        string start = new('a', StartLength - 1);
+        string middle = new('m', MaximumLength);
+        string end = Extension.PadLeft(EndLength - 1, 'b');
+
+        string? cut = FileNameBuilder.BuildName($"{start}😀{middle}😀{end}");
+
+        Assert.Equal($"{start}…{end}", cut);
     }
 }

@@ -263,15 +263,33 @@ public sealed class InboxFormatterTests
         Assert.Contains($": {AgentSamples.MessageId}, {secondId}\n", result.Output);
     }
 
-    [Theory(DisplayName = "Задачу змінено після відповіді власника: агент має перепитати; змінену раніше — ні (X58)")]
+    [Theory(DisplayName = "Задачу змінено після відповіді власника: агент має перепитати; тієї самої секунди теж, а раніше — ні (X58)")]
     [InlineData(1, true)]
-    [InlineData(0, false)]
+    [InlineData(0, true)]
     [InlineData(-1, false)]
     public async Task FormatMessages_WhenAnsweredTaskIsEdited(int minutesAfterAnswer, bool isExpected)
     {
         const string advice = "\nЗадачу змінено після відповіді";
         TimeSpan delay = TimeSpan.FromMinutes(minutesAfterAnswer);
         InboxMessage inbox = BuildTaskAnswer(delay);
+        _cli.SetNewMessages(inbox);
+
+        CommandResult result = await _cli.RunAsync("inbox");
+
+        bool hasAdvice = result.Output.Contains(advice, StringComparison.Ordinal);
+        Assert.Equal(isExpected, hasAdvice);
+    }
+
+    [Theory(DisplayName = "Власник відповів на задачу, адресовану іншим: братися, лише якщо він явно бере її на себе (X58)")]
+    [InlineData(MessageAddressee.Other, true)]
+    [InlineData(MessageAddressee.Owner, false)]
+    [InlineData(MessageAddressee.None, false)]
+    public async Task FormatMessages_WhenAnsweredTaskIsAddressed(MessageAddressee addressee, bool isExpected)
+    {
+        const string advice = "\nЗадача адресована іншим";
+        InboxMessage answer = BuildTaskAnswer(null);
+        GroupMessage? task = answer.AnsweredTask;
+        InboxMessage inbox = answer with { AnsweredTask = task is null ? null : task with { Addressee = addressee } };
         _cli.SetNewMessages(inbox);
 
         CommandResult result = await _cli.RunAsync("inbox");

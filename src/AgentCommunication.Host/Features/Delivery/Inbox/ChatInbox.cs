@@ -110,7 +110,7 @@ internal sealed class ChatInbox : IChatInbox
                 letters = FindPortion(seen, chat);
                 // До запису: збій тут лишає листи непрочитаними.
                 messages = BuildMessages(letters, chat);
-                return letters.Count == 0 ? seen : seen with { Letters = [.. seen.Letters.Except(letters)] };
+                return letters.Count == 0 ? seen : _cleaner.RemoveRead(seen, letters, chat);
             },
             cancellationToken);
 

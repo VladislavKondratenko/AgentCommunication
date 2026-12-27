@@ -1,5 +1,6 @@
 using AgentCommunication.Domain.Errors;
 using AgentCommunication.Domain.Messages;
+using AgentCommunication.Host.Features.Images.Download;
 using AgentCommunication.Host.Resources;
 using AgentCommunication.Host.Tests.Features.Claims.Mocks;
 using AgentCommunication.Host.Tests.Features.Images.Mocks;
@@ -41,15 +42,34 @@ public sealed class AttachmentDownloaderTests : IDisposable
         string expected = Path.Combine(_sandbox.DataFolder, "images", $"{FakeGroup.GroupId}_{MessageId}.file");
         _sandbox.Group.AttachmentContent = content;
 
-        string path = await FetchFileAsync();
-        string repeated = await FetchFileAsync();
+        DownloadedFile file = await FetchFileAsync();
+        DownloadedFile repeated = await FetchFileAsync();
 
-        byte[] saved = await File.ReadAllBytesAsync(path, _token);
-        Assert.Equal(expected, path);
-        Assert.Equal(expected, repeated);
+        byte[] saved = await File.ReadAllBytesAsync(file.Path, _token);
+        Assert.Equal(expected, file.Path);
+        Assert.Null(file.EditedAt);
+        Assert.Equal(file, repeated);
         Assert.Equal(content, saved);
         Assert.Equal(AttachmentKind.File, _sandbox.Group.LastDownloadKind);
         Assert.Equal(1, _sandbox.Group.DownloadCount);
+    }
+
+    [Fact(DisplayName = "Час зміни — той, з якого взято вміст: готовий файл несе його й далі, а стертий замінено разом із часом")]
+    public async Task DownloadFile_WhenMessageIsEdited()
+    {
+        DateTimeOffset firstEdit = _sandbox.Clock.GetUtcNow();
+        DateTimeOffset secondEdit = firstEdit.AddMinutes(1);
+        _sandbox.Group.AttachmentEditedAt = firstEdit;
+        DownloadedFile first = await FetchFileAsync();
+        _sandbox.Group.AttachmentEditedAt = secondEdit;
+
+        DownloadedFile cached = await FetchFileAsync();
+        await _sandbox.GetService<IAttachmentFolder>().RemoveFilesAsync(FakeGroup.GroupId, MessageId, _token);
+        DownloadedFile renewed = await FetchFileAsync();
+
+        Assert.Equal(firstEdit, first.EditedAt);
+        Assert.Equal(firstEdit, cached.EditedAt);
+        Assert.Equal(secondEdit, renewed.EditedAt);
     }
 
     [Fact(DisplayName = "Завантажений файл не віддається як зображення: про вид знову питають Telegram")]
@@ -123,7 +143,7 @@ public sealed class AttachmentDownloaderTests : IDisposable
         _sandbox.Dispose();
     }
 
-    private ValueTask<string> FetchFileAsync()
+    private ValueTask<DownloadedFile> FetchFileAsync()
     {
         AttachmentRequest request = new() { Session = HostSandbox.BuildSession(Chat), MessageId = MessageId };
         return _sandbox.Agents.DownloadFileAsync(request, _token);

@@ -113,6 +113,23 @@ public sealed class AttachmentSourceBuilderTests
         AssertRefused(NoticeCode.ImageMissing, emptyPhoto, Query);
     }
 
+    [Theory(DisplayName = "Час зміни — з того самого повідомлення, що й вміст; реакція зміною не є (X59)")]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void BuildSource_WhenMessageIsEdited(bool isHidden, bool isExpected)
+    {
+        DateTime editTime = DateTime.UnixEpoch.AddDays(1);
+        Message.Flags hidden = isHidden ? Message.Flags.edit_hide : 0;
+        Message message = MediaSamples.BuildMessage(MediaSamples.BuildSizedFile(1));
+        message.edit_date = editTime;
+        message.flags = Message.Flags.has_edit_date | hidden;
+
+        AttachmentSource source = AttachmentSourceBuilder.BuildSource(MediaSamples.BuildAnswer(message), FileQuery);
+
+        DateTime? expected = isExpected ? editTime : null;
+        Assert.Equal(expected, source.EditedAt?.UtcDateTime);
+    }
+
     private static void AssertRefused(NoticeCode expectedCode, MessageBase message, AttachmentQuery query)
     {
         Messages_ChannelMessages answer = MediaSamples.BuildAnswer(message);

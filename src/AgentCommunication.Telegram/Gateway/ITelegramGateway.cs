@@ -22,7 +22,7 @@ internal interface ITelegramGateway : IAsyncDisposable
     public ValueTask<UploadedImage> UploadImageAsync(OutgoingImage image, CancellationToken cancellationToken);
     public ValueTask<GroupMessage> SendImageAsync(
         OutgoingMessage message, UploadedImage image, CancellationToken cancellationToken);
-    public ValueTask<byte[]> DownloadAttachmentAsync(AttachmentQuery query, CancellationToken cancellationToken);
+    public ValueTask<AttachmentContent> DownloadAttachmentAsync(AttachmentQuery query, CancellationToken cancellationToken);
     /// <summary>Null — Telegram не розшифрував або не встиг.</summary>
     public ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken);
     public ValueTask<GroupPosition> ReadPositionAsync(long groupId, CancellationToken cancellationToken);

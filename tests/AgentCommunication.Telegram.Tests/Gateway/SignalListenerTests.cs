@@ -12,7 +12,7 @@ public sealed class SignalListenerTests
     private const long ChannelId = 42;
     private const long ForeignChannelId = 99;
     private const long GroupId = -1000000000042;
-    private const long AuthorId = 501;
+    private const long AuthorId = 502;
     private const int MessageId = 7;
     private const int Position = 11;
     private const string PhoneNumber = "380000000000";
@@ -122,6 +122,28 @@ public sealed class SignalListenerTests
 
         GatewayException exception = await Assert.ThrowsAsync<GatewayException>(() => login.WaitAsync(waitLimit));
         Assert.Equal(GatewayFailure.Unavailable, exception.Failure);
+    }
+
+    [Fact(DisplayName = "Власник змінив ім'я користувача: нове діє одразу, старе вже ні, а чуже його не змінює")]
+    public async Task AcceptUpdates_WhenUsernameChanged()
+    {
+        const string newUsername = "olena_new";
+        const string foreignUsername = "ivan";
+        UpdateUserName change = BuildRenaming(OwnerSamples.Id, newUsername);
+        UpdateUserName foreignChange = BuildRenaming(OwnerSamples.Id + 1, foreignUsername);
+
+        await _listener.AcceptUpdates(BuildShort(change));
+        await _listener.AcceptUpdates(BuildShort(foreignChange));
+
+        Assert.Equal([newUsername], _owner?.ActiveUsernames);
+    }
+
+    private static UpdateShort BuildShort(Update update) => new() { update = update };
+
+    private static UpdateUserName BuildRenaming(long userId, string newUsername)
+    {
+        Username username = new() { username = newUsername, flags = Username.Flags.active };
+        return new() { user_id = userId, usernames = [username] };
     }
 
     private static UpdateNewChannelMessage BuildAdded(long channelId)

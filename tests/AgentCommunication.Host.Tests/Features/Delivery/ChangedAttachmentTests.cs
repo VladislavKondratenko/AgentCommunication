@@ -185,10 +185,11 @@ public sealed class ChangedAttachmentTests : IAsyncLifetime
         }
     }
 
-    private ValueTask<string> FetchFileAsync(GroupMessage file)
+    private async ValueTask<string> FetchFileAsync(GroupMessage file)
     {
         AttachmentRequest request = new() { Session = HostSandbox.BuildSession(Chat), MessageId = file.Id };
-        return _sandbox.Agents.DownloadFileAsync(request, _token);
+        DownloadedFile downloaded = await _sandbox.Agents.DownloadFileAsync(request, _token);
+        return downloaded.Path;
     }
 
     private ValueTask<string> FetchAsync(GroupMessage image)

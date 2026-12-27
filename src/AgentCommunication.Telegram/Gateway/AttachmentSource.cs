@@ -9,4 +9,5 @@ internal sealed record class AttachmentSource
     public required int DataCenterId { get; init; }
     /// <summary>Заявлений розмір; справжній перевіряє <see cref="AttachmentBuffer"/>.</summary>
     public required long SizeBytes { get; init; }
+    public DateTimeOffset? EditedAt { get; init; }
 }

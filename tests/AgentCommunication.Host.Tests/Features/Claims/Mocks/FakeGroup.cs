@@ -42,6 +42,7 @@ internal sealed class FakeGroup : IGroupMessenger
     public long? HangingGroupId { get; set; }
     public bool IsReadLagging { get; set; }
     public byte[] AttachmentContent { get; set; } = [];
+    public DateTimeOffset? AttachmentEditedAt { get; set; }
 
     /// <summary>Доки не завершено, завантаження триває.</summary>
     public Task DownloadGate { get; set; } = Task.CompletedTask;
@@ -144,12 +145,13 @@ internal sealed class FakeGroup : IGroupMessenger
         return ValueTask.FromResult(sent);
     }
 
-    public async ValueTask<byte[]> DownloadAttachmentAsync(AttachmentQuery query, CancellationToken cancellationToken)
+    public async ValueTask<AttachmentContent> DownloadAttachmentAsync(
+        AttachmentQuery query, CancellationToken cancellationToken)
     {
         DownloadCount++;
         LastDownloadKind = query.Kind;
         await DownloadGate.WaitAsync(cancellationToken);
-        return AttachmentContent;
+        return new() { Content = AttachmentContent, EditedAt = AttachmentEditedAt };
     }
 
     public async ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken)

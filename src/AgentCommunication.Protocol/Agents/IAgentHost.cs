@@ -10,8 +10,8 @@ public interface IAgentHost
     public ValueTask SendReplyAsync(ReplyRequest request, CancellationToken cancellationToken);
     /// <summary>Повертає повний шлях до тимчасового файла: згодом його буде стерто (X52).</summary>
     public ValueTask<string> DownloadImageAsync(AttachmentRequest request, CancellationToken cancellationToken);
-    /// <summary>Те саме для файла (X59); зображення цим методом не завантажується, і навпаки.</summary>
-    public ValueTask<string> DownloadFileAsync(AttachmentRequest request, CancellationToken cancellationToken);
+    /// <summary>Файл (X59); зображення цим методом не завантажується, і навпаки.</summary>
+    public ValueTask<DownloadedFile> DownloadFileAsync(AttachmentRequest request, CancellationToken cancellationToken);
     public ValueTask SendImageAsync(SendImageRequest request, CancellationToken cancellationToken);
     public ValueTask SetOrchestratorAsync(OrchestratorRequest request, CancellationToken cancellationToken);
     public ValueTask<IReadOnlyList<Claim>> GetActiveClaimsAsync(AgentSession session, CancellationToken cancellationToken);

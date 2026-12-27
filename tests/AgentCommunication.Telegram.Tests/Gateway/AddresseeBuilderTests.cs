@@ -67,6 +67,26 @@ public sealed class AddresseeBuilderTests
         Assert.Equal(MessageAddressee.None, addressee);
     }
 
+    [Theory(DisplayName = "«#task@name» без пробілу: Telegram згадки не позначає, але адресата впізнано; далі — звичайні згадки")]
+    [InlineData("#task@olena_dev полагодь вхід", MessageAddressee.Owner)]
+    [InlineData("#задача@Petrenko: полагодь вхід", MessageAddressee.Owner)]
+    [InlineData("#task@ivan полагодь вхід", MessageAddressee.Other)]
+    [InlineData("#task@olena_dev2 полагодь вхід", MessageAddressee.Other)]
+    [InlineData("#task@ivan @maria, @olena_dev полагодьте вхід", MessageAddressee.Owner)]
+    [InlineData("#task@ivan полагодь вхід з @olena_dev", MessageAddressee.Other)]
+    [InlineData("#task@ полагодь вхід", MessageAddressee.None)]
+    [InlineData("#task@", MessageAddressee.None)]
+    public void BuildAddressee_WhenMentionIsJoined(string text, MessageAddressee expected)
+    {
+        int tagLength = text.TakeWhile(x => char.IsWhiteSpace(x) is false).Count();
+        MessageEntityHashtag tag = new() { offset = 0, length = tagLength };
+        MessageEntity[] entities = [tag, .. FindUsernames(text).Where(x => x.offset >= tagLength)];
+
+        MessageAddressee addressee = Build(text, entities);
+
+        Assert.Equal(expected, addressee);
+    }
+
     [Theory(DisplayName = "Людину без імені користувача впізнано за id, а не за показаним іменем")]
     [InlineData(OwnerSamples.Id, MessageAddressee.Owner)]
     [InlineData(OtherId, MessageAddressee.Other)]

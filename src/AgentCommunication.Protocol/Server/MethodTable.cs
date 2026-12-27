@@ -40,7 +40,7 @@ internal sealed class MethodTable : IMethodTable
         AddAction<CloseClaimRequest>(ProtocolMethod.CloseClaim, host.CloseClaimAsync);
         AddAction<ReplyRequest>(ProtocolMethod.SendReply, host.SendReplyAsync);
         AddQuery<AttachmentRequest, string>(ProtocolMethod.DownloadImage, host.DownloadImageAsync);
-        AddQuery<AttachmentRequest, string>(ProtocolMethod.DownloadFile, host.DownloadFileAsync);
+        AddQuery<AttachmentRequest, DownloadedFile>(ProtocolMethod.DownloadFile, host.DownloadFileAsync);
         AddAction<SendImageRequest>(ProtocolMethod.SendImage, host.SendImageAsync);
         AddAction<OrchestratorRequest>(ProtocolMethod.SetOrchestrator, host.SetOrchestratorAsync);
         AddQuery<AgentSession, IReadOnlyList<Claim>>(ProtocolMethod.GetActiveClaims, host.GetActiveClaimsAsync);

@@ -15,7 +15,8 @@ internal sealed class AttachmentTransfer
         _calls = calls;
     }
 
-    public async ValueTask<byte[]> DownloadAsync(Channel group, AttachmentQuery query, CancellationToken cancellationToken)
+    public async ValueTask<AttachmentContent> DownloadAsync(
+        Channel group, AttachmentQuery query, CancellationToken cancellationToken)
     {
         // Посилання на файл старіють, тож повідомлення щоразу перечитується.
         InputMessageID messageId = new() { id = (int)query.MessageId };
@@ -28,7 +29,7 @@ internal sealed class AttachmentTransfer
             progress => _client.DownloadFileAsync(
                 source.Location, content, source.DataCenterId, source.SizeBytes, progress),
             cancellationToken);
-        return content.ToArray();
+        return new() { Content = content.ToArray(), EditedAt = source.EditedAt };
     }
 
     public async ValueTask<UploadedImage> UploadAsync(OutgoingImage image, CancellationToken cancellationToken)

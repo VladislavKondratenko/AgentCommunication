@@ -69,18 +69,18 @@ public sealed class ProtocolClientTests
     }
 
     [Theory(DisplayName = "Файл і зображення того самого повідомлення — різні запити"), AutoData]
-    public async Task Downloads_WhenServerRuns(AttachmentRequest request, string imagePath, string filePath)
+    public async Task Downloads_WhenServerRuns(AttachmentRequest request, string imagePath, DownloadedFile expectedFile)
     {
         await using TestChannel channel = new();
         channel.AgentHost.DownloadImageAsync(request, Arg.Any<CancellationToken>()).Returns(imagePath);
-        channel.AgentHost.DownloadFileAsync(request, Arg.Any<CancellationToken>()).Returns(filePath);
+        channel.AgentHost.DownloadFileAsync(request, Arg.Any<CancellationToken>()).Returns(expectedFile);
         channel.StartServer();
 
         string image = await channel.AgentClient.DownloadImageAsync(request, channel.Token);
-        string file = await channel.AgentClient.DownloadFileAsync(request, channel.Token);
+        DownloadedFile file = await channel.AgentClient.DownloadFileAsync(request, channel.Token);
 
         Assert.Equal(imagePath, image);
-        Assert.Equal(filePath, file);
+        Assert.Equal(expectedFile, file);
     }
 
     [Theory(DisplayName = "Активні й власні заявки повертаються без втрат і не плутаються між собою"), AutoData]

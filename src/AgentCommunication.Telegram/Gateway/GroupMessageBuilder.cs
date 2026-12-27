@@ -11,8 +11,6 @@ internal static class GroupMessageBuilder
         // Без автора пише анонімний адміністратор: тоді автором Telegram вважає саму групу.
         Peer authorPeer = message.from_id ?? message.peer_id;
         long authorId = ComputePeerId(authorPeer);
-        bool isEdited = message.flags.HasFlag(Message.Flags.has_edit_date);
-        bool isEditHidden = message.flags.HasFlag(Message.Flags.edit_hide);
 
         return new()
         {
@@ -22,8 +20,7 @@ internal static class GroupMessageBuilder
             AuthorName = BuildName(author) ?? BuildUnknownName(authorId),
             Text = message.message ?? string.Empty,
             SentAt = ConvertTime(message.date),
-            // Реакції теж змінюють дату редагування, але таку зміну Telegram позначає прихованою.
-            EditedAt = isEdited && isEditHidden is false ? ConvertTime(message.edit_date) : null,
+            EditedAt = FindEditTime(message),
             ReplyToId = FindReplyTarget(message),
             Attachment = AttachmentBuilder.BuildAttachment(message),
             Addressee = AddresseeBuilder.BuildAddressee(message, owner),
@@ -35,6 +32,14 @@ internal static class GroupMessageBuilder
         Peer authorPeer = message.from_id ?? message.peer_id;
         IPeerInfo? author = context.Peers.UserOrChat(authorPeer);
         return BuildMessage(message, author, context.Owner);
+    }
+
+    // Реакції теж змінюють дату редагування, але таку зміну Telegram позначає прихованою.
+    public static DateTimeOffset? FindEditTime(Message message)
+    {
+        bool isEdited = message.flags.HasFlag(Message.Flags.has_edit_date);
+        bool isEditHidden = message.flags.HasFlag(Message.Flags.edit_hide);
+        return isEdited && isEditHidden is false ? ConvertTime(message.edit_date) : null;
     }
 
     // Навмисно не User.phone: номер телефону за межу не виходить (A15).

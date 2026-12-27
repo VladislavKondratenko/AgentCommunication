@@ -64,6 +64,7 @@ internal static class Texts
     public static string KindTaskAnswer => GetText(nameof(KindTaskAnswer));
     public static string KindAnsweredTask => GetText(nameof(KindAnsweredTask));
     public static string TaskAnswerAdvice => GetText(nameof(TaskAnswerAdvice));
+    public static string TaskForOthersAdvice => GetText(nameof(TaskForOthersAdvice));
     public static string TaskChangedAdvice => GetText(nameof(TaskChangedAdvice));
     public static string PersonMessageAdvice => GetText(nameof(PersonMessageAdvice));
     public static string ClaimNewsAdvice => GetText(nameof(ClaimNewsAdvice));
@@ -92,6 +93,7 @@ internal static class Texts
     public static string ReplySent => GetText(nameof(ReplySent));
     public static string ImageOpenAdvice => GetText(nameof(ImageOpenAdvice));
     public static string FileOpenAdvice => GetText(nameof(FileOpenAdvice));
+    public static string FileChangedAdvice => GetText(nameof(FileChangedAdvice));
     public static string ImagePathEmpty => GetText(nameof(ImagePathEmpty));
     public static string ImageCaptionEmpty => GetText(nameof(ImageCaptionEmpty));
     public static string ImageSent => GetText(nameof(ImageSent));

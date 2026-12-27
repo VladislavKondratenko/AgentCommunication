@@ -148,8 +148,12 @@ internal sealed class InboxFormatter : IInboxFormatter
     // Власник бачив іншу редакцію, тож його згода могла стосуватися не того, що написано зараз (X58).
     private static IReadOnlyList<string> BuildAnswerAdvice(GroupMessage answer, GroupMessage task)
     {
-        bool isChangedLater = task.EditedAt > answer.SentAt;
+        // Час у Telegram — з точністю до секунди: зміна тієї самої секунди теж могла бути після відповіді.
+        bool isChangedLater = task.EditedAt >= answer.SentAt;
+        IReadOnlyList<string> addresseeAdvice =
+            task.Addressee is MessageAddressee.Other ? [Texts.TaskForOthersAdvice] : [];
+        IReadOnlyList<string> changeAdvice = isChangedLater ? [Texts.TaskChangedAdvice] : [];
 
-        return isChangedLater ? [Texts.TaskAnswerAdvice, Texts.TaskChangedAdvice] : [Texts.TaskAnswerAdvice];
+        return [Texts.TaskAnswerAdvice, .. addresseeAdvice, .. changeAdvice];
     }
 }

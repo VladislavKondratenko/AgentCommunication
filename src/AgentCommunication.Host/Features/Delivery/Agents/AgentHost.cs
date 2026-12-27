@@ -68,12 +68,13 @@ internal sealed class AgentHost : IAgentHost
         await _replySender.SendAsync(chat, request, cancellationToken);
     }
 
-    public ValueTask<string> DownloadImageAsync(AttachmentRequest request, CancellationToken cancellationToken)
+    public async ValueTask<string> DownloadImageAsync(AttachmentRequest request, CancellationToken cancellationToken)
     {
-        return DownloadAsync(request, AttachmentKind.Image, cancellationToken);
+        DownloadedFile image = await DownloadAsync(request, AttachmentKind.Image, cancellationToken);
+        return image.Path;
     }
 
-    public ValueTask<string> DownloadFileAsync(AttachmentRequest request, CancellationToken cancellationToken)
+    public ValueTask<DownloadedFile> DownloadFileAsync(AttachmentRequest request, CancellationToken cancellationToken)
     {
         return DownloadAsync(request, AttachmentKind.File, cancellationToken);
     }
@@ -117,7 +118,7 @@ internal sealed class AgentHost : IAgentHost
         return await _inbox.ReadAsync(chat, cancellationToken);
     }
 
-    private async ValueTask<string> DownloadAsync(
+    private async ValueTask<DownloadedFile> DownloadAsync(
         AttachmentRequest request, AttachmentKind kind, CancellationToken cancellationToken)
     {
         AgentChat chat = await _chatPreparer.PrepareChatAsync(request.Session, cancellationToken);

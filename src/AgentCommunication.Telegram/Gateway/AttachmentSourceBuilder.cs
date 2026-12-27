@@ -26,7 +26,13 @@ internal static class AttachmentSourceBuilder
 
         (InputFileLocationBase location, int dataCenterId) = FindLocation(message.media)
             ?? throw AttachmentErrors.BuildMissing(query.Kind);
-        return new() { Location = location, DataCenterId = dataCenterId, SizeBytes = attachment.SizeBytes };
+        return new()
+        {
+            Location = location,
+            DataCenterId = dataCenterId,
+            SizeBytes = attachment.SizeBytes,
+            EditedAt = GroupMessageBuilder.FindEditTime(message),
+        };
     }
 
     private static bool IsRequested(Message message, AttachmentQuery query) =>

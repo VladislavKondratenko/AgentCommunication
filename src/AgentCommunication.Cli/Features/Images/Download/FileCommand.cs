@@ -1,3 +1,4 @@
+using System.Globalization;
 using AgentCommunication.Cli.Features.Shared.Arguments;
 using AgentCommunication.Cli.Features.Shared.Commands;
 using AgentCommunication.Cli.Features.Shared.Guidance;
@@ -39,9 +40,23 @@ internal sealed class FileCommand : ICommand
         long messageId = _idParser.Parse(parsed.Positionals[0]);
 
         AttachmentRequest request = new() { Session = _sessionProvider.GetSession(parsed), MessageId = messageId };
-        string path = await _host.DownloadFileAsync(request, cancellationToken);
+        DownloadedFile file = await _host.DownloadFileAsync(request, cancellationToken);
 
         // Самого вмісту у виводі немає: у файлі може бути секрет (X59).
-        return new() { ExitCode = ExitCodes.Success, Output = $"{path}{LineBreak}{Texts.FileOpenAdvice}" };
+        return new() { ExitCode = ExitCodes.Success, Output = FormatFile(file) };
+    }
+
+    // Файл могли підмінити вже після згоди: чи було так, знає лише агент, що її бачив.
+    private static string FormatFile(DownloadedFile file)
+    {
+        string output = $"{file.Path}{LineBreak}{Texts.FileOpenAdvice}";
+        if (file.EditedAt is not DateTimeOffset editedAt)
+        {
+            return output;
+        }
+
+        string time = editedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        string warning = Texts.Format(Texts.FileChangedAdvice, time);
+        return $"{output}{LineBreak}{warning}";
     }
 }

@@ -42,7 +42,8 @@ internal sealed class GroupMessenger : IGroupMessenger
     public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken) =>
         _sender.SendAsync(message, cancellationToken);
 
-    public async ValueTask<byte[]> DownloadAttachmentAsync(AttachmentQuery query, CancellationToken cancellationToken)
+    public async ValueTask<AttachmentContent> DownloadAttachmentAsync(
+        AttachmentQuery query, CancellationToken cancellationToken)
     {
         ITelegramGateway gateway = RequireGateway(query.GroupId);
         try

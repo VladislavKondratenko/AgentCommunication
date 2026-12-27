@@ -40,6 +40,12 @@ internal sealed class SignalListener
 
     public Task AcceptUpdates(UpdatesBase updates)
     {
+        // Спершу імена власника: повідомлення з тієї самої порції можуть уже згадувати нове.
+        if (_findOwner() is User owner)
+        {
+            OwnerUsernames.AcceptUpdates(owner, updates);
+        }
+
         foreach (Update update in updates.UpdateList.Where(IsGroupUpdate))
         {
             AcceptGroupUpdate(update, updates);
