@@ -1,3 +1,4 @@
+using AgentCommunication.Domain.Messages;
 using AgentCommunication.Telegram.Gateway;
 using AgentCommunication.Telegram.Notices;
 using AgentCommunication.Telegram.Tests.Mocks;
@@ -62,7 +63,7 @@ public sealed class LibraryCallRunnerTests
     public async Task RunTransferAsync_WhenContentIsTooLarge()
     {
         using LibraryCallRunner calls = new(TimeProvider.System);
-        _call.SetException(ImageErrors.BuildTooLarge());
+        _call.SetException(AttachmentErrors.BuildTooLarge(AttachmentKind.Image));
 
         GatewayException exception = await Assert.ThrowsAsync<GatewayException>(
             () => calls.RunTransferAsync(_ => _call.Task, CancellationToken.None).AsTask());

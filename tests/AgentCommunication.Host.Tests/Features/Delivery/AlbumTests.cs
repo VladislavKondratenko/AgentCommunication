@@ -37,6 +37,24 @@ public sealed class AlbumTests : IAsyncLifetime
         InboxMessage message = Assert.Single(received);
         Assert.Equal(task, message.Message);
         Assert.Equal([task.Id, second.Id, third.Id], message.AlbumImageIds);
+        Assert.Null(message.AlbumFileIds);
+    }
+
+    [Fact(DisplayName = "Файли, надіслані разом, названо всі; картинка, надіслана серед них файлом, — окремим переліком")]
+    public async Task Read_WhenTaskHasFiles()
+    {
+        GroupMessage task = _sandbox.Group.AddAlbumFile(FakeGroup.OwnerId, TaskText, AlbumId);
+        GroupMessage second = _sandbox.Group.AddAlbumFile(FakeGroup.OwnerId, string.Empty, AlbumId);
+        GroupMessage picture = _sandbox.Group.AddAlbumImage(FakeGroup.OwnerId, string.Empty, AlbumId);
+        await _sandbox.PublishAsync(task, _token);
+        await _sandbox.PublishAsync(second, _token);
+        await _sandbox.PublishAsync(picture, _token);
+
+        IReadOnlyList<InboxMessage> received = await _sandbox.ReadAsync(Chat, _token);
+
+        InboxMessage message = Assert.Single(received);
+        Assert.Equal([task.Id, second.Id], message.AlbumFileIds);
+        Assert.Equal([picture.Id], message.AlbumImageIds);
     }
 
     [Theory(DisplayName = "Чуже зображення чи інший альбом до переліку не потрапляють")]

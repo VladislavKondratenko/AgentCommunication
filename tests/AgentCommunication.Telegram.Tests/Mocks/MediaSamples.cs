@@ -43,6 +43,20 @@ internal static class MediaSamples
         return new() { document = document };
     }
 
+    public static MessageMediaDocument BuildSizedFile(long sizeBytes)
+    {
+        DocumentAttributeFilename name = new() { file_name = ".env" };
+        Document document = new()
+        {
+            mime_type = "application/octet-stream",
+            size = sizeBytes,
+            attributes = [name],
+            dc_id = DataCenterId,
+            file_reference = [],
+        };
+        return new() { document = document };
+    }
+
     public static MessageMediaDocument BuildSizedImage(long sizeBytes)
     {
         Document document = new()

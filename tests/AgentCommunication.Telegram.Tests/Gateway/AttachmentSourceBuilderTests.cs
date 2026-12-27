@@ -1,3 +1,4 @@
+using AgentCommunication.Domain.Messages;
 using AgentCommunication.Telegram.Gateway;
 using AgentCommunication.Telegram.Notices;
 using AgentCommunication.Telegram.Tests.Mocks;
@@ -6,27 +7,30 @@ using Xunit;
 
 namespace AgentCommunication.Telegram.Tests.Gateway;
 
-public sealed class ImageSourceBuilderTests
+public sealed class AttachmentSourceBuilderTests
 {
     private const long ForeignChannelId = 99;
 
-    private static readonly ImageQuery Query = new()
+    private static readonly AttachmentQuery Query = new()
     {
         GroupId = MediaSamples.GroupId,
         MessageId = MediaSamples.MessageId,
+        Kind = AttachmentKind.Image,
     };
+
+    private static readonly AttachmentQuery FileQuery = Query with { Kind = AttachmentKind.File };
 
     [Fact(DisplayName = "Документ на самій межі розміру завантажується цілим, а не мініатюрою")]
     public void BuildSource_WhenDocumentIsAtLimit()
     {
-        Message message = MediaSamples.BuildMessage(MediaSamples.BuildSizedImage(ImageLimits.MaximumBytes));
+        Message message = MediaSamples.BuildMessage(MediaSamples.BuildSizedImage(AttachmentLimits.MaximumBytes));
 
-        ImageSource source = ImageSourceBuilder.BuildSource(MediaSamples.BuildAnswer(message), Query);
+        AttachmentSource source = AttachmentSourceBuilder.BuildSource(MediaSamples.BuildAnswer(message), Query);
 
         InputDocumentFileLocation location = Assert.IsType<InputDocumentFileLocation>(source.Location);
         Assert.True(string.IsNullOrEmpty(location.thumb_size));
         Assert.Equal(MediaSamples.DataCenterId, source.DataCenterId);
-        Assert.Equal(ImageLimits.MaximumBytes, source.SizeBytes);
+        Assert.Equal(AttachmentLimits.MaximumBytes, source.SizeBytes);
     }
 
     [Fact(DisplayName = "Із фото береться найбільший варіант")]
@@ -36,7 +40,7 @@ public sealed class ImageSourceBuilderTests
         PhotoSize small = new() { type = "m", w = 320, h = 200, size = 9_000 };
         Message message = MediaSamples.BuildMessage(MediaSamples.BuildPhoto(large, small));
 
-        ImageSource source = ImageSourceBuilder.BuildSource(MediaSamples.BuildAnswer(message), Query);
+        AttachmentSource source = AttachmentSourceBuilder.BuildSource(MediaSamples.BuildAnswer(message), Query);
 
         InputPhotoFileLocation location = Assert.IsType<InputPhotoFileLocation>(source.Location);
         Assert.Equal(large.type, location.thumb_size);
@@ -46,10 +50,39 @@ public sealed class ImageSourceBuilderTests
     [Fact(DisplayName = "Завелике за заявленим розміром не завантажується")]
     public void BuildSource_WhenImageIsTooLarge()
     {
-        MessageMediaDocument tooLarge = MediaSamples.BuildSizedImage(ImageLimits.MaximumBytes + 1);
+        MessageMediaDocument tooLarge = MediaSamples.BuildSizedImage(AttachmentLimits.MaximumBytes + 1);
         Message message = MediaSamples.BuildMessage(tooLarge);
 
-        AssertRefused(NoticeCode.ImageTooLarge, message);
+        AssertRefused(NoticeCode.ImageTooLarge, message, Query);
+    }
+
+    [Fact(DisplayName = "Файл на самій межі розміру завантажується, на байт більший — ні")]
+    public void BuildSource_WhenFile()
+    {
+        Message atLimit = MediaSamples.BuildMessage(MediaSamples.BuildSizedFile(AttachmentLimits.MaximumBytes));
+        MessageMediaDocument largeFile = MediaSamples.BuildSizedFile(AttachmentLimits.MaximumBytes + 1);
+        Message tooLarge = MediaSamples.BuildMessage(largeFile);
+
+        AttachmentSource source = AttachmentSourceBuilder.BuildSource(MediaSamples.BuildAnswer(atLimit), FileQuery);
+
+        Assert.IsType<InputDocumentFileLocation>(source.Location);
+        Assert.Equal(AttachmentLimits.MaximumBytes, source.SizeBytes);
+        AssertRefused(NoticeCode.FileTooLarge, tooLarge, FileQuery);
+    }
+
+    [Fact(DisplayName = "Зображення не завантажується як файл, файл — як зображення, а відео — ніяк")]
+    public void BuildSource_WhenKindIsOther()
+    {
+        DocumentAttributeFilename name = new() { file_name = "clip.mp4" };
+        MessageMediaDocument clip = MediaSamples.BuildDocument("video/mp4", name, new DocumentAttributeVideo());
+        Message image = MediaSamples.BuildMessage(MediaSamples.BuildSizedImage(1));
+        Message file = MediaSamples.BuildMessage(MediaSamples.BuildSizedFile(1));
+        Message video = MediaSamples.BuildMessage(clip);
+
+        AssertRefused(NoticeCode.FileMissing, image, FileQuery);
+        AssertRefused(NoticeCode.ImageMissing, file, Query);
+        AssertRefused(NoticeCode.FileMissing, video, FileQuery);
+        AssertRefused(NoticeCode.ImageMissing, video, Query);
     }
 
     [Fact(DisplayName = "Повідомлення з іншої групи відкидається, навіть якщо id збігся")]
@@ -58,7 +91,7 @@ public sealed class ImageSourceBuilderTests
         Message message = MediaSamples.BuildMessage(MediaSamples.BuildSizedImage(1));
         message.peer_id = new PeerChannel { channel_id = ForeignChannelId };
 
-        AssertRefused(NoticeCode.ImageMissing, message);
+        AssertRefused(NoticeCode.ImageMissing, message, Query);
     }
 
     [Fact(DisplayName = "Видалене повідомлення, інше id, самий текст, голосове й фото без варіантів — зображення немає")]
@@ -73,19 +106,19 @@ public sealed class ImageSourceBuilderTests
         Message voice = MediaSamples.BuildMessage(voiceMedia);
         Message emptyPhoto = MediaSamples.BuildMessage(MediaSamples.BuildPhoto());
 
-        AssertRefused(NoticeCode.ImageMissing, deleted);
-        AssertRefused(NoticeCode.ImageMissing, other);
-        AssertRefused(NoticeCode.ImageMissing, text);
-        AssertRefused(NoticeCode.ImageMissing, voice);
-        AssertRefused(NoticeCode.ImageMissing, emptyPhoto);
+        AssertRefused(NoticeCode.ImageMissing, deleted, Query);
+        AssertRefused(NoticeCode.ImageMissing, other, Query);
+        AssertRefused(NoticeCode.ImageMissing, text, Query);
+        AssertRefused(NoticeCode.ImageMissing, voice, Query);
+        AssertRefused(NoticeCode.ImageMissing, emptyPhoto, Query);
     }
 
-    private static void AssertRefused(NoticeCode expectedCode, MessageBase message)
+    private static void AssertRefused(NoticeCode expectedCode, MessageBase message, AttachmentQuery query)
     {
         Messages_ChannelMessages answer = MediaSamples.BuildAnswer(message);
 
         GatewayException exception = Assert.Throws<GatewayException>(
-            () => ImageSourceBuilder.BuildSource(answer, Query));
+            () => AttachmentSourceBuilder.BuildSource(answer, query));
 
         Assert.Equal(GatewayFailure.InvalidRequest, exception.Failure);
         Assert.Equal(expectedCode, exception.Notice.Code);

@@ -1,4 +1,5 @@
 using AgentCommunication.Telegram.Gateway;
+using AgentCommunication.Telegram.Tests.Mocks;
 using TL;
 using Xunit;
 
@@ -18,7 +19,7 @@ public sealed class HistoryPageBuilderTests
         own.flags = Message.Flags.out_;
         Messages_ChannelMessages history = new() { messages = [own, foreign], chats = [], users = [] };
 
-        HistoryPage page = HistoryPageBuilder.BuildPage(history);
+        HistoryPage page = HistoryPageBuilder.BuildPage(history, OwnerSamples.BuildOwner());
 
         Assert.Equal(expectedOutgoing, page.OutgoingIds);
         Assert.Equal(OwnId, page.NewestId);

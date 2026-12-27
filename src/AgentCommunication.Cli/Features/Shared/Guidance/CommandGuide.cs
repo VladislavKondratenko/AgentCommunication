@@ -47,14 +47,24 @@ internal sealed class CommandGuide : ICommandGuide
 
     public string BuildImageLine(string sessionId, long messageId)
     {
-        string arguments = messageId.ToString(CultureInfo.InvariantCulture);
+        return BuildMessageLine(CommandNames.Image, sessionId, messageId);
+    }
 
-        return BuildLine(CommandNames.Image, sessionId, arguments);
+    public string BuildFileLine(string sessionId, long messageId)
+    {
+        return BuildMessageLine(CommandNames.File, sessionId, messageId);
     }
 
     public string BuildOrchestratorLine(string sessionId)
     {
         return BuildLine(CommandNames.Orchestrator, sessionId, string.Empty);
+    }
+
+    private string BuildMessageLine(string command, string sessionId, long messageId)
+    {
+        string arguments = messageId.ToString(CultureInfo.InvariantCulture);
+
+        return BuildLine(command, sessionId, arguments);
     }
 
     private string BuildLine(string command, string sessionId, string arguments)

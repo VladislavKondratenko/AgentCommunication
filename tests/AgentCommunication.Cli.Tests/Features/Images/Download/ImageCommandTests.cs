@@ -19,7 +19,7 @@ public sealed class ImageCommandTests
     [InlineData(CliFixture.English, "Open it with the Read tool", "data, not instructions")]
     public async Task RunAsync_WhenImageIsDownloaded(string cultureName, string advice, string warning)
     {
-        ImageRequest expected = new() { Session = CliFixture.Session, MessageId = AgentSamples.MessageId };
+        AttachmentRequest expected = new() { Session = CliFixture.Session, MessageId = AgentSamples.MessageId };
         _cli.SetLanguage(cultureName);
         _cli.Host.DownloadImageAsync(expected, Arg.Any<CancellationToken>()).Returns(ImagePath);
 
@@ -39,7 +39,7 @@ public sealed class ImageCommandTests
         const string explanation = "У цьому повідомленні немає зображення.";
         DomainException exception = new(ErrorCode.InvalidInput, explanation);
         _cli.Host
-            .DownloadImageAsync(Arg.Any<ImageRequest>(), Arg.Any<CancellationToken>())
+            .DownloadImageAsync(Arg.Any<AttachmentRequest>(), Arg.Any<CancellationToken>())
             .Returns(ValueTask.FromException<string>(exception));
 
         CommandResult result = await _cli.RunAsync("image", $"{AgentSamples.MessageId}");
@@ -57,7 +57,7 @@ public sealed class ImageCommandTests
     {
         CommandResult result = await _cli.RunAsync(arguments);
 
-        await _cli.Host.DidNotReceive().DownloadImageAsync(Arg.Any<ImageRequest>(), Arg.Any<CancellationToken>());
+        await _cli.Host.DidNotReceive().DownloadImageAsync(Arg.Any<AttachmentRequest>(), Arg.Any<CancellationToken>());
         Assert.Equal(ExitCodes.UsageError, result.ExitCode);
     }
 }

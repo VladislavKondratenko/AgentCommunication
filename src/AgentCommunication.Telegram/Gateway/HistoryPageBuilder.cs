@@ -5,11 +5,12 @@ namespace AgentCommunication.Telegram.Gateway;
 
 internal static class HistoryPageBuilder
 {
-    public static HistoryPage BuildPage(Messages_MessagesBase history)
+    public static HistoryPage BuildPage(Messages_MessagesBase history, User owner)
     {
+        MessageContext context = new() { Peers = history, Owner = owner };
         List<MessageBase> entries = [.. history.Messages.Where(entry => entry is not MessageEmpty).OrderBy(entry => entry.ID)];
         List<Message> sources = [.. entries.OfType<Message>()];
-        IEnumerable<GroupMessage> messages = sources.Select(message => GroupMessageBuilder.BuildMessage(message, history));
+        IEnumerable<GroupMessage> messages = sources.Select(message => GroupMessageBuilder.BuildMessage(message, context));
         IEnumerable<Message> outgoing = sources.Where(message => message.flags.HasFlag(Message.Flags.out_));
         MessageBase? oldest = entries.FirstOrDefault();
 

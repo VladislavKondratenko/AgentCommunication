@@ -3,7 +3,7 @@ using TL;
 
 namespace AgentCommunication.Telegram.Gateway;
 
-/// <summary>Вкладення повідомлення бібліотеки → доменне. Назву файла не читає навмисно: це чужий текст (A5).</summary>
+/// <summary>Вкладення повідомлення бібліотеки → доменне. Назва файла — чужий текст: лише для показу (A5).</summary>
 internal static class AttachmentBuilder
 {
     /// <summary>Null — самий текст; попередній перегляд посилання вкладенням не є.</summary>
@@ -14,11 +14,13 @@ internal static class AttachmentBuilder
             return null;
         }
 
+        AttachmentKind kind = FindKind(message.media);
         bool isInAlbum = message.flags.HasFlag(Message.Flags.has_grouped_id);
         return new()
         {
-            Kind = FindKind(message.media),
+            Kind = kind,
             SizeBytes = FindSize(message.media),
+            FileName = kind == AttachmentKind.File ? FindFileName(message.media) : null,
             AlbumId = isInAlbum ? message.grouped_id : null,
         };
     }
@@ -45,12 +47,37 @@ internal static class AttachmentBuilder
 
         bool isSticker = attributes.Any(x => x is DocumentAttributeSticker or DocumentAttributeCustomEmoji);
         bool isImage = document.mime_type is "image/png" or "image/jpeg" or "image/webp";
-        return isImage && isSticker is false ? AttachmentKind.Image : AttachmentKind.Other;
+        if (isImage && isSticker is false)
+        {
+            return AttachmentKind.Image;
+        }
+
+        bool isFile = attributes.Any(x => x is DocumentAttributeFilename) && attributes.Any(IsMediaMark) is false;
+        return isFile ? AttachmentKind.File : AttachmentKind.Other;
+    }
+
+    // Стікери, відео й музика теж мають назву файла, але не передаються (X59).
+    private static bool IsMediaMark(DocumentAttribute attribute)
+    {
+        return attribute is DocumentAttributeSticker
+            or DocumentAttributeCustomEmoji
+            or DocumentAttributeVideo
+            or DocumentAttributeAnimated
+            or DocumentAttributeAudio;
     }
 
     // Музика має той самий атрибут, але без цієї ознаки.
     private static bool IsVoiceMark(DocumentAttribute attribute) =>
         attribute is DocumentAttributeAudio audio && audio.flags.HasFlag(DocumentAttributeAudio.Flags.voice);
+
+    private static string? FindFileName(MessageMedia media)
+    {
+        DocumentAttribute[] attributes = media is MessageMediaDocument { document: Document document }
+            ? document.attributes ?? []
+            : [];
+        DocumentAttributeFilename? name = attributes.OfType<DocumentAttributeFilename>().FirstOrDefault();
+        return FileNameBuilder.BuildName(name?.file_name);
+    }
 
     private static long FindSize(MessageMedia media)
     {

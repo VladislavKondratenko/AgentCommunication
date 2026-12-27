@@ -42,6 +42,12 @@
   <data name="EventsMissed" xml:space="preserve">
     <value>Частину повідомлень групи пропущено. Перечитайте історію групи.</value>
   </data>
+  <data name="FileMissing" xml:space="preserve">
+    <value>У цьому повідомленні немає файла, який можна завантажити, або самого повідомлення вже немає. Для зображення є agentcomm image.</value>
+  </data>
+  <data name="FileTooLarge" xml:space="preserve">
+    <value>Файл завеликий: межа — {0} МБ.</value>
+  </data>
   <data name="FloodWait" xml:space="preserve">
     <value>Telegram просить зачекати {0} с до наступної спроби.</value>
   </data>

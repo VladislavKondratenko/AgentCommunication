@@ -1,5 +1,6 @@
 using AgentCommunication.Domain.Messages;
 using AgentCommunication.Telegram.Gateway;
+using AgentCommunication.Telegram.Tests.Mocks;
 using TL;
 using Xunit;
 
@@ -24,7 +25,7 @@ public sealed class GroupMessageBuilderTests
             ? Message.Flags.has_edit_date | Message.Flags.edit_hide
             : Message.Flags.has_edit_date;
 
-        GroupMessage message = GroupMessageBuilder.BuildMessage(source, author: null);
+        GroupMessage message = GroupMessageBuilder.BuildMessage(source, author: null, OwnerSamples.BuildOwner());
 
         bool isShownAsOriginal = message.EditedAt is null;
         Assert.Equal(isHidden, isShownAsOriginal);
@@ -33,7 +34,7 @@ public sealed class GroupMessageBuilderTests
     [Fact(DisplayName = "Анонімний адміністратор: автором є сама група, а не людина")]
     public void BuildMessage_WhenAuthorIsMissing()
     {
-        GroupMessage message = GroupMessageBuilder.BuildMessage(BuildSource(), author: null);
+        GroupMessage message = GroupMessageBuilder.BuildMessage(BuildSource(), author: null, OwnerSamples.BuildOwner());
 
         Assert.Equal(GroupId, message.AuthorId);
     }
@@ -50,8 +51,8 @@ public sealed class GroupMessageBuilderTests
             flags = MessageReplyHeader.Flags.forum_topic,
         };
 
-        GroupMessage replyMessage = GroupMessageBuilder.BuildMessage(reply, author: null);
-        GroupMessage topicMessage = GroupMessageBuilder.BuildMessage(inTopic, author: null);
+        GroupMessage replyMessage = GroupMessageBuilder.BuildMessage(reply, author: null, OwnerSamples.BuildOwner());
+        GroupMessage topicMessage = GroupMessageBuilder.BuildMessage(inTopic, author: null, OwnerSamples.BuildOwner());
 
         Assert.Equal(TargetId, replyMessage.ReplyToId);
         Assert.Null(topicMessage.ReplyToId);

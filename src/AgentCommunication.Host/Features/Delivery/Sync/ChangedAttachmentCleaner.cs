@@ -8,14 +8,14 @@ using Microsoft.Extensions.Logging;
 
 namespace AgentCommunication.Host.Features.Delivery.Sync;
 
-internal sealed class ChangedImageCleaner : IChangedImageCleaner
+internal sealed class ChangedAttachmentCleaner : IChangedAttachmentCleaner
 {
-    // Коли востаннє редаговано кожне повідомлення із зображенням. Лише в пам'яті: новий процес починає з порожньої теки.
+    // Коли востаннє редаговано кожне повідомлення із зображенням чи файлом. Лише в пам'яті: новий процес починає з порожньої теки.
     private readonly ConcurrentDictionary<long, ImmutableDictionary<long, DateTimeOffset?>> _editTimes = new();
-    private readonly IImageFolder _folder;
-    private readonly ILogger<ChangedImageCleaner> _logger;
+    private readonly IAttachmentFolder _folder;
+    private readonly ILogger<ChangedAttachmentCleaner> _logger;
 
-    public ChangedImageCleaner(IImageFolder folder, ILogger<ChangedImageCleaner> logger)
+    public ChangedAttachmentCleaner(IAttachmentFolder folder, ILogger<ChangedAttachmentCleaner> logger)
     {
         _folder = folder;
         _logger = logger;
@@ -33,7 +33,7 @@ internal sealed class ChangedImageCleaner : IChangedImageCleaner
         }
 
         ImmutableDictionary<long, DateTimeOffset?> known = GetEditTimes(groupEvent.GroupId);
-        _editTimes[groupEvent.GroupId] = groupEvent.Message is GroupMessage message && IsImage(message)
+        _editTimes[groupEvent.GroupId] = groupEvent.Message is GroupMessage message && IsDownloadable(message)
             ? known.SetItem(messageId, message.EditedAt)
             : known.Remove(messageId);
     }
@@ -42,7 +42,7 @@ internal sealed class ChangedImageCleaner : IChangedImageCleaner
     {
         ImmutableDictionary<long, DateTimeOffset?> known = GetEditTimes(history.GroupId);
         ImmutableDictionary<long, DateTimeOffset?> current =
-            history.Messages.Where(IsImage).ToImmutableDictionary(x => x.Id, x => x.EditedAt);
+            history.Messages.Where(IsDownloadable).ToImmutableDictionary(x => x.Id, x => x.EditedAt);
         // Невідоме, але вже редаговане теж сюди потрапляє: його могли завантажити ще до першого читання історії.
         IEnumerable<long> editedIds = current.Where(x => known.GetValueOrDefault(x.Key) != x.Value).Select(x => x.Key);
         IEnumerable<long> missingIds = known.Keys.Except(current.Keys);
@@ -53,9 +53,9 @@ internal sealed class ChangedImageCleaner : IChangedImageCleaner
         }
     }
 
-    private static bool IsImage(GroupMessage message)
+    private static bool IsDownloadable(GroupMessage message)
     {
-        return message.Attachment is { Kind: AttachmentKind.Image };
+        return message.Attachment is { Kind: AttachmentKind.Image or AttachmentKind.File };
     }
 
     private ImmutableDictionary<long, DateTimeOffset?> GetEditTimes(long groupId)
@@ -70,15 +70,14 @@ internal sealed class ChangedImageCleaner : IChangedImageCleaner
         {
             foreach (long messageId in messageIds)
             {
-                ImageQuery image = new() { GroupId = groupId, MessageId = messageId };
-                await _folder.RemoveFileAsync(image, cancellationToken);
+                await _folder.RemoveFilesAsync(groupId, messageId, cancellationToken);
             }
 
             return true;
         }
         catch (Exception exception) when (cancellationToken.IsCancellationRequested is false)
         {
-            _logger.LogWarning(exception, "Не вдалося стерти змінені зображення групи {GroupId}", groupId);
+            _logger.LogWarning(exception, "Не вдалося стерти змінені вкладення групи {GroupId}", groupId);
             return false;
         }
     }

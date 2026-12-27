@@ -91,12 +91,16 @@ internal static class Texts
     public static string ReplyEmpty => GetText(nameof(ReplyEmpty));
     public static string ReplySent => GetText(nameof(ReplySent));
     public static string ImageOpenAdvice => GetText(nameof(ImageOpenAdvice));
+    public static string FileOpenAdvice => GetText(nameof(FileOpenAdvice));
     public static string ImagePathEmpty => GetText(nameof(ImagePathEmpty));
     public static string ImageCaptionEmpty => GetText(nameof(ImageCaptionEmpty));
     public static string ImageSent => GetText(nameof(ImageSent));
     public static string FieldTranscript => GetText(nameof(FieldTranscript));
+    public static string FieldFileName => GetText(nameof(FieldFileName));
     public static string AttachmentImage => GetText(nameof(AttachmentImage));
     public static string AttachmentAlbum => GetText(nameof(AttachmentAlbum));
+    public static string AttachmentFile => GetText(nameof(AttachmentFile));
+    public static string AttachmentFileAlbum => GetText(nameof(AttachmentFileAlbum));
     public static string AttachmentOther => GetText(nameof(AttachmentOther));
     public static string VoiceTranscribed => GetText(nameof(VoiceTranscribed));
     public static string VoiceUnreadable => GetText(nameof(VoiceUnreadable));

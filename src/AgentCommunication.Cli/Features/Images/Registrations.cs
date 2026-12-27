@@ -11,6 +11,7 @@ internal static class Registrations
     {
         services.AddSingleton<ISendImageArgumentsValidator, SendImageArgumentsValidator>();
         services.AddSingleton<ICommand, ImageCommand>();
+        services.AddSingleton<ICommand, FileCommand>();
         services.AddSingleton<ICommand, SendImageCommand>();
 
         return services;

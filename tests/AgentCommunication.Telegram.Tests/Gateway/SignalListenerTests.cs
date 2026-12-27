@@ -1,5 +1,6 @@
 using AgentCommunication.Domain.Messages;
 using AgentCommunication.Telegram.Gateway;
+using AgentCommunication.Telegram.Tests.Mocks;
 using NSubstitute;
 using TL;
 using Xunit;
@@ -20,11 +21,13 @@ public sealed class SignalListenerTests
     private readonly LibraryCallRunner _calls = new(TimeProvider.System);
     private readonly SignalListener _listener;
 
+    private User? _owner = OwnerSamples.BuildOwner();
+
     public SignalListenerTests()
     {
         IGroupWhitelist whitelist = Substitute.For<IGroupWhitelist>();
         whitelist.IsAllowed(GroupId).Returns(true);
-        _listener = new(whitelist, _signals, new TranscriptInbox(), _calls);
+        _listener = new(whitelist, _signals, new TranscriptInbox(), _calls, () => _owner);
     }
 
     [Fact(DisplayName = "Нове повідомлення дозволеної групи стає подією без номера телефону автора, чуже зникає")]
@@ -44,6 +47,37 @@ public sealed class SignalListenerTests
         Assert.Equal(AuthorId, message.AuthorId);
         Assert.Equal("Olena Petrenko", message.AuthorName);
         Assert.DoesNotContain(PhoneNumber, message.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "Нове повідомлення знає, що на його початку згадано власника")]
+    public async Task AcceptUpdates_WhenOwnerIsMentioned()
+    {
+        const string mentionText = $"@{OwnerSamples.MainUsername}";
+        MessageEntityMention mention = new() { offset = 0, length = mentionText.Length };
+        Message source = MediaSamples.BuildMessage(media: null);
+        source.message = $"{mentionText} полагодь вхід";
+        source.entities = [mention];
+        UpdateNewChannelMessage added = new() { message = source, pts = Position, pts_count = 1 };
+
+        await _listener.AcceptUpdates(BuildUpdates(added));
+
+        GatewaySignal signal = await ReadSignalAsync();
+        GroupEvent groupEvent = Assert.Single(signal.Events);
+        Assert.Equal(MessageAddressee.Owner, groupEvent.Message?.Addressee);
+    }
+
+    [Fact(DisplayName = "Акаунт ще не названо: замість повідомлення з невідомим адресатом — прохання дочитати групу")]
+    public async Task AcceptUpdates_WhenOwnerIsUnknown()
+    {
+        Updates updates = BuildUpdates(BuildAdded(ChannelId));
+        _owner = null;
+
+        await _listener.AcceptUpdates(updates);
+
+        GatewaySignal signal = await ReadSignalAsync();
+        Assert.Equal(GatewaySignalKind.GroupOutdated, signal.Kind);
+        Assert.Equal(GroupId, signal.GroupId);
+        Assert.Empty(signal.Events);
     }
 
     [Fact(DisplayName = "Видалення дає подію на кожен id")]
