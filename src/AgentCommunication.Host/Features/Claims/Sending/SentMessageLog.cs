@@ -48,12 +48,17 @@ internal sealed class SentMessageLog : ISentMessageLog
         return FindReplies(chat).Where(x => x.IsAgreement).Select(x => x.MessageId).ToHashSet();
     }
 
-    public IReadOnlyList<SentMessage> FindOpenQuestions(DateTimeOffset since)
+    public IReadOnlySet<long> FindAnsweredQuestionIds(long groupId)
+    {
+        return FindMessages(groupId, SentMessageKind.Reply).Where(x => x.IsAnswered).Select(x => x.MessageId).ToHashSet();
+    }
+
+    public IReadOnlyList<SentMessage> FindOpenQuestions()
     {
         return
         [
             .. GetMessages()
-                .Where(x => x.IsQuestion && x.IsAnswered is false && x.SentAt >= since)
+                .Where(x => x.IsQuestion && x.IsAnswered is false && x.IsExpired is false)
                 .OrderBy(x => x.Chat.GroupId)
                 .ThenBy(x => x.MessageId),
         ];
@@ -89,6 +94,12 @@ internal sealed class SentMessageLog : ISentMessageLog
     {
         SentMessage answered = question with { IsAnswered = true };
         return AddAsync(answered, cancellationToken);
+    }
+
+    public ValueTask SetExpiredAsync(SentMessage question, CancellationToken cancellationToken)
+    {
+        SentMessage expired = question with { IsExpired = true };
+        return AddAsync(expired, cancellationToken);
     }
 
     private static (long GroupId, long MessageId) GetKey(SentMessage message)

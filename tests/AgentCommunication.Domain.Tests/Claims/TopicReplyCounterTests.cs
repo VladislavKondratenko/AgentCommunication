@@ -32,8 +32,8 @@ public sealed class TopicReplyCounterTests
         HashSet<long> ownIds = [FirstId, ThirdId];
         GroupMessage[] reversed = [.. history.Reverse()];
 
-        int count = _counter.CountReplies(history, SecondId, ownIds);
-        int reversedCount = _counter.CountReplies(reversed, SecondId, ownIds);
+        int count = _counter.CountReplies(history, SecondId, BuildReplies(ownIds));
+        int reversedCount = _counter.CountReplies(reversed, SecondId, BuildReplies(ownIds));
 
         Assert.Equal(expected, count);
         Assert.Equal(expected, reversedCount);
@@ -55,8 +55,8 @@ public sealed class TopicReplyCounterTests
         HashSet<long> firstIds = [FirstId, ThirdId];
         HashSet<long> secondIds = [SecondId];
 
-        IEnumerable<int> first = targets.Select(x => _counter.CountReplies(history, x, firstIds));
-        IEnumerable<int> second = targets.Select(x => _counter.CountReplies(history, x, secondIds));
+        IEnumerable<int> first = targets.Select(x => _counter.CountReplies(history, x, BuildReplies(firstIds)));
+        IEnumerable<int> second = targets.Select(x => _counter.CountReplies(history, x, BuildReplies(secondIds)));
 
         Assert.All(first, x => Assert.Equal(firstExpected, x));
         Assert.All(second, x => Assert.Equal(secondExpected, x));
@@ -74,7 +74,7 @@ public sealed class TopicReplyCounterTests
         ];
         HashSet<long> ownIds = [FirstId, ThirdId];
 
-        int count = _counter.CountReplies(history, FirstId, ownIds);
+        int count = _counter.CountReplies(history, FirstId, BuildReplies(ownIds));
 
         Assert.Equal(1, count);
     }
@@ -92,7 +92,7 @@ public sealed class TopicReplyCounterTests
         ];
         HashSet<long> ownIds = [FirstId, SecondId, ThirdId];
 
-        int count = _counter.CountReplies(history, ClaimId, ownIds);
+        int count = _counter.CountReplies(history, ClaimId, BuildReplies(ownIds));
 
         Assert.Equal(1, count);
     }
@@ -110,7 +110,7 @@ public sealed class TopicReplyCounterTests
         ];
         HashSet<long> ownIds = [ThirdId];
 
-        int count = _counter.CountReplies(history, targetId, ownIds);
+        int count = _counter.CountReplies(history, targetId, BuildReplies(ownIds));
 
         Assert.Equal(0, count);
     }
@@ -131,11 +131,37 @@ public sealed class TopicReplyCounterTests
         ];
         HashSet<long> ownIds = [FirstId, SecondId];
 
-        int cycleCount = _counter.CountReplies(cycle, SecondId, ownIds);
-        int orphanCount = _counter.CountReplies(orphans, SecondId, ownIds);
+        int cycleCount = _counter.CountReplies(cycle, SecondId, BuildReplies(ownIds));
+        int orphanCount = _counter.CountReplies(orphans, SecondId, BuildReplies(ownIds));
 
         Assert.Equal(expected, cycleCount);
         Assert.Equal(expected, orphanCount);
+    }
+
+    [Theory(DisplayName = "Запитання, на яке власник відповів, і все до нього не рахуються; запитання з іншої теми нічого не змінює")]
+    [InlineData(SecondId, 1)]
+    [InlineData(FourthId, 3)]
+    public void CountReplies_WhenQuestionIsAnswered(long answeredId, int expected)
+    {
+        GroupMessage[] history =
+        [
+            BuildClaim(),
+            GroupMessageFactory.BuildReply(FirstId, ClaimId, AgentText),
+            GroupMessageFactory.BuildReply(SecondId, ClaimId, AgentText),
+            GroupMessageFactory.BuildReply(ThirdId, ClaimId, AgentText),
+            GroupMessageFactory.BuildMessage(FourthId, AgentText),
+        ];
+        HashSet<long> ownIds = [FirstId, SecondId, ThirdId];
+        OwnReplies own = BuildReplies(ownIds) with { AnsweredQuestionIds = new HashSet<long> { answeredId } };
+
+        int count = _counter.CountReplies(history, ClaimId, own);
+
+        Assert.Equal(expected, count);
+    }
+
+    private static OwnReplies BuildReplies(IReadOnlySet<long> replyIds)
+    {
+        return new() { ReplyIds = replyIds, AnsweredQuestionIds = new HashSet<long>() };
     }
 
     private static GroupMessage BuildClaim()

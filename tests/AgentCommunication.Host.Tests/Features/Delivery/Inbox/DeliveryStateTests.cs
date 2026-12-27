@@ -41,6 +41,24 @@ public sealed class DeliveryStateTests : IDisposable
         Assert.Contains(nameof(InboxMessageKind.Task), familiarText, StringComparison.Ordinal);
     }
 
+    [Theory(DisplayName = "Реакція пишеться у файл лише тоді, коли вона є, і переживає перезапуск")]
+    [InlineData(OwnerReaction.None, false)]
+    [InlineData(OwnerReaction.No, true)]
+    public async Task Save_WhenReactionIsGiven(OwnerReaction reaction, bool isWritten)
+    {
+        Letter draft = BuildLetter(InboxMessageKind.OwnerReaction);
+        Letter letter = draft with { Content = draft.Content with { Reaction = reaction } };
+        await GetStore().UpdateAsync(state => state with { Letters = [letter] }, CancellationToken.None);
+
+        _sandbox.ReopenServices();
+        DeliveryState restored = GetStore().GetState();
+        string json = await File.ReadAllTextAsync(GetPath());
+
+        bool hasReaction = json.Contains("\"Reaction\"", StringComparison.Ordinal);
+        Assert.Equal([letter], restored.Letters);
+        Assert.Equal(isWritten, hasReaction);
+    }
+
     [Fact(DisplayName = "Файл бети 6 без нових полів читається: оркестратора й альбому немає, лист на місці")]
     public async Task Load_WhenFileIsOld()
     {

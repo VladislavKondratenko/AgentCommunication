@@ -61,6 +61,11 @@ internal sealed class FakeGroup : IGroupMessenger
     /// <summary>Реакції самого власника за id повідомлення.</summary>
     public Dictionary<long, OwnerReaction> OwnerReactions { get; } = [];
 
+    public Exception? ReactionFailure { get; set; }
+
+    /// <summary>Виконується, коли запит реакцій уже в дорозі, а відповіді ще немає.</summary>
+    public Func<ValueTask> DuringReactionRead { get; set; } = () => ValueTask.CompletedTask;
+
     /// <summary>Кожне звернення по реакції, зокрема й невдале.</summary>
     public IReadOnlyList<ReactionQuery> ReactionQueries => _reactionQueries;
 
@@ -177,7 +182,7 @@ internal sealed class FakeGroup : IGroupMessenger
         return TranscriptFailure is null ? Transcript : throw TranscriptFailure;
     }
 
-    public ValueTask<IReadOnlyDictionary<long, OwnerReaction>> ReadOwnerReactionsAsync(
+    public async ValueTask<IReadOnlyDictionary<long, OwnerReaction>> ReadOwnerReactionsAsync(
         ReactionQuery query, CancellationToken cancellationToken)
     {
         _reactionQueries.Add(query);
@@ -186,9 +191,13 @@ internal sealed class FakeGroup : IGroupMessenger
             throw new DomainException(ErrorCode.TelegramFailed, "no network");
         }
 
-        IReadOnlyDictionary<long, OwnerReaction> found =
-            OwnerReactions.Where(x => query.MessageIds.Contains(x.Key)).ToDictionary();
-        return ValueTask.FromResult(found);
+        if (ReactionFailure is not null)
+        {
+            throw ReactionFailure;
+        }
+
+        await DuringReactionRead();
+        return OwnerReactions.Where(x => query.MessageIds.Contains(x.Key)).ToDictionary();
     }
 
     private GroupMessage AddToAlbum(GroupMessage draft, AttachmentKind kind, long albumId)

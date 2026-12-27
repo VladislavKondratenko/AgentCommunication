@@ -8,6 +8,8 @@ internal sealed class QuestionSchedule : IQuestionSchedule
     private readonly Dictionary<long, GroupRetry> _retries = [];
     private readonly TimeProvider _timeProvider;
 
+    private DateTimeOffset _floodEnd = DateTimeOffset.MinValue;
+
     public QuestionSchedule(TimeProvider timeProvider)
     {
         _timeProvider = timeProvider;
@@ -15,8 +17,9 @@ internal sealed class QuestionSchedule : IQuestionSchedule
 
     public bool IsDue(long groupId)
     {
+        DateTimeOffset now = _timeProvider.GetUtcNow();
         GroupRetry? retry = _retries.GetValueOrDefault(groupId);
-        return retry is null || _timeProvider.GetUtcNow() >= retry.RetryAt;
+        return now >= _floodEnd && (retry is null || now >= retry.RetryAt);
     }
 
     public bool IsFailing(long groupId)
@@ -29,6 +32,11 @@ internal sealed class QuestionSchedule : IQuestionSchedule
         TimeSpan? previousPause = _retries.GetValueOrDefault(groupId)?.Pause;
         TimeSpan pause = RetryPause.ComputeNext(previousPause);
         _retries[groupId] = new() { Pause = pause, RetryAt = _timeProvider.GetUtcNow() + pause };
+    }
+
+    public void SetFloodWait(TimeSpan duration)
+    {
+        _floodEnd = _timeProvider.GetUtcNow() + duration;
     }
 
     public void ResetFailures(long groupId)
