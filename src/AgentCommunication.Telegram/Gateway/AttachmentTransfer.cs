@@ -8,16 +8,19 @@ internal sealed class AttachmentTransfer
 {
     private readonly Client _client;
     private readonly LibraryCallRunner _calls;
+    private readonly SupergroupFinder _groups;
 
-    public AttachmentTransfer(Client client, LibraryCallRunner calls)
+    public AttachmentTransfer(Client client, LibraryCallRunner calls, SupergroupFinder groups)
     {
         _client = client;
         _calls = calls;
+        _groups = groups;
     }
 
     public async ValueTask<AttachmentContent> DownloadAsync(
-        Channel group, AttachmentQuery query, CancellationToken cancellationToken)
+        AttachmentQuery query, CancellationToken cancellationToken)
     {
+        Channel group = await _groups.FindAsync(query.GroupId, cancellationToken);
         // Посилання на файл старіють, тож повідомлення щоразу перечитується.
         InputMessageID messageId = new() { id = (int)query.MessageId };
         Messages_MessagesBase answer = await _calls.RunAsync(

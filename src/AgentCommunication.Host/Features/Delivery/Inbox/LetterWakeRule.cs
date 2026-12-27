@@ -21,6 +21,7 @@ internal static class LetterWakeRule
             InboxMessageKind.OverlappingClaim => true,
             InboxMessageKind.ReplyToClaim => true,
             InboxMessageKind.ReplyToMessage => true,
+            InboxMessageKind.OwnerReaction => true,
             InboxMessageKind.Task => isFromOwner || isAddressed,
             InboxMessageKind.PersonMessage => isFromOwner,
             _ => false,

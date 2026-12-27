@@ -41,8 +41,8 @@ public sealed class StateStoreTests : IDisposable
         Assert.Equal(brokenContent, content);
     }
 
-    [Fact(DisplayName = "Стан, записаний до появи підтверджень, читається як звичайні повідомлення")]
-    public async Task Get_WhenAgreementFieldIsAbsent()
+    [Fact(DisplayName = "Стан, записаний до появи підтверджень і запитань, читається як звичайні повідомлення")]
+    public async Task Get_WhenNewFieldsAreAbsent()
     {
         const string content = """
             {"Messages":[{"Chat":{"SessionId":"chat","GroupId":1},"MessageId":7,"Kind":"Reply",
@@ -55,6 +55,8 @@ public sealed class StateStoreTests : IDisposable
 
         SentMessage message = Assert.Single(restored.Messages);
         Assert.False(message.IsAgreement);
+        Assert.False(message.IsQuestion);
+        Assert.False(message.IsAnswered);
     }
 
     public void Dispose()

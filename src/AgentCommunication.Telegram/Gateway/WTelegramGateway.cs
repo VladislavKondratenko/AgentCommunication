@@ -18,6 +18,7 @@ internal sealed class WTelegramGateway : ITelegramGateway
     private readonly SupergroupFinder _groups;
     private readonly BasicGroupConversion _conversion;
     private readonly AttachmentTransfer _attachments;
+    private readonly OwnerReactionReader _reactions;
     private readonly VoiceTranscriber _voices;
     private readonly SignalQueue _signals;
 
@@ -34,7 +35,8 @@ internal sealed class WTelegramGateway : ITelegramGateway
         _calls = calls;
         _groups = groups;
         _conversion = new(client, calls);
-        _attachments = new(client, calls);
+        _attachments = new(client, calls, groups);
+        _reactions = new(client, calls, groups);
         _voices = voices;
         _signals = signals;
     }
@@ -109,13 +111,11 @@ internal sealed class WTelegramGateway : ITelegramGateway
     public ValueTask<GroupMessage> SendImageAsync(
         OutgoingMessage message, UploadedImage image, CancellationToken cancellationToken) =>
         SendCoreAsync(message, image.Media, cancellationToken);
-
-    public async ValueTask<AttachmentContent> DownloadAttachmentAsync(
-        AttachmentQuery query, CancellationToken cancellationToken)
-    {
-        Channel group = await _groups.FindAsync(query.GroupId, cancellationToken);
-        return await _attachments.DownloadAsync(group, query, cancellationToken);
-    }
+    public ValueTask<AttachmentContent> DownloadAttachmentAsync(AttachmentQuery query, CancellationToken cancellationToken) =>
+        _attachments.DownloadAsync(query, cancellationToken);
+    public ValueTask<IReadOnlyDictionary<long, OwnerReaction>> ReadOwnerReactionsAsync(
+        ReactionQuery query, CancellationToken cancellationToken) =>
+        _reactions.ReadAsync(query, cancellationToken);
 
     public ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken)
     {

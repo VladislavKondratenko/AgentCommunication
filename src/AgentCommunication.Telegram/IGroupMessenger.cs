@@ -18,4 +18,10 @@ public interface IGroupMessenger
         AttachmentQuery query, CancellationToken cancellationToken);
     /// <summary>Null — Telegram не розшифрував: вичерпано безплатні спроби, запис задовгий або минув час очікування.</summary>
     public ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken);
+    /// <summary>
+    /// Відповіді власника реакцією (X63) за id повідомлення. Реакції інших людей не враховуються ніколи; повідомлень без
+    /// зрозумілої відповіді у словнику немає.
+    /// </summary>
+    public ValueTask<IReadOnlyDictionary<long, OwnerReaction>> ReadOwnerReactionsAsync(
+        ReactionQuery query, CancellationToken cancellationToken);
 }

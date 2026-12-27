@@ -56,6 +56,8 @@ internal static class Texts
     public static string KindOverlap => GetText(nameof(KindOverlap));
     public static string KindPersonMessage => GetText(nameof(KindPersonMessage));
     public static string KindClaimNews => GetText(nameof(KindClaimNews));
+    public static string KindOwnerYes => GetText(nameof(KindOwnerYes));
+    public static string KindOwnerNo => GetText(nameof(KindOwnerNo));
     public static string KindOther => GetText(nameof(KindOther));
     public static string AuthorOwner => GetText(nameof(AuthorOwner));
     public static string AuthorOther => GetText(nameof(AuthorOther));
@@ -68,6 +70,8 @@ internal static class Texts
     public static string TaskChangedAdvice => GetText(nameof(TaskChangedAdvice));
     public static string PersonMessageAdvice => GetText(nameof(PersonMessageAdvice));
     public static string ClaimNewsAdvice => GetText(nameof(ClaimNewsAdvice));
+    public static string OwnerYesAdvice => GetText(nameof(OwnerYesAdvice));
+    public static string OwnerNoAdvice => GetText(nameof(OwnerNoAdvice));
     public static string FinalReplyAdvice => GetText(nameof(FinalReplyAdvice));
     public static string RepliesFinishedAdvice => GetText(nameof(RepliesFinishedAdvice));
     public static string InboxEmpty => GetText(nameof(InboxEmpty));
@@ -90,6 +94,7 @@ internal static class Texts
     public static string CloseWithdrawn => GetText(nameof(CloseWithdrawn));
     public static string ClaimsEmpty => GetText(nameof(ClaimsEmpty));
     public static string ReplyEmpty => GetText(nameof(ReplyEmpty));
+    public static string ReplyKindConflict => GetText(nameof(ReplyKindConflict));
     public static string ReplySent => GetText(nameof(ReplySent));
     public static string ImageOpenAdvice => GetText(nameof(ImageOpenAdvice));
     public static string FileOpenAdvice => GetText(nameof(FileOpenAdvice));

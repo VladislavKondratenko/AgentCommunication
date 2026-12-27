@@ -69,6 +69,9 @@ internal sealed class FakeGateway : ITelegramGateway
         throw new NotSupportedException();
     public ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
+    public ValueTask<IReadOnlyDictionary<long, OwnerReaction>> ReadOwnerReactionsAsync(
+        ReactionQuery query, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
 
     public ValueTask<GroupPosition> ReadPositionAsync(long groupId, CancellationToken cancellationToken)
     {

@@ -16,6 +16,11 @@ internal interface IChatInbox
     public IReadOnlySet<long> FindNewMessageIds(LetterBatch batch);
     public ValueTask AddBatchAsync(LetterBatch batch, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Кладе відповідь власника реакцією (X63). Це не нове повідомлення групи, тож позиція не змінюється; поки попередня
+    /// відповідь на те саме запитання непрочитана, другої не буде.
+    /// </summary>
+    public ValueTask AddReactionAsync(Letter reaction, CancellationToken cancellationToken);
     /// <summary>Прибирає непрочитаний лист про видалене повідомлення.</summary>
     public ValueTask RemoveMessageAsync(GroupEvent deletion, CancellationToken cancellationToken);
 

@@ -81,6 +81,9 @@
   <data name="Claims_HistoryNotRead" xml:space="preserve">
     <value>The group history has not been read yet, so the claims are unknown. Try again in a few seconds.</value>
   </data>
+  <data name="Claims_QuestionHint" xml:space="preserve">
+    <value>👍 yes, 👎 no</value>
+  </data>
   <data name="Claims_ReplyIsClaim" xml:space="preserve">
     <value>This text is a claim. Submit it with the claim command: a reply is not registered as a claim of this chat.</value>
   </data>

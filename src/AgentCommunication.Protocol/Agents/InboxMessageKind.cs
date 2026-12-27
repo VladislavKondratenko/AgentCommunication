@@ -12,4 +12,6 @@ public enum InboxMessageKind
     PersonMessage = 5,
     /// <summary>Чужа заявка чи закриття без перетину; отримує оркестратор, але чат воно не будить.</summary>
     ClaimNews = 6,
+    /// <summary>Власник поставив 👍 чи 👎 на запитання цього чату; повідомлення — саме запитання (X63).</summary>
+    OwnerReaction = 7,
 }

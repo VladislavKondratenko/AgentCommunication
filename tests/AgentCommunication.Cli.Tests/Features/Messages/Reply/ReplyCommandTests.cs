@@ -45,6 +45,24 @@ public sealed class ReplyCommandTests
         Assert.Equal(ExitCodes.Success, result.ExitCode);
     }
 
+    [Fact(DisplayName = "Прапорець --question доходить до запиту як запитання до власника (X63)")]
+    public async Task RunAsync_WhenQuestionIsAsked()
+    {
+        ReplyRequest expected = new()
+        {
+            Session = CliFixture.Session,
+            MessageId = AgentSamples.MessageId,
+            Text = AgentSamples.ReplyText,
+            IsQuestion = true,
+        };
+
+        CommandResult result = await _cli.RunAsync(
+            "reply", $"{AgentSamples.MessageId}", "--question", AgentSamples.ReplyText);
+
+        await _cli.Host.Received().SendReplyAsync(expected, Arg.Any<CancellationToken>());
+        Assert.Equal(ExitCodes.Success, result.ExitCode);
+    }
+
     [Fact(DisplayName = "Відхилений текст, схожий на заявку: видно пояснення фонового процесу, stdout порожній")]
     public async Task RunAsync_WhenHostRejectsText()
     {
@@ -62,11 +80,12 @@ public sealed class ReplyCommandTests
         Assert.Empty(result.Output);
     }
 
-    [Theory(DisplayName = "Порожній текст, текст без лапок чи поганий id — код 2, нічого не надіслано")]
+    [Theory(DisplayName = "Порожній текст, текст без лапок, поганий id чи запитання разом із підтвердженням — код 2, нічого не надіслано")]
     [InlineData("reply", "125")]
     [InlineData("reply", "125", "  ")]
     [InlineData("reply", "125", "два", "слова")]
     [InlineData("reply", "abc", "текст")]
+    [InlineData("reply", "125", "--agreed", "--question", "текст")]
     public async Task RunAsync_WhenArgumentsAreInvalid(params string[] arguments)
     {
         CommandResult result = await _cli.RunAsync(arguments);

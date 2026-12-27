@@ -1,8 +1,10 @@
+using System.Globalization;
 using AgentCommunication.Domain.Errors;
 using AgentCommunication.Domain.Messages;
 using AgentCommunication.Host.Resources;
 using AgentCommunication.Host.Tests.Features.Claims.Mocks;
 using AgentCommunication.Protocol.Agents;
+using AgentCommunication.Telegram;
 using Xunit;
 
 namespace AgentCommunication.Host.Tests.Features.Claims.Reply;
@@ -50,6 +52,25 @@ public sealed class ReplySenderTests : IDisposable
         Assert.Equal(1, _sandbox.Group.SentCount);
     }
 
+    [Theory(DisplayName = "До запитання додано підказку мовою утиліти, а вигляд тексту лишається на своєму місці (X63)")]
+    [InlineData("uk", "👍 — так, 👎 — ні")]
+    [InlineData("en", "👍 yes, 👎 no")]
+    public async Task Send_WhenTextIsQuestion(string cultureName, string expectedHint)
+    {
+        const string expectedStyled = "вхід";
+        CultureInfo previous = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName);
+
+        await SendAsync("Брати **вхід**?", isQuestion: true);
+        CultureInfo.CurrentUICulture = previous;
+
+        OutgoingMessage sent = Assert.Single(_sandbox.Group.Outgoing);
+        MessageSpan span = Assert.Single(sent.Spans);
+        string actualStyled = sent.Text.Substring(span.Offset, span.Length);
+        Assert.Equal($"Брати вхід?\n\n{expectedHint}", sent.Text);
+        Assert.Equal(expectedStyled, actualStyled);
+    }
+
     public void Dispose()
     {
         _sandbox.Dispose();
@@ -57,12 +78,18 @@ public sealed class ReplySenderTests : IDisposable
 
     private ValueTask SendAsync(string text)
     {
+        return SendAsync(text, isQuestion: false);
+    }
+
+    private ValueTask SendAsync(string text, bool isQuestion)
+    {
         GroupMessage target = _sandbox.Group.AddMessage(FakeGroup.ColleagueId, "Питання");
         ReplyRequest request = new()
         {
             Session = HostSandbox.BuildSession(Chat),
             MessageId = target.Id,
             Text = text,
+            IsQuestion = isQuestion,
         };
         return _sandbox.Agents.SendReplyAsync(request, _token);
     }

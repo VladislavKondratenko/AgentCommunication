@@ -17,6 +17,7 @@ internal sealed class FakeGroup : IGroupMessenger
     private readonly List<OutgoingMessage> _outgoing = [];
     private readonly List<OutgoingImage> _uploadedImages = [];
     private readonly List<long> _transcribedIds = [];
+    private readonly List<ReactionQuery> _reactionQueries = [];
 
     private long _lastId;
 
@@ -54,6 +55,12 @@ internal sealed class FakeGroup : IGroupMessenger
 
     /// <summary>Голосові, на які витрачено спробу розшифрування.</summary>
     public IReadOnlyList<long> TranscribedIds => _transcribedIds;
+
+    /// <summary>Реакції самого власника за id повідомлення.</summary>
+    public Dictionary<long, OwnerReaction> OwnerReactions { get; } = [];
+
+    /// <summary>Кожне звернення по реакції, зокрема й невдале.</summary>
+    public IReadOnlyList<ReactionQuery> ReactionQueries => _reactionQueries;
 
     /// <summary>Виконується, коли повідомлення вже в групі, а відправник ще не отримав відповіді.</summary>
     public Action<GroupMessage> AfterPublished { get; set; } = _ => { };
@@ -160,6 +167,20 @@ internal sealed class FakeGroup : IGroupMessenger
         _transcribedIds.Add(query.MessageId);
         await TranscriptGate.WaitAsync(cancellationToken);
         return TranscriptFailure is null ? Transcript : throw TranscriptFailure;
+    }
+
+    public ValueTask<IReadOnlyDictionary<long, OwnerReaction>> ReadOwnerReactionsAsync(
+        ReactionQuery query, CancellationToken cancellationToken)
+    {
+        _reactionQueries.Add(query);
+        if (query.GroupId == FailingGroupId)
+        {
+            throw new DomainException(ErrorCode.TelegramFailed, "no network");
+        }
+
+        IReadOnlyDictionary<long, OwnerReaction> found =
+            OwnerReactions.Where(x => query.MessageIds.Contains(x.Key)).ToDictionary();
+        return ValueTask.FromResult(found);
     }
 
     private GroupMessage AddToAlbum(GroupMessage draft, AttachmentKind kind, long albumId)

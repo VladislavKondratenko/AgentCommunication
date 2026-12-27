@@ -1,6 +1,7 @@
 using AgentCommunication.Domain.Messages;
 using AgentCommunication.Host.Features.Claims;
 using AgentCommunication.Host.Features.Delivery.Inbox;
+using AgentCommunication.Host.Features.Delivery.Questions;
 using AgentCommunication.Host.Features.Delivery.Wake;
 using AgentCommunication.Host.Tests.Features.Claims.Mocks;
 using AgentCommunication.Protocol.Agents;
@@ -71,6 +72,20 @@ internal static class SandboxChatExtensions
     {
         ReplyRequest request = BuildReply(sessionId, messageId) with { IsAgreement = true };
         return SendAndPublishAsync(sandbox, request);
+    }
+
+    /// <summary>Чат питає власника; повертає запитання з групи.</summary>
+    public static ValueTask<GroupMessage> SendQuestionAsync(
+        this HostSandbox sandbox, string sessionId, long messageId)
+    {
+        ReplyRequest request = BuildReply(sessionId, messageId) with { IsQuestion = true };
+        return SendAndPublishAsync(sandbox, request);
+    }
+
+    /// <summary>Один прохід фонового циклу по відкритих запитаннях.</summary>
+    public static ValueTask CheckQuestionsAsync(this HostSandbox sandbox, CancellationToken cancellationToken)
+    {
+        return sandbox.GetService<IQuestionPoller>().CheckQuestionsAsync(cancellationToken);
     }
 
     public static ValueTask SendSignalsAsync(this HostSandbox sandbox, CancellationToken cancellationToken)

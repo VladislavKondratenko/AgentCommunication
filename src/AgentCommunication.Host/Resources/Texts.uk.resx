@@ -81,6 +81,9 @@
   <data name="Claims_HistoryNotRead" xml:space="preserve">
     <value>Історію групи ще не прочитано, тож заявки невідомі. Спробуйте за кілька секунд.</value>
   </data>
+  <data name="Claims_QuestionHint" xml:space="preserve">
+    <value>👍 — так, 👎 — ні</value>
+  </data>
   <data name="Claims_ReplyIsClaim" xml:space="preserve">
     <value>Цей текст — заявка. Подайте її командою claim: відповідь не запишеться як заявка цього чату.</value>
   </data>

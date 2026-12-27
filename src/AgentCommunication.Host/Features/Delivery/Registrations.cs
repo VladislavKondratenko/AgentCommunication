@@ -2,6 +2,7 @@ using AgentCommunication.Host.Features.Claims.Storage;
 using AgentCommunication.Host.Features.Delivery.Agents;
 using AgentCommunication.Host.Features.Delivery.Handover;
 using AgentCommunication.Host.Features.Delivery.Inbox;
+using AgentCommunication.Host.Features.Delivery.Questions;
 using AgentCommunication.Host.Features.Delivery.Routing;
 using AgentCommunication.Host.Features.Delivery.Sync;
 using AgentCommunication.Host.Features.Delivery.Wake;
@@ -37,6 +38,7 @@ internal static class Registrations
         services.AddSingleton<ISignalSchedule, SignalSchedule>();
         services.AddSingleton<IChatWaker, ChatWaker>();
         services.AddAgents();
+        services.AddQuestions();
         services.AddHostedService<DeliveryWorker>();
         services.AddHostedService<WakeWorker>();
 
@@ -49,6 +51,15 @@ internal static class Registrations
         services.AddSingleton<IGroupRoster, GroupRoster>();
         services.AddSingleton<IChangedAttachmentCleaner, ChangedAttachmentCleaner>();
         services.AddSingleton<IGroupSynchronizer, GroupSynchronizer>();
+    }
+
+    private static void AddQuestions(this IServiceCollection services)
+    {
+        services.AddSingleton<IOpenQuestionFinder, OpenQuestionFinder>();
+        services.AddSingleton<IReactionReceiver, ReactionReceiver>();
+        services.AddSingleton<IQuestionSchedule, QuestionSchedule>();
+        services.AddSingleton<IQuestionPoller, QuestionPoller>();
+        services.AddHostedService<QuestionWorker>();
     }
 
     private static void AddAgents(this IServiceCollection services)

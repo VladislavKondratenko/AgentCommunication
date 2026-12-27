@@ -18,6 +18,7 @@ internal static class Texts
     public static string Claims_HistoryNotRead => GetText(nameof(Claims_HistoryNotRead));
     public static string Claims_NotConnected => GetText(nameof(Claims_NotConnected));
     public static string Claims_OwnedByOtherUser => GetText(nameof(Claims_OwnedByOtherUser));
+    public static string Claims_QuestionHint => GetText(nameof(Claims_QuestionHint));
     public static string Claims_ReplyIsClaim => GetText(nameof(Claims_ReplyIsClaim));
     public static string Claims_ReplyIsClosing => GetText(nameof(Claims_ReplyIsClosing));
     public static string Claims_StateBroken => GetText(nameof(Claims_StateBroken));

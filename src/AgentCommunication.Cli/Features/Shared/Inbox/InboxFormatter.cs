@@ -106,6 +106,8 @@ internal sealed class InboxFormatter : IInboxFormatter
             { Kind: InboxMessageKind.OverlappingClaim } => Texts.KindOverlap,
             { Kind: InboxMessageKind.PersonMessage } => Texts.KindPersonMessage,
             { Kind: InboxMessageKind.ClaimNews } => Texts.KindClaimNews,
+            { Reaction: OwnerReaction.Yes } => Texts.KindOwnerYes,
+            { Reaction: OwnerReaction.No } => Texts.KindOwnerNo,
             _ => Texts.KindOther,
         };
         string author = inbox.IsFromOwner ? Texts.AuthorOwner : Texts.AuthorOther;
@@ -133,6 +135,8 @@ internal sealed class InboxFormatter : IInboxFormatter
             { Kind: InboxMessageKind.Task } => [Texts.OtherTaskAdvice],
             { Kind: InboxMessageKind.PersonMessage } => [Texts.PersonMessageAdvice],
             { Kind: InboxMessageKind.ClaimNews } => [Texts.ClaimNewsAdvice],
+            { Reaction: OwnerReaction.Yes } => [Texts.OwnerYesAdvice],
+            { Reaction: OwnerReaction.No } => [Texts.OwnerNoAdvice],
             _ => [],
         };
         IReadOnlyList<string> limitAdvice = inbox.OwnReplyCount switch

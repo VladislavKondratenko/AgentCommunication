@@ -7,7 +7,8 @@ namespace AgentCommunication.Host.Features.Claims.Sending;
 internal sealed class SentMessageLog : ISentMessageLog
 {
     private readonly IStateStore<SentMessagesState> _store;
-    private readonly ConcurrentDictionary<SentMessage, bool> _unsaved = new();
+    // За id, а не за записом: змінений запис замінює попередній, а не стає поруч із ним.
+    private readonly ConcurrentDictionary<(long GroupId, long MessageId), SentMessage> _unsaved = new();
 
     public SentMessageLog(IStateStore<SentMessagesState> store)
     {
@@ -22,7 +23,7 @@ internal sealed class SentMessageLog : ISentMessageLog
     public SentMessage? FindMessage(long groupId, long messageId)
     {
         // Незбережене читається першим: щойно записане зникає звідти лише після появи у стані.
-        SentMessage? unsaved = FindMessage(_unsaved.Keys, groupId, messageId);
+        SentMessage? unsaved = FindMessage(_unsaved.Values, groupId, messageId);
         IReadOnlyList<SentMessage> saved = _store.GetState().Messages;
         return unsaved ?? FindMessage(saved, groupId, messageId);
     }
@@ -47,20 +48,52 @@ internal sealed class SentMessageLog : ISentMessageLog
         return FindReplies(chat).Where(x => x.IsAgreement).Select(x => x.MessageId).ToHashSet();
     }
 
+    public IReadOnlyList<SentMessage> FindOpenQuestions(DateTimeOffset since)
+    {
+        return
+        [
+            .. GetMessages()
+                .Where(x => x.IsQuestion && x.IsAnswered is false && x.SentAt >= since)
+                .OrderBy(x => x.Chat.GroupId)
+                .ThenBy(x => x.MessageId),
+        ];
+    }
+
     public async ValueTask AddAsync(SentMessage message, CancellationToken cancellationToken)
     {
-        _unsaved[message] = true;
-        IReadOnlyList<SentMessage> saved = [.. _unsaved.Keys.OrderBy(x => x.MessageId)];
+        _unsaved[GetKey(message)] = message;
+        IReadOnlyList<SentMessage> saved = [];
         // Старіших за вікно історії повідомлень утиліта вже не бачить, тож і зв'язок не потрібен.
         DateTimeOffset oldest = message.SentAt - HistoryWindow.Length;
         await _store.UpdateAsync(
-            state => state with { Messages = [.. state.Messages.Except(saved).Where(x => x.SentAt >= oldest), .. saved] },
+            state =>
+            {
+                // Саме тут, а не раніше: інакше старий запис, що чекав своєї черги, стер би новіший із тим самим id.
+                saved = [.. _unsaved.Values.OrderBy(x => x.MessageId)];
+                HashSet<(long GroupId, long MessageId)> savedKeys = [.. saved.Select(GetKey)];
+                IEnumerable<SentMessage> kept =
+                    state.Messages.Where(x => savedKeys.Contains(GetKey(x)) is false && x.SentAt >= oldest);
+                return state with { Messages = [.. kept, .. saved] };
+            },
             cancellationToken);
 
         foreach (SentMessage savedMessage in saved)
         {
-            _unsaved.TryRemove(savedMessage, out _);
+            // Лише той самий запис: новіший міг з'явитися під час збереження.
+            KeyValuePair<(long GroupId, long MessageId), SentMessage> written = new(GetKey(savedMessage), savedMessage);
+            _unsaved.TryRemove(written);
         }
+    }
+
+    public ValueTask SetAnsweredAsync(SentMessage question, CancellationToken cancellationToken)
+    {
+        SentMessage answered = question with { IsAnswered = true };
+        return AddAsync(answered, cancellationToken);
+    }
+
+    private static (long GroupId, long MessageId) GetKey(SentMessage message)
+    {
+        return (message.Chat.GroupId, message.MessageId);
     }
 
     private IEnumerable<SentMessage> FindReplies(AgentChat chat)
@@ -70,15 +103,18 @@ internal sealed class SentMessageLog : ISentMessageLog
 
     private IReadOnlyList<SentMessage> FindMessages(long groupId, SentMessageKind kind)
     {
-        IReadOnlyList<SentMessage> unsaved = [.. _unsaved.Keys];
-        IReadOnlyList<SentMessage> saved = _store.GetState().Messages;
         return
         [
-            .. unsaved
-                .Union(saved)
-                .Where(x => x.Chat.GroupId == groupId && x.Kind == kind)
-                .OrderBy(x => x.MessageId),
+            .. GetMessages().Where(x => x.Chat.GroupId == groupId && x.Kind == kind).OrderBy(x => x.MessageId),
         ];
+    }
+
+    // Незбережене — першим, з тієї самої причини, що й у FindMessage; воно ж і новіше за збережене з тим самим id.
+    private IEnumerable<SentMessage> GetMessages()
+    {
+        IReadOnlyList<SentMessage> unsaved = [.. _unsaved.Values];
+        IReadOnlyList<SentMessage> saved = _store.GetState().Messages;
+        return unsaved.UnionBy(saved, GetKey);
     }
 
     private static SentMessage? FindMessage(IEnumerable<SentMessage> messages, long groupId, long messageId)

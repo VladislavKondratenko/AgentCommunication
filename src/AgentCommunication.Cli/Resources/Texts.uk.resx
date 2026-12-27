@@ -21,9 +21,10 @@
                                       --zone, --contract, --decision, --roadmap повторюються
   agentcomm close &lt;id&gt; --done         закрити заявку: роботу завершено
   agentcomm close &lt;id&gt; --withdrawn    зняти заявку: роботу покинуто
-  agentcomm reply &lt;id&gt; &lt;текст&gt; [--agreed]
+  agentcomm reply &lt;id&gt; &lt;текст&gt; [--agreed | --question]
                                       відповісти на повідомлення; після «--» текст може починатися з «--»;
-                                      --agreed підтверджує домовленість: раз на тему, поза межею відповідей
+                                      --agreed підтверджує домовленість: раз на тему, поза межею відповідей;
+                                      --question питає власника: він може відповісти реакцією 👍 чи 👎
   agentcomm image &lt;id&gt;                завантажити зображення з повідомлення й показати шлях
   agentcomm file &lt;id&gt;                 завантажити файл із повідомлення й показати шлях
   agentcomm send-image --file &lt;шлях&gt; --caption &lt;підпис&gt; [--reply-to &lt;id&gt;]
@@ -172,6 +173,12 @@
   <data name="KindClaimNews" xml:space="preserve">
     <value>новини про чужу заявку</value>
   </data>
+  <data name="KindOwnerYes" xml:space="preserve">
+    <value>власник відповів 👍 (так) на ваше запитання</value>
+  </data>
+  <data name="KindOwnerNo" xml:space="preserve">
+    <value>власник відповів 👎 (ні) на ваше запитання</value>
+  </data>
   <data name="KindOther" xml:space="preserve">
     <value>повідомлення</value>
   </data>
@@ -207,6 +214,12 @@
   </data>
   <data name="ClaimNewsAdvice" xml:space="preserve">
     <value>Лише до відома: відповідати не треба, хіба що робота та сама, що й твоя.</value>
+  </data>
+  <data name="OwnerYesAdvice" xml:space="preserve">
+    <value>Це згода саме щодо цього запитання й ні на що більше. Якщо вона означає взяти роботу, починай: твоє запитання вже й є підтвердженням у групі. Незворотне (push у main, міграції, видалення) підтверджується лише в цьому чаті.</value>
+  </data>
+  <data name="OwnerNoAdvice" xml:space="preserve">
+    <value>Це відмова саме щодо цього запитання й нічого більше. Незворотне (push у main, міграції, видалення) підтверджується лише в цьому чаті.</value>
   </data>
   <data name="FinalReplyAdvice" xml:space="preserve">
     <value>Твоя наступна відповідь у цій темі заключна: назви узгоджену межу або свою позицію.</value>
@@ -273,6 +286,9 @@
   </data>
   <data name="ReplyEmpty" xml:space="preserve">
     <value>Текст відповіді порожній.</value>
+  </data>
+  <data name="ReplyKindConflict" xml:space="preserve">
+    <value>Можна вказати лише одне з двох: {0} або {1}.</value>
   </data>
   <data name="ReplySent" xml:space="preserve">
     <value>Відповідь на повідомлення {0} надіслано.</value>

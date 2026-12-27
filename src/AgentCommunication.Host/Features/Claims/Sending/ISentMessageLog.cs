@@ -12,6 +12,10 @@ internal interface ISentMessageLog
     public IReadOnlySet<long> FindReplyIds(AgentChat chat);
     public IReadOnlySet<long> FindAgreementIds(AgentChat chat);
 
+    /// <summary>Запитання всіх груп, надіслані не раніше вказаного часу, на які власник ще не відповів реакцією (X63).</summary>
+    public IReadOnlyList<SentMessage> FindOpenQuestions(DateTimeOffset since);
     /// <summary>Збій запису на диск — виняток, але зв'язок уже діє в пам'яті й збережеться з наступним записом.</summary>
     public ValueTask AddAsync(SentMessage message, CancellationToken cancellationToken);
+    /// <summary>Більше не чекати реакції на це запитання; збій запису — як у <see cref="AddAsync"/>.</summary>
+    public ValueTask SetAnsweredAsync(SentMessage question, CancellationToken cancellationToken);
 }
