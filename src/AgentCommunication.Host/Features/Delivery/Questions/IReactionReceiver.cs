@@ -4,7 +4,8 @@ namespace AgentCommunication.Host.Features.Delivery.Questions;
 internal interface IReactionReceiver
 {
     /// <summary>
-    /// Один запит до Telegram на всі запитання групи. Перша побачена реакція остаточна: далі це запитання закрите.
+    /// Один запит до Telegram на всі запитання групи. Перша побачена реакція остаточна: далі це запитання закрите. Без
+    /// реакції закривається лише запитання, чий строк минув.
     /// </summary>
     public ValueTask LoadReactionsAsync(
         long groupId, IReadOnlyList<OpenQuestion> questions, CancellationToken cancellationToken);

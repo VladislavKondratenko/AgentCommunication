@@ -19,7 +19,8 @@ internal static class GatewayErrors
             _ => ErrorCode.TelegramFailed,
         };
         string text = NoticeTextBuilder.BuildText(exception.Notice) ?? Texts.UnexpectedFailure;
-        return new(code, text);
+        TimeSpan? retryAfter = exception.Failure is GatewayFailure.Flood ? exception.RetryAfter : null;
+        return new(code, text) { RetryAfter = retryAfter };
     }
 
     public static DomainException BuildNotConnected() => new(ErrorCode.NotConnected, Texts.NotConnected);

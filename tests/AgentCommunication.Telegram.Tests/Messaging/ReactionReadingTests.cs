@@ -80,10 +80,36 @@ public sealed class ReactionReadingTests
         await AssertFailedAsync(ErrorCode.NotConnected);
     }
 
+    [Fact(DisplayName = "«Зачекай» від Telegram доходить разом зі строком, інша помилка — без строку")]
+    public async Task Read_WhenFloodWait()
+    {
+        TimeSpan retryAfter = TimeSpan.FromMinutes(20);
+        GatewayException flood = new(GatewayFailure.Flood, NoticeCode.FloodWait) { RetryAfter = retryAfter };
+        GatewayException refusal = new(GatewayFailure.Rejected, NoticeCode.GroupUnavailable);
+        _gateway
+            .ReadOwnerReactionsAsync(Arg.Any<ReactionQuery>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(flood);
+
+        DomainException limited = await ReadFailureAsync();
+        _gateway
+            .ReadOwnerReactionsAsync(Arg.Any<ReactionQuery>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(refusal);
+        DomainException refused = await ReadFailureAsync();
+
+        Assert.Equal(ErrorCode.TelegramFailed, limited.Code);
+        Assert.Equal(retryAfter, limited.RetryAfter);
+        Assert.Null(refused.RetryAfter);
+    }
+
     private async Task AssertFailedAsync(ErrorCode expectedCode)
     {
-        DomainException exception = await Assert.ThrowsAsync<DomainException>(
-            () => _messenger.ReadOwnerReactionsAsync(Query, CancellationToken.None).AsTask());
+        DomainException exception = await ReadFailureAsync();
         Assert.Equal(expectedCode, exception.Code);
+    }
+
+    private Task<DomainException> ReadFailureAsync()
+    {
+        return Assert.ThrowsAsync<DomainException>(
+            () => _messenger.ReadOwnerReactionsAsync(Query, CancellationToken.None).AsTask());
     }
 }

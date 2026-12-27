@@ -28,11 +28,12 @@ internal sealed class DialogLimiter : IDialogLimiter
         }
 
         IReadOnlyList<GroupMessage> history = await _history.GetMessagesAsync(reply.Chat.GroupId, cancellationToken);
-        IReadOnlySet<long> limitedIds = reply.IsAgreement
+        IReadOnlySet<long> replyIds = reply.IsAgreement
             ? _sentMessages.FindAgreementIds(reply.Chat)
             : _sentMessages.FindReplyIds(reply.Chat);
         int limit = reply.IsAgreement ? DialogLimits.MaximumAgreements : DialogLimits.MaximumReplies;
-        if (_counter.CountReplies(history, targetId, limitedIds) >= limit)
+        OwnReplies own = BuildOwnReplies(reply.Chat, replyIds);
+        if (_counter.CountReplies(history, targetId, own) >= limit)
         {
             string message = BuildRefusal(reply);
             throw new DomainException(ErrorCode.DialogFinished, message);
@@ -42,8 +43,19 @@ internal sealed class DialogLimiter : IDialogLimiter
     public int CountReplies(AgentChat chat, long messageId)
     {
         IReadOnlyList<GroupMessage> history = _history.FindLoadedMessages(chat.GroupId) ?? [];
-        IReadOnlySet<long> ownReplyIds = _sentMessages.FindReplyIds(chat);
-        return _counter.CountReplies(history, messageId, ownReplyIds);
+        IReadOnlySet<long> replyIds = _sentMessages.FindReplyIds(chat);
+        OwnReplies own = BuildOwnReplies(chat, replyIds);
+        return _counter.CountReplies(history, messageId, own);
+    }
+
+    // Запитання будь-якого чату групи: письмова відповідь власника теж починає лік знову всім чатам теми.
+    private OwnReplies BuildOwnReplies(AgentChat chat, IReadOnlySet<long> replyIds)
+    {
+        return new()
+        {
+            ReplyIds = replyIds,
+            AnsweredQuestionIds = _sentMessages.FindAnsweredQuestionIds(chat.GroupId),
+        };
     }
 
     private static string BuildRefusal(AgentPost reply)

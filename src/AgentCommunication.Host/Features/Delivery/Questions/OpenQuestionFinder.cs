@@ -36,10 +36,9 @@ internal sealed class OpenQuestionFinder : IOpenQuestionFinder
             return [];
         }
 
-        DateTimeOffset since = _timeProvider.GetUtcNow() - AnswerPeriod;
         return
         [
-            .. _sentMessages.FindOpenQuestions(since)
+            .. _sentMessages.FindOpenQuestions()
                 .GroupBy(x => x.Chat.GroupId)
                 .SelectMany(group => FindInGroup(group, ownerId)),
         ];
@@ -48,16 +47,33 @@ internal sealed class OpenQuestionFinder : IOpenQuestionFinder
     private IEnumerable<OpenQuestion> FindInGroup(IGrouping<long, SentMessage> sources, long ownerId)
     {
         IReadOnlyList<GroupMessage> history = _history.FindLoadedMessages(sources.Key) ?? [];
+        IReadOnlySet<long> repliedIds = FindRepliedIds(history, ownerId);
+        DateTimeOffset since = _timeProvider.GetUtcNow() - AnswerPeriod;
         // Після зміни акаунта «власна» реакція належала б уже іншій людині, ніж та, кого питали.
-        IEnumerable<GroupMessage> ownMessages = history.Where(x => x.AuthorId == ownerId);
+        IEnumerable<GroupMessage> ownMessages = history.Where(x => x.AuthorId == ownerId && repliedIds.Contains(x.Id) is false);
         return sources
             .Join(
                 ownMessages,
                 source => source.MessageId,
                 message => message.Id,
-                (source, message) => new OpenQuestion { Source = source, Message = message })
+                (source, message) => new OpenQuestion
+                {
+                    Source = source,
+                    Message = message,
+                    IsExpired = source.SentAt < since,
+                })
             .OrderByDescending(x => x.Message.Id)
             .Take(MaximumCount)
             .Reverse();
+    }
+
+    // Письмова відповідь приходить чатові звичайним листом і важить більше: 👍 після «ні» не має стати згодою.
+    private static IReadOnlySet<long> FindRepliedIds(IReadOnlyList<GroupMessage> history, long ownerId)
+    {
+        return history
+            .Where(x => x.AuthorId == ownerId && AgentMark.IsMarked(x.Text) is false)
+            .Select(x => x.ReplyToId)
+            .OfType<long>()
+            .ToHashSet();
     }
 }

@@ -12,4 +12,9 @@ internal sealed record class SentMessage
     public bool IsQuestion { get; init; }
     /// <summary>Відповідь власника вже у скриньці: перша остаточна, тож удруге її не шукаємо (X63).</summary>
     public bool IsAnswered { get; init; }
+    /// <summary>
+    /// Строк відповіді минув, і після цього реакції ще раз успішно прочитано (X63). Окремо від <see cref="IsAnswered"/>:
+    /// власник нічого не сказав, тож лік відповідей (X45) триває.
+    /// </summary>
+    public bool IsExpired { get; init; }
 }

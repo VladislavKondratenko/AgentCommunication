@@ -1,3 +1,4 @@
+using AgentCommunication.Domain.Errors;
 using Microsoft.Extensions.Logging;
 
 namespace AgentCommunication.Host.Features.Delivery.Questions;
@@ -65,5 +66,9 @@ internal sealed class QuestionPoller : IQuestionPoller
         }
 
         _schedule.SetFailed(groupId);
+        if (exception is DomainException { RetryAfter: TimeSpan floodWait })
+        {
+            _schedule.SetFloodWait(floodWait);
+        }
     }
 }

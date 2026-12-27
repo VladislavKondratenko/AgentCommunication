@@ -4,7 +4,8 @@ namespace AgentCommunication.Host.Features.Delivery.Questions;
 internal interface IOpenQuestionFinder
 {
     /// <summary>
-    /// Без з'єднання — порожньо. Немає серед них і старших за три доби, видалених із групи та надісланих з іншого акаунта.
+    /// Без з'єднання — порожньо. Немає серед них видалених із групи, надісланих з іншого акаунта й тих, на які
+    /// власник уже відповів словами. Старше за три доби є, доки його реакцій не прочитано востаннє: комп'ютер міг бути вимкнений.
     /// </summary>
     public IReadOnlyList<OpenQuestion> FindQuestions();
 }
