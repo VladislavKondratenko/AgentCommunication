@@ -95,9 +95,9 @@ internal sealed class AttachmentFormatter : IAttachmentFormatter
 
         IReadOnlyList<InboxMessage> album =
         [
-            .. shown.Where(x => x.Message.AuthorId == message.AuthorId && x.Message.Attachment?.AlbumId == albumId),
+            .. shown.Where(x => IsInAlbum(x.GetAlbumMessage(), message.AuthorId, albumId)),
         ];
-        bool isFirstShown = album.All(x => x.Message.Id >= message.Id);
+        bool isFirstShown = album.All(x => x.GetAlbumMessage().Id >= message.Id);
         if (isFirstShown is false)
         {
             return [];
@@ -115,9 +115,12 @@ internal sealed class AttachmentFormatter : IAttachmentFormatter
         ];
     }
 
+    private static bool IsInAlbum(GroupMessage message, long authorId, long albumId) =>
+        message.AuthorId == authorId && message.Attachment?.AlbumId == albumId;
+
     private static IEnumerable<long> FindShownIds(IReadOnlyList<InboxMessage> album, AttachmentKind kind)
     {
-        return album.Where(x => x.Message.Attachment?.Kind == kind).Select(x => x.Message.Id);
+        return album.Select(x => x.GetAlbumMessage()).Where(x => x.Attachment?.Kind == kind).Select(x => x.Id);
     }
 
     private static IReadOnlyList<string> FormatAlbum(string template, long[] ids, long messageId)

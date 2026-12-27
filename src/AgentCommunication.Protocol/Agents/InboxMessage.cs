@@ -22,4 +22,10 @@ public sealed record class InboxMessage
     /// рештою файлів.
     /// </summary>
     public IReadOnlyList<long>? AlbumFileIds { get; init; }
+
+    /// <summary>Чий альбом описують переліки id: самого повідомлення, а якщо його немає — задачі, на яку відповіли.</summary>
+    public GroupMessage GetAlbumMessage()
+    {
+        return Message.Attachment?.AlbumId is null ? AnsweredTask ?? Message : Message;
+    }
 }

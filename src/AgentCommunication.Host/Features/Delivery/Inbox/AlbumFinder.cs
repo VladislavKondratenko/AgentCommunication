@@ -15,7 +15,7 @@ internal sealed class AlbumFinder : IAlbumFinder
 
     public InboxMessage FillAlbumIds(InboxMessage inbox)
     {
-        GroupMessage message = inbox.Message;
+        GroupMessage message = inbox.GetAlbumMessage();
         if (message.Attachment?.AlbumId is not long albumId)
         {
             return inbox;

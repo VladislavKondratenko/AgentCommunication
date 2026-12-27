@@ -57,6 +57,23 @@ public sealed class AlbumTests : IAsyncLifetime
         Assert.Equal([picture.Id], message.AlbumImageIds);
     }
 
+    [Fact(DisplayName = "Згода на чужу задачу з кількома файлами називає їх усі (X58)")]
+    public async Task Read_WhenAnsweredTaskHasFiles()
+    {
+        GroupMessage task = _sandbox.Group.AddAlbumFile(FakeGroup.ColleagueId, TaskText, AlbumId);
+        GroupMessage second = _sandbox.Group.AddAlbumFile(FakeGroup.ColleagueId, string.Empty, AlbumId);
+        GroupMessage reply = _sandbox.Group.AddReply(FakeGroup.OwnerId, "додай", task.Id);
+        await _sandbox.PublishAsync(task, _token);
+        await _sandbox.PublishAsync(second, _token);
+        await _sandbox.PublishAsync(reply, _token);
+
+        IReadOnlyList<InboxMessage> received = await _sandbox.ReadAsync(Chat, _token);
+
+        InboxMessage message = Assert.Single(received);
+        Assert.Equal(task, message.AnsweredTask);
+        Assert.Equal([task.Id, second.Id], message.AlbumFileIds);
+    }
+
     [Theory(DisplayName = "Чуже зображення чи інший альбом до переліку не потрапляють")]
     [InlineData(FakeGroup.ColleagueId, AlbumId)]
     [InlineData(FakeGroup.OwnerId, AlbumId + 1)]

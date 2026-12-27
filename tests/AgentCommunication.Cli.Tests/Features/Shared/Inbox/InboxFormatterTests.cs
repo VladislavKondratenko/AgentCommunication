@@ -242,6 +242,27 @@ public sealed class InboxFormatterTests
         Assert.Contains($"{ReplyCall}--session {CliFixture.SessionId} {AnswerId} ", result.Output);
     }
 
+    [Fact(DisplayName = "Згода на задачу з файлами: назва — чужий текст, команда й перелік — з id самої задачі (X58, X59)")]
+    public async Task FormatMessages_WhenAnsweredTaskHasFiles()
+    {
+        const long albumId = 900;
+        const long secondId = AgentSamples.MessageId + 1;
+        MessageAttachment file = new() { Kind = AttachmentKind.File, FileName = ".env", AlbumId = albumId };
+        InboxMessage inbox = BuildTaskAnswer(null) with
+        {
+            AnsweredTask = AgentSamples.BuildAttachment(file, AnsweredText).Message,
+            AlbumFileIds = [AgentSamples.MessageId, secondId],
+        };
+        _cli.SetNewMessages(inbox);
+
+        CommandResult result = await _cli.RunAsync("inbox");
+
+        string fileCommand = $"{CliFixture.ProgramCall} file --session {CliFixture.SessionId} {AgentSamples.MessageId}\n";
+        Assert.Contains("\n> Назва файла: .env\n", result.Output);
+        Assert.Contains(fileCommand, result.Output);
+        Assert.Contains($": {AgentSamples.MessageId}, {secondId}\n", result.Output);
+    }
+
     [Theory(DisplayName = "Задачу змінено після відповіді власника: агент має перепитати; змінену раніше — ні (X58)")]
     [InlineData(1, true)]
     [InlineData(0, false)]
