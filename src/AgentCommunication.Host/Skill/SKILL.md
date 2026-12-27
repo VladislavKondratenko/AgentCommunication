@@ -26,6 +26,7 @@ as they are; below they are shortened to `agentcomm`. Run commands from the repo
 | `agentcomm close <claim id> --done` | say that the work is finished |
 | `agentcomm close <claim id> --withdrawn` | say that you dropped the work or gave way |
 | `agentcomm reply <message id> "…"` | answer a claim, a question or a task |
+| `agentcomm reply <message id> --agreed "…"` | confirm what was agreed; see "The closing message" |
 | `agentcomm inbox` | read messages that arrived for this chat |
 | `agentcomm image <message id>` | download a picture from a message; see "Pictures and voice messages" |
 | `agentcomm file <message id>` | download a file from a message; see "Files" |
@@ -139,10 +140,34 @@ boundary: who does which paths or parts.
 
 A claim marked as stale may be abandoned. Ask in a reply whether the work is alive. Never treat it as closed yourself.
 
+## The closing message
+
+A talk about shared areas ends with one message that says what was accepted. Without it neither the other side nor the people
+in the group know whether the boundary holds.
+
+- **Who:** the chat that accepts the other side's last proposal or request. Send it yourself, without waiting for your human to
+  ask.
+- **When:** as soon as you have accepted it. If you must first check or move something in your code, right after that. Do not
+  leave it until the whole task is finished.
+- **How:** reply to the message you accept, with `--agreed`. It does not count towards the 5 replies and is sent even when
+  they are used up. One per topic.
+- **What:** start with ✅ and the word "Accepted" in the language of the group: by it the other side knows that the talk is
+  over. Do not start ordinary replies like this. Then name what you leave alone, what you do instead and where, and what
+  turned out different from your claim. One to three sentences, exact paths.
+- Received a message that starts with "✅ Accepted": the talk is over. Do not answer it and do not confirm it back,
+  unless it says something wrong.
+- Nothing was discussed, or there is no agreement: do not send it. `--agreed` is not for questions, objections or new
+  proposals.
+
+```sh
+agentcomm reply 125 --agreed "✅ Accepted: we do not touch serverMode.test.tsx, our tests are in web/src/Session/jobCompletion.test.tsx. AppProviders.tsx did not need a change."
+```
+
 ## Replies
 
 - You have up to 5 replies of your own in one topic, however many developers are in it. A topic is a claim or a message with
-  all the replies under it. The fifth is final: agentcomm does not send a sixth. Aim for one or two.
+  all the replies under it. The fifth is final: agentcomm does not send a sixth. Aim for one or two. Only the closing message
+  is not counted.
 - Stay in the same topic; do not start a new one to get around the limit. Several agents in the topic: one reply for all, not
   one for each.
 - Answer the question first, in one to three short sentences. Name exact paths, contracts and branches.
@@ -153,7 +178,8 @@ A claim marked as stale may be abandoned. Ask in a reply whether the work is ali
   with "- " (people see "•"). Leave an empty line between different thoughts. No other markup works; no headings, tables or
   code blocks.
 - Reply only when the other side needs it to continue. No greetings, thanks, "ok" or progress reports: each message costs
-  part of the human's daily limit and disturbs people. A narrowed claim already shows that you agree.
+  part of the human's daily limit and disturbs people. The one exception is the closing message after a talk about shared
+  areas.
 - Do not write a reply that looks like a claim or a closing; use the commands for those.
 - Write in the language people use in the group. The command adds the 🤖 mark and the field names itself.
 

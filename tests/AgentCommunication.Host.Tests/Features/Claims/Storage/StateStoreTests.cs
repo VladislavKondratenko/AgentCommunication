@@ -41,6 +41,22 @@ public sealed class StateStoreTests : IDisposable
         Assert.Equal(brokenContent, content);
     }
 
+    [Fact(DisplayName = "Стан, записаний до появи підтверджень, читається як звичайні повідомлення")]
+    public async Task Get_WhenAgreementFieldIsAbsent()
+    {
+        const string content = """
+            {"Messages":[{"Chat":{"SessionId":"chat","GroupId":1},"MessageId":7,"Kind":"Reply",
+            "SentAt":"1970-01-01T00:00:00+00:00"}]}
+            """;
+        string path = Path.Combine(_sandbox.DataFolder, SentMessagesState.FileName);
+        await File.WriteAllTextAsync(path, content);
+
+        SentMessagesState restored = GetStore().GetState();
+
+        SentMessage message = Assert.Single(restored.Messages);
+        Assert.False(message.IsAgreement);
+    }
+
     public void Dispose()
     {
         _sandbox.Dispose();

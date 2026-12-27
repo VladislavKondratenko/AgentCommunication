@@ -39,8 +39,12 @@ internal sealed class SentMessageLog : ISentMessageLog
 
     public IReadOnlySet<long> FindReplyIds(AgentChat chat)
     {
-        IReadOnlyList<SentMessage> replies = FindMessages(chat.GroupId, SentMessageKind.Reply);
-        return replies.Where(x => x.Chat == chat).Select(x => x.MessageId).ToHashSet();
+        return FindReplies(chat).Where(x => x.IsAgreement is false).Select(x => x.MessageId).ToHashSet();
+    }
+
+    public IReadOnlySet<long> FindAgreementIds(AgentChat chat)
+    {
+        return FindReplies(chat).Where(x => x.IsAgreement).Select(x => x.MessageId).ToHashSet();
     }
 
     public async ValueTask AddAsync(SentMessage message, CancellationToken cancellationToken)
@@ -57,6 +61,11 @@ internal sealed class SentMessageLog : ISentMessageLog
         {
             _unsaved.TryRemove(savedMessage, out _);
         }
+    }
+
+    private IEnumerable<SentMessage> FindReplies(AgentChat chat)
+    {
+        return FindMessages(chat.GroupId, SentMessageKind.Reply).Where(x => x.Chat == chat);
     }
 
     private IReadOnlyList<SentMessage> FindMessages(long groupId, SentMessageKind kind)

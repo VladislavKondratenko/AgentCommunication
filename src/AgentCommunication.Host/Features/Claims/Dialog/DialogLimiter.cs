@@ -28,10 +28,13 @@ internal sealed class DialogLimiter : IDialogLimiter
         }
 
         IReadOnlyList<GroupMessage> history = await _history.GetMessagesAsync(reply.Chat.GroupId, cancellationToken);
-        IReadOnlySet<long> ownReplyIds = _sentMessages.FindReplyIds(reply.Chat);
-        if (_counter.CountReplies(history, targetId, ownReplyIds) >= DialogLimits.MaximumReplies)
+        IReadOnlySet<long> limitedIds = reply.IsAgreement
+            ? _sentMessages.FindAgreementIds(reply.Chat)
+            : _sentMessages.FindReplyIds(reply.Chat);
+        int limit = reply.IsAgreement ? DialogLimits.MaximumAgreements : DialogLimits.MaximumReplies;
+        if (_counter.CountReplies(history, targetId, limitedIds) >= limit)
         {
-            string message = Texts.Format(Texts.Claims_DialogFinished, DialogLimits.MaximumReplies);
+            string message = BuildRefusal(reply);
             throw new DomainException(ErrorCode.DialogFinished, message);
         }
     }
@@ -41,5 +44,12 @@ internal sealed class DialogLimiter : IDialogLimiter
         IReadOnlyList<GroupMessage> history = _history.FindLoadedMessages(chat.GroupId) ?? [];
         IReadOnlySet<long> ownReplyIds = _sentMessages.FindReplyIds(chat);
         return _counter.CountReplies(history, messageId, ownReplyIds);
+    }
+
+    private static string BuildRefusal(AgentPost reply)
+    {
+        return reply.IsAgreement
+            ? Texts.Claims_AgreementAlreadySent
+            : Texts.Format(Texts.Claims_DialogFinished, DialogLimits.MaximumReplies);
     }
 }
