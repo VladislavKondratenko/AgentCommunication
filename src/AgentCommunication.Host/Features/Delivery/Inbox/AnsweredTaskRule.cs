@@ -48,6 +48,25 @@ internal static class AnsweredTaskRule
         return merged.SequenceEqual(state.Letters) ? state : state with { Letters = merged };
     }
 
+    /// <summary>
+    /// Чат, якому вже дісталася інша відповідь власника на ту саму задачу: дві відповіді різним чатам означали б, що роботу
+    /// зроблять двічі.
+    /// </summary>
+    public static string? FindHolderId(DeliveryState state, Letter letter)
+    {
+        if (letter.Content.AnsweredTask is not GroupMessage task)
+        {
+            return null;
+        }
+
+        return state.Letters
+            .Where(x => x.GroupId == letter.GroupId && x.Content.AnsweredTask?.Id == task.Id)
+            .Where(x => x.SessionId is not null)
+            .OrderBy(x => x.Content.Message.Id)
+            .Select(x => x.SessionId)
+            .FirstOrDefault();
+    }
+
     // Власник міг погодитися на попередню редакцію: за часом зміни агент побачить, що треба перепитати.
     private static Letter ReplaceTask(Letter letter, MessageBatch batch)
     {

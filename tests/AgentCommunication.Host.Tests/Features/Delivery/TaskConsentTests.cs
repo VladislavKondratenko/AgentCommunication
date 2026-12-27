@@ -105,6 +105,26 @@ public sealed class TaskConsentTests : IAsyncLifetime
         Assert.Equal(task, message.AnsweredTask);
     }
 
+    [Fact(DisplayName = "Дві відповіді на ту саму задачу отримує один чат, хоч вільний і інший")]
+    public async Task Consent_WhenItIsRepeated()
+    {
+        const string otherChat = "other";
+        await _sandbox.OpenChannelAsync(otherChat, _token);
+        await _sandbox.OpenChannelAsync(Chat, _token);
+        GroupMessage task = await PublishTaskAsync(MessageAddressee.None);
+
+        await PublishReplyAsync(FakeGroup.OwnerId, Consent, task);
+        await _sandbox.SendSignalsAsync(_token);
+        await PublishReplyAsync(FakeGroup.OwnerId, "у теку web", task);
+        await _sandbox.SendSignalsAsync(_token);
+        IReadOnlyList<InboxMessage> first = await _sandbox.OpenChatAsync(Chat, _token);
+        IReadOnlyList<InboxMessage> second = await _sandbox.OpenChatAsync(otherChat, _token);
+
+        const int replyCount = 2;
+        Assert.Equal(replyCount, Math.Max(first.Count, second.Count));
+        Assert.Equal(replyCount, first.Count + second.Count);
+    }
+
     [Theory(DisplayName = "Відповідь третьої людини чи агента й відповідь на звичайну розмову згодою не є")]
     [InlineData(FakeGroup.ColleagueId, Consent, TaskText)]
     [InlineData(FakeGroup.OwnerId, "🤖 додаю", TaskText)]

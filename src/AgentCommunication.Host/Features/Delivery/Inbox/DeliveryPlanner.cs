@@ -157,8 +157,10 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
                 .Where(x => LetterWakeRule.ShouldWake(x, x.SessionId))
                 .Select(x => x.SessionId),
         ];
-        ReachableChat? recipient = _reachableChats.FindInGroup(task.GroupId)
-            .FirstOrDefault(x => busyIds.Contains(x.Chat.SessionId) is false);
+        IReadOnlyList<ReachableChat> chats = _reachableChats.FindInGroup(task.GroupId);
+        string? holderId = AnsweredTaskRule.FindHolderId(state, task);
+        ReachableChat? recipient = chats.FirstOrDefault(x => x.Chat.SessionId == holderId)
+            ?? chats.FirstOrDefault(x => busyIds.Contains(x.Chat.SessionId) is false);
         if (recipient is null)
         {
             return state;
