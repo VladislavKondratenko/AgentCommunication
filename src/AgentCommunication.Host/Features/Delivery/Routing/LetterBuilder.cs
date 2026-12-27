@@ -27,10 +27,17 @@ internal sealed class LetterBuilder : ILetterBuilder
             return [];
         }
 
-        SentMessage? target = FindReplyTarget(message);
-        if (_taskParser.Parse(message) is not null)
+        bool isTask = _taskParser.Parse(message) is not null;
+        if (isTask && message.Addressee is MessageAddressee.Other)
         {
-            Letter task = context.BuildLetter(message, InboxMessageKind.Task);
+            return [];
+        }
+
+        SentMessage? target = FindReplyTarget(message);
+        GroupMessage? answeredTask = FindAnsweredTask(message, context);
+        if (isTask || answeredTask is not null)
+        {
+            Letter task = BuildTask(message, answeredTask, context);
             return [task with { SessionId = target?.Chat.SessionId }];
         }
 
@@ -41,6 +48,44 @@ internal sealed class LetterBuilder : ILetterBuilder
 
         IReadOnlyList<Letter> claimLetters = _claimLetterBuilder.BuildLetters(message, context);
         return claimLetters.Count > 0 ? claimLetters : BuildUnaddressed(message, context);
+    }
+
+    private static Letter BuildTask(GroupMessage message, GroupMessage? answeredTask, RoutingContext context)
+    {
+        Letter task = context.BuildLetter(message, InboxMessageKind.Task);
+        return task with { Content = task.Content with { AnsweredTask = answeredTask } };
+    }
+
+    // Відповідь власника на чужу задачу, хоч би кому її адресовано, — це його слово власному агентові (X58).
+    private GroupMessage? FindAnsweredTask(GroupMessage message, RoutingContext context)
+    {
+        if (message.AuthorId != context.OwnerId || AgentMark.IsMarked(message.Text))
+        {
+            return null;
+        }
+
+        GroupMessage? target = context.FindReplyTarget(message);
+        if (target is null || target.AuthorId == context.OwnerId)
+        {
+            return null;
+        }
+
+        return _taskParser.Parse(target) is null ? FindAlbumTask(target, context) : target;
+    }
+
+    // Підпис має лише одне повідомлення альбому, а відповісти людина може на будь-яке (X58).
+    private GroupMessage? FindAlbumTask(GroupMessage item, RoutingContext context)
+    {
+        if (item.Attachment?.AlbumId is not long albumId)
+        {
+            return null;
+        }
+
+        return context.History
+            .Where(x => x.AuthorId == item.AuthorId && x.Attachment?.AlbumId == albumId)
+            .Where(x => _taskParser.Parse(x) is not null)
+            .OrderBy(x => x.Id)
+            .FirstOrDefault();
     }
 
     private IReadOnlyList<Letter> BuildReplies(GroupMessage message, SentMessage target, RoutingContext context)

@@ -27,9 +27,8 @@ internal static class LetterPortion
         int length = 0;
         foreach (IGrouping<long, Letter> message in messages)
         {
-            GroupMessage content = message.First().Content.Message;
-            int transcriptLength = content.Attachment?.Transcript?.Length ?? 0;
-            length += content.Text.Length + transcriptLength + WrapperLength;
+            InboxMessage content = message.First().Content;
+            length += ComputeLength(content);
             if (selectedIds.Count > 0 && length > MaximumLength)
             {
                 break;
@@ -39,6 +38,19 @@ internal static class LetterPortion
         }
 
         return [.. letters.Where(x => selectedIds.Contains(x.Content.Message.Id))];
+    }
+
+    // Задача, на яку відповів власник, іде у виводі другим блоком зі своїм заголовком і порадами (X58).
+    private static int ComputeLength(InboxMessage content)
+    {
+        int length = ComputeLength(content.Message);
+        return content.AnsweredTask is GroupMessage task ? length + ComputeLength(task) : length;
+    }
+
+    private static int ComputeLength(GroupMessage message)
+    {
+        int transcriptLength = message.Attachment?.Transcript?.Length ?? 0;
+        return message.Text.Length + transcriptLength + WrapperLength;
     }
 
     private static LetterPriority GetPriority(InboxMessageKind kind)

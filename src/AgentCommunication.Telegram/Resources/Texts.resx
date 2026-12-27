@@ -42,6 +42,12 @@
   <data name="EventsMissed" xml:space="preserve">
     <value>Some group messages were missed. Read the group history again.</value>
   </data>
+  <data name="FileMissing" xml:space="preserve">
+    <value>There is no file to download in this message, or the message no longer exists. For an image, use agentcomm image.</value>
+  </data>
+  <data name="FileTooLarge" xml:space="preserve">
+    <value>The file is too large: the limit is {0} MB.</value>
+  </data>
   <data name="FloodWait" xml:space="preserve">
     <value>Telegram asks to wait {0} s before the next attempt.</value>
   </data>

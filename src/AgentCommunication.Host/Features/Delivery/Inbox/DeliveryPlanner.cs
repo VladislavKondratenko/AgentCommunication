@@ -48,9 +48,10 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
 
     public DeliveryState PlaceBatch(DeliveryState state, LetterBatch batch)
     {
-        DeliveryState renewed = ReplaceLetters(state, batch);
+        DeliveryState renewed = LetterRenewal.ReplaceLetters(state, batch, _timeProvider.GetUtcNow());
         DeliveryState placed = batch.Source.Kind is MessageBatchKind.Edited ? renewed : PlaceNewLetters(renewed, batch);
-        return _letterFilter.RemoveUnneeded(placed, batch.Source.GroupId);
+        DeliveryState merged = AnsweredTaskRule.MergeLetters(placed, batch.Source);
+        return _letterFilter.RemoveUnneeded(merged, batch.Source.GroupId);
     }
 
     public DeliveryState AssignTasks(DeliveryState state)
@@ -58,7 +59,7 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
         IReadOnlyList<Letter> unassigned =
         [
             .. state.Letters
-                .Where(x => x.Content.Kind is InboxMessageKind.Task && IsRecipientReachable(x) is false)
+                .Where(x => x.Content.Kind is InboxMessageKind.Task && IsReachable(x.GroupId, x.SessionId) is false)
                 .Where(x => state.FindOrchestrator(x.GroupId) is null && LetterWakeRule.ShouldWake(x, null))
                 .OrderBy(x => x.GroupId)
                 .ThenBy(x => x.Content.Message.Id),
@@ -72,7 +73,7 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
         [
             .. state.Letters
                 .Where(x => x.GroupId == chat.GroupId)
-                .Where(x => IsRecipient(state, x, chat) || IsUnclaimedTask(state, x))
+                .Where(x => IsRecipient(state, x, chat) || IsUnclaimedTask(state, x, chat))
                 .OrderBy(x => x.Content.Message.Id),
         ];
     }
@@ -86,37 +87,6 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
                 .Where(x => LetterWakeRule.ShouldWake(x.Letter, x.RecipientId))
                 .Select(x => x.Letter with { SessionId = x.RecipientId }),
         ];
-    }
-
-    private DeliveryState ReplaceLetters(DeliveryState state, LetterBatch batch)
-    {
-        IReadOnlyList<Letter> obsolete = [.. state.Letters.Where(x => LetterFreshness.IsObsolete(x, batch.Source))];
-        if (obsolete.Count == 0)
-        {
-            return state;
-        }
-
-        DateTimeOffset now = _timeProvider.GetUtcNow();
-        IEnumerable<Letter> renewed = batch.Letters
-            .Where(x => LetterFreshness.IsRenewal(x, obsolete))
-            .Select(x => LetterTranscript.RestoreText(x, obsolete))
-            .Select(x => SetRecipient(x, obsolete).MarkAssigned(now));
-        return state with { Letters = [.. state.Letters.Except(obsolete), .. renewed] };
-    }
-
-    // Чат уже міг отримати сигнал про задачу: після редагування вона лишається в нього, а не будить іншого.
-    private static Letter SetRecipient(Letter letter, IReadOnlyList<Letter> obsolete)
-    {
-        if (letter.Content.Kind is not InboxMessageKind.Task)
-        {
-            return letter;
-        }
-
-        Letter? previous = obsolete.FirstOrDefault(
-            x => x.Content.Kind is InboxMessageKind.Task && x.Content.Message.Id == letter.Content.Message.Id);
-        return previous?.SessionId is string sessionId
-            ? letter with { SessionId = sessionId, IsFromQueue = previous.IsFromQueue, AssignedAt = previous.AssignedAt }
-            : letter;
     }
 
     private DeliveryState PlaceNewLetters(DeliveryState state, LetterBatch batch)
@@ -156,8 +126,10 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
                 .Where(x => LetterWakeRule.ShouldWake(x, x.SessionId))
                 .Select(x => x.SessionId),
         ];
-        ReachableChat? recipient = _reachableChats.FindInGroup(task.GroupId)
-            .FirstOrDefault(x => busyIds.Contains(x.Chat.SessionId) is false);
+        IReadOnlyList<ReachableChat> chats = _reachableChats.FindInGroup(task.GroupId);
+        string? holderId = AnsweredTaskRule.FindHolderId(state, task);
+        ReachableChat? recipient = chats.FirstOrDefault(x => x.Chat.SessionId == holderId)
+            ?? chats.FirstOrDefault(x => busyIds.Contains(x.Chat.SessionId) is false);
         if (recipient is null)
         {
             return state;
@@ -178,26 +150,33 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
     }
 
     // Задачі групи з оркестратором чекають на нього, хоч би скільки його не було (X44).
-    private bool IsUnclaimedTask(DeliveryState state, Letter letter)
+    private bool IsUnclaimedTask(DeliveryState state, Letter letter, AgentChat chat)
     {
         if (letter.Content.Kind is not InboxMessageKind.Task || state.FindOrchestrator(letter.GroupId) is not null)
         {
             return false;
         }
 
+        // Поки відповідь власника ще не призначено, її міг би забрати не той чат, що вже має попередню.
+        string? recipientId = letter.SessionId ?? AnsweredTaskRule.FindHolderId(state, letter);
+        if (recipientId == chat.SessionId)
+        {
+            return true;
+        }
+
         DateTimeOffset assignedAt = letter.AssignedAt ?? letter.Content.Message.SentAt;
         TimeSpan holding = _timeProvider.GetUtcNow() - assignedAt;
-        return holding > TaskHoldPeriod || IsRecipientReachable(letter) is false;
+        return holding > TaskHoldPeriod || IsReachable(letter.GroupId, recipientId) is false;
     }
 
-    private bool IsRecipientReachable(Letter letter)
+    private bool IsReachable(long groupId, string? recipientId)
     {
-        if (letter.SessionId is not string sessionId)
+        if (recipientId is not string sessionId)
         {
             return false;
         }
 
-        AgentChat recipient = new() { SessionId = sessionId, GroupId = letter.GroupId };
+        AgentChat recipient = new() { SessionId = sessionId, GroupId = groupId };
         return _reachableChats.IsReachable(recipient);
     }
 }

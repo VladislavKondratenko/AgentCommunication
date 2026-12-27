@@ -32,4 +32,6 @@ internal enum NoticeCode
     TooManyGroups = 26,
     ImageMissing = 27,
     ImageTooLarge = 28,
+    FileMissing = 29,
+    FileTooLarge = 30,
 }

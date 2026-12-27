@@ -31,9 +31,14 @@ internal sealed class AgentHostClient : IAgentHost
         return _client.ExecuteAsync(ProtocolMethod.SendReply, request, cancellationToken);
     }
 
-    public ValueTask<string> DownloadImageAsync(ImageRequest request, CancellationToken cancellationToken)
+    public ValueTask<string> DownloadImageAsync(AttachmentRequest request, CancellationToken cancellationToken)
     {
-        return _client.GetAsync<ImageRequest, string>(ProtocolMethod.DownloadImage, request, cancellationToken);
+        return _client.GetAsync<AttachmentRequest, string>(ProtocolMethod.DownloadImage, request, cancellationToken);
+    }
+
+    public ValueTask<DownloadedFile> DownloadFileAsync(AttachmentRequest request, CancellationToken cancellationToken)
+    {
+        return _client.GetAsync<AttachmentRequest, DownloadedFile>(ProtocolMethod.DownloadFile, request, cancellationToken);
     }
 
     public ValueTask SendImageAsync(SendImageRequest request, CancellationToken cancellationToken)

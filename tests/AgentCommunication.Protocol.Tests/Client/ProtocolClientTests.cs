@@ -55,7 +55,7 @@ public sealed class ProtocolClientTests
     }
 
     [Theory(DisplayName = "Зображення: шлях повертається, надсилання доходить без втрат"), AutoData]
-    public async Task ImageExchange_WhenServerRuns(ImageRequest download, SendImageRequest upload, string expectedPath)
+    public async Task ImageExchange_WhenServerRuns(AttachmentRequest download, SendImageRequest upload, string expectedPath)
     {
         await using TestChannel channel = new();
         channel.AgentHost.DownloadImageAsync(download, Arg.Any<CancellationToken>()).Returns(expectedPath);
@@ -66,6 +66,21 @@ public sealed class ProtocolClientTests
 
         Assert.Equal(expectedPath, path);
         await channel.AgentHost.Received(Once).SendImageAsync(upload, Arg.Any<CancellationToken>());
+    }
+
+    [Theory(DisplayName = "Файл і зображення того самого повідомлення — різні запити"), AutoData]
+    public async Task Downloads_WhenServerRuns(AttachmentRequest request, string imagePath, DownloadedFile expectedFile)
+    {
+        await using TestChannel channel = new();
+        channel.AgentHost.DownloadImageAsync(request, Arg.Any<CancellationToken>()).Returns(imagePath);
+        channel.AgentHost.DownloadFileAsync(request, Arg.Any<CancellationToken>()).Returns(expectedFile);
+        channel.StartServer();
+
+        string image = await channel.AgentClient.DownloadImageAsync(request, channel.Token);
+        DownloadedFile file = await channel.AgentClient.DownloadFileAsync(request, channel.Token);
+
+        Assert.Equal(imagePath, image);
+        Assert.Equal(expectedFile, file);
     }
 
     [Theory(DisplayName = "Активні й власні заявки повертаються без втрат і не плутаються між собою"), AutoData]

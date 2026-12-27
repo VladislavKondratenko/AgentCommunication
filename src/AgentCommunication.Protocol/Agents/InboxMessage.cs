@@ -8,6 +8,8 @@ public sealed record class InboxMessage
     public required InboxMessageKind Kind { get; init; }
     public required GroupMessage Message { get; init; }
     public required bool IsFromOwner { get; init; }
+    /// <summary>Чужа задача, на яку власник відповів цим повідомленням: так він дає згоду або відмовляється (X58).</summary>
+    public GroupMessage? AnsweredTask { get; init; }
     /// <summary>Скільки відповідей цей чат уже надіслав у цій темі (<see cref="DialogLimits"/>); 0 і тоді, коли межі немає.</summary>
     public int OwnReplyCount { get; init; }
     /// <summary>
@@ -15,4 +17,15 @@ public sealed record class InboxMessage
     /// <c>null</c> — інших зображень немає або вони ще невідомі.
     /// </summary>
     public IReadOnlyList<long>? AlbumImageIds { get; init; }
+    /// <summary>
+    /// Те саме для файлів (X59). Окремо від зображень, бо команда інша, а картинка, надіслана файлом, стоїть в одному альбомі з
+    /// рештою файлів.
+    /// </summary>
+    public IReadOnlyList<long>? AlbumFileIds { get; init; }
+
+    /// <summary>Чий альбом описують переліки id: самого повідомлення, а якщо його немає — задачі, на яку відповіли.</summary>
+    public GroupMessage GetAlbumMessage()
+    {
+        return Message.Attachment?.AlbumId is null ? AnsweredTask ?? Message : Message;
+    }
 }

@@ -177,7 +177,7 @@ public sealed class ImageSenderTests : IAsyncLifetime
         string path = WritePng();
         await using (FileStream stream = new(path, FileMode.Open))
         {
-            stream.SetLength(ImageLimits.MaximumBytes + excess);
+            stream.SetLength(AttachmentLimits.MaximumBytes + excess);
         }
 
         Exception? exception = await Record.ExceptionAsync(() => SendAsync(path, Caption).AsTask());

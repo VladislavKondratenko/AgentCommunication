@@ -70,6 +70,20 @@ public sealed class LetterPortionTests
         Assert.Same(first, Assert.Single(portion));
     }
 
+    [Fact(DisplayName = "Чужа задача, на яку відповів власник, рахується в розмір порції разом із відповіддю")]
+    public void SelectNext_WhenLetterHasAnsweredTask()
+    {
+        Letter task = BuildLetter(1, InboxMessageKind.Task);
+        Letter answer = BuildLetter(2, InboxMessageKind.Task, 0);
+        InboxMessage content = answer.Content with { AnsweredTask = task.Content.Message };
+        Letter first = answer with { Content = content };
+        Letter second = BuildLetter(3, InboxMessageKind.Task);
+
+        IReadOnlyList<Letter> portion = LetterPortion.SelectNext([first, second]);
+
+        Assert.Same(first, Assert.Single(portion));
+    }
+
     [Fact(DisplayName = "Листи про одне повідомлення йдуть разом і рахуються один раз")]
     public void SelectNext_WhenMessageHasSeveralLetters()
     {

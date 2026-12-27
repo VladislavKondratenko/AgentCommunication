@@ -38,7 +38,7 @@ internal sealed class ImageCommand : ICommand
         ParsedArguments parsed = _parser.Parse(arguments, Schema);
         long messageId = _idParser.Parse(parsed.Positionals[0]);
 
-        ImageRequest request = new() { Session = _sessionProvider.GetSession(parsed), MessageId = messageId };
+        AttachmentRequest request = new() { Session = _sessionProvider.GetSession(parsed), MessageId = messageId };
         string path = await _host.DownloadImageAsync(request, cancellationToken);
 
         return new() { ExitCode = ExitCodes.Success, Output = $"{path}{LineBreak}{Texts.ImageOpenAdvice}" };

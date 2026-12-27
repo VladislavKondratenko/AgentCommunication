@@ -139,7 +139,7 @@
     <value>The file {0} cannot be read: it is in use by another program or access is denied.</value>
   </data>
   <data name="Images_FolderLinked" xml:space="preserve">
-    <value>{0} is a symbolic link. The app does not store images through links: delete the link and try again.</value>
+    <value>{0} is a symbolic link. The app does not store downloaded files through links: delete the link and try again.</value>
   </data>
   <data name="Images_NotImage" xml:space="preserve">
     <value>The content is not a PNG, JPEG or WebP image.</value>

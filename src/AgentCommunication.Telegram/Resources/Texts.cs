@@ -18,6 +18,8 @@ internal static class Texts
     public static string DeliveryUnknown => ReadText(nameof(DeliveryUnknown));
     public static string EmailRequired => ReadText(nameof(EmailRequired));
     public static string EventsMissed => ReadText(nameof(EventsMissed));
+    public static string FileMissing => ReadText(nameof(FileMissing));
+    public static string FileTooLarge => ReadText(nameof(FileTooLarge));
     public static string FloodWait => ReadText(nameof(FloodWait));
     public static string GroupNotAllowed => ReadText(nameof(GroupNotAllowed));
     public static string GroupUnavailable => ReadText(nameof(GroupUnavailable));

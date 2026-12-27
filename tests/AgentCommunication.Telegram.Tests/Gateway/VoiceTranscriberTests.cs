@@ -36,7 +36,7 @@ public sealed class VoiceTranscriberTests
         whitelist.IsAllowed(MediaSamples.GroupId).Returns(true);
         TranscriptInbox inbox = new();
         _calls = new(_time);
-        _listener = new(whitelist, new SignalQueue(), inbox, _calls);
+        _listener = new(whitelist, new SignalQueue(), inbox, _calls, OwnerSamples.BuildOwner);
         _transcriber = new(_calls, inbox, _time);
     }
 

@@ -61,6 +61,8 @@ public sealed class DeliveryStateTests : IDisposable
         Assert.Null(letter.AssignedAt);
         Assert.Null(letter.Content.AlbumImageIds);
         Assert.Empty(state.Orchestrators);
+        Assert.Empty(state.TaskHolders);
+        Assert.False(letter.HasUnreadTask);
     }
 
     public void Dispose()

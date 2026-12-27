@@ -39,7 +39,8 @@ internal sealed class MethodTable : IMethodTable
         AddQuery<SubmitClaimRequest, SubmitClaimResult>(ProtocolMethod.SubmitClaim, host.SubmitClaimAsync);
         AddAction<CloseClaimRequest>(ProtocolMethod.CloseClaim, host.CloseClaimAsync);
         AddAction<ReplyRequest>(ProtocolMethod.SendReply, host.SendReplyAsync);
-        AddQuery<ImageRequest, string>(ProtocolMethod.DownloadImage, host.DownloadImageAsync);
+        AddQuery<AttachmentRequest, string>(ProtocolMethod.DownloadImage, host.DownloadImageAsync);
+        AddQuery<AttachmentRequest, DownloadedFile>(ProtocolMethod.DownloadFile, host.DownloadFileAsync);
         AddAction<SendImageRequest>(ProtocolMethod.SendImage, host.SendImageAsync);
         AddAction<OrchestratorRequest>(ProtocolMethod.SetOrchestrator, host.SetOrchestratorAsync);
         AddQuery<AgentSession, IReadOnlyList<Claim>>(ProtocolMethod.GetActiveClaims, host.GetActiveClaimsAsync);

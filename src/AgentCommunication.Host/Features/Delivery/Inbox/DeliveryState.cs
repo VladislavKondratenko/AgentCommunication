@@ -16,6 +16,8 @@ internal sealed record class DeliveryState : IStoredState
     public IReadOnlyList<ChatPresence> Chats { get; init; } = [];
     /// <summary>Оркестратори груп, щонайбільше один на групу (X44).</summary>
     public IReadOnlyList<AgentChat> Orchestrators { get; init; } = [];
+    /// <summary>Хто прочитав відповіді власника на чужі задачі, щонайбільше один чат на задачу (X58).</summary>
+    public IReadOnlyList<TaskHolder> TaskHolders { get; init; } = [];
     [JsonIgnore]
     public IReadOnlyList<Letter> Letters { get; init; } = [];
 

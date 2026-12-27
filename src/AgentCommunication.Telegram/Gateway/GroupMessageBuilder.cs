@@ -6,13 +6,11 @@ namespace AgentCommunication.Telegram.Gateway;
 /// <summary>Повідомлення бібліотеки → доменне: тут похідні значення, тож це не мапер (A3).</summary>
 internal static class GroupMessageBuilder
 {
-    public static GroupMessage BuildMessage(Message message, IPeerInfo? author)
+    public static GroupMessage BuildMessage(Message message, IPeerInfo? author, User owner)
     {
         // Без автора пише анонімний адміністратор: тоді автором Telegram вважає саму групу.
         Peer authorPeer = message.from_id ?? message.peer_id;
         long authorId = ComputePeerId(authorPeer);
-        bool isEdited = message.flags.HasFlag(Message.Flags.has_edit_date);
-        bool isEditHidden = message.flags.HasFlag(Message.Flags.edit_hide);
 
         return new()
         {
@@ -22,18 +20,26 @@ internal static class GroupMessageBuilder
             AuthorName = BuildName(author) ?? BuildUnknownName(authorId),
             Text = message.message ?? string.Empty,
             SentAt = ConvertTime(message.date),
-            // Реакції теж змінюють дату редагування, але таку зміну Telegram позначає прихованою.
-            EditedAt = isEdited && isEditHidden is false ? ConvertTime(message.edit_date) : null,
+            EditedAt = FindEditTime(message),
             ReplyToId = FindReplyTarget(message),
             Attachment = AttachmentBuilder.BuildAttachment(message),
+            Addressee = AddresseeBuilder.BuildAddressee(message, owner),
         };
     }
 
-    public static GroupMessage BuildMessage(Message message, IPeerResolver peers)
+    public static GroupMessage BuildMessage(Message message, MessageContext context)
     {
         Peer authorPeer = message.from_id ?? message.peer_id;
-        IPeerInfo? author = peers.UserOrChat(authorPeer);
-        return BuildMessage(message, author);
+        IPeerInfo? author = context.Peers.UserOrChat(authorPeer);
+        return BuildMessage(message, author, context.Owner);
+    }
+
+    // Реакції теж змінюють дату редагування, але таку зміну Telegram позначає прихованою.
+    public static DateTimeOffset? FindEditTime(Message message)
+    {
+        bool isEdited = message.flags.HasFlag(Message.Flags.has_edit_date);
+        bool isEditHidden = message.flags.HasFlag(Message.Flags.edit_hide);
+        return isEdited && isEditHidden is false ? ConvertTime(message.edit_date) : null;
     }
 
     // Навмисно не User.phone: номер телефону за межу не виходить (A15).

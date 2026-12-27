@@ -17,7 +17,7 @@ internal sealed class WTelegramGateway : ITelegramGateway
     private readonly LibraryCallRunner _calls;
     private readonly SupergroupFinder _groups;
     private readonly BasicGroupConversion _conversion;
-    private readonly ImageTransfer _images;
+    private readonly AttachmentTransfer _attachments;
     private readonly VoiceTranscriber _voices;
     private readonly SignalQueue _signals;
 
@@ -34,7 +34,7 @@ internal sealed class WTelegramGateway : ITelegramGateway
         _calls = calls;
         _groups = groups;
         _conversion = new(client, calls);
-        _images = new(client, calls);
+        _attachments = new(client, calls);
         _voices = voices;
         _signals = signals;
     }
@@ -99,21 +99,22 @@ internal sealed class WTelegramGateway : ITelegramGateway
 
         Messages_MessagesBase history = await _calls.RunAsync(
             () => _client.Messages_GetHistory(peer, offset_id: beforeId, limit: query.Limit), cancellationToken);
-        return HistoryPageBuilder.BuildPage(history);
+        return HistoryPageBuilder.BuildPage(history, LoadOwner(history));
     }
 
     public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken) =>
         SendCoreAsync(message, media: null, cancellationToken);
     public ValueTask<UploadedImage> UploadImageAsync(OutgoingImage image, CancellationToken cancellationToken) =>
-        _images.UploadAsync(image, cancellationToken);
+        _attachments.UploadAsync(image, cancellationToken);
     public ValueTask<GroupMessage> SendImageAsync(
         OutgoingMessage message, UploadedImage image, CancellationToken cancellationToken) =>
         SendCoreAsync(message, image.Media, cancellationToken);
 
-    public async ValueTask<byte[]> DownloadImageAsync(ImageQuery query, CancellationToken cancellationToken)
+    public async ValueTask<AttachmentContent> DownloadAttachmentAsync(
+        AttachmentQuery query, CancellationToken cancellationToken)
     {
         Channel group = await _groups.FindAsync(query.GroupId, cancellationToken);
-        return await _images.DownloadAsync(group, query, cancellationToken);
+        return await _attachments.DownloadAsync(group, query, cancellationToken);
     }
 
     public ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken)
@@ -141,7 +142,7 @@ internal sealed class WTelegramGateway : ITelegramGateway
         Channel group = await _groups.FindAsync(position.GroupId, cancellationToken);
         Updates_ChannelDifferenceBase difference = await _calls.RunAsync(
             () => _client.Updates_GetChannelDifference(group, null, position.Value, ChangesLimit), cancellationToken);
-        return GroupChangesBuilder.BuildChanges(difference);
+        return GroupChangesBuilder.BuildChanges(difference, LoadOwner(difference));
     }
 
     public async ValueTask DisposeAsync()
@@ -165,6 +166,23 @@ internal sealed class WTelegramGateway : ITelegramGateway
         return new() { UserId = user.id, Name = name };
     }
 
+    private User GetOwner() =>
+        _client.User ?? throw new GatewayException(GatewayFailure.Unavailable, NoticeCode.NoConnection);
+
+    // Якщо власник писав у групу, відповідь несе його чинні імена: окремий запит не потрібен.
+    private User LoadOwner(IPeerResolver answer)
+    {
+        User owner = GetOwner();
+        OwnerUsernames.AcceptPeers(owner, answer);
+        return owner;
+    }
+
+    private GroupMessage BuildSent(Message sent)
+    {
+        User owner = GetOwner();
+        return GroupMessageBuilder.BuildMessage(sent, owner, owner);
+    }
+
     private async ValueTask<GroupMessage> SendCoreAsync(
         OutgoingMessage message, InputMedia? media, CancellationToken cancellationToken)
     {
@@ -186,6 +204,6 @@ internal sealed class WTelegramGateway : ITelegramGateway
         // Бібліотека повертає null, коли не впізнала повідомлення у відповіді: чи воно в групі, невідомо.
         return sent is null
             ? throw new GatewayException(GatewayFailure.Unavailable, NoticeCode.NoConnection)
-            : GroupMessageBuilder.BuildMessage(sent, _client.User);
+            : BuildSent(sent);
     }
 }

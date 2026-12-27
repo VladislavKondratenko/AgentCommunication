@@ -28,4 +28,5 @@ internal enum ProtocolMethod
     SetOrchestrator = 23,
     DownloadImage = 24,
     SendImage = 25,
+    DownloadFile = 26,
 }

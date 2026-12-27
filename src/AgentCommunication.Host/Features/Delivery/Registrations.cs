@@ -47,7 +47,7 @@ internal static class Registrations
     {
         services.AddSingleton<ISyncSchedule, SyncSchedule>();
         services.AddSingleton<IGroupRoster, GroupRoster>();
-        services.AddSingleton<IChangedImageCleaner, ChangedImageCleaner>();
+        services.AddSingleton<IChangedAttachmentCleaner, ChangedAttachmentCleaner>();
         services.AddSingleton<IGroupSynchronizer, GroupSynchronizer>();
     }
 
