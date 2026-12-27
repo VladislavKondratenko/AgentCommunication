@@ -27,6 +27,12 @@ internal static class LetterFreshness
             return batch.Kind is MessageBatchKind.History && batch.Messages.Any(x => x.Id > known.Id);
         }
 
+        // Власник відповів на те запитання, яке бачив: чинна редакція в групі відповіді не скасовує (X63).
+        if (letter.Content.Kind is InboxMessageKind.OwnerReaction)
+        {
+            return false;
+        }
+
         return current != known && MessageVersion.IsOutdated(current, known) is false;
     }
 

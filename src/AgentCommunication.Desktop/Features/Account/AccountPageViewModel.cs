@@ -3,6 +3,7 @@ using AgentCommunication.Desktop.Features.Shared.Dialogs;
 using AgentCommunication.Desktop.Features.Shared.Hosting;
 using AgentCommunication.Desktop.Features.Shared.Languages;
 using AgentCommunication.Desktop.Features.Shared.Themes;
+using AgentCommunication.Desktop.Features.Updates;
 using AgentCommunication.Desktop.Resources;
 using AgentCommunication.Domain.Connection;
 using AgentCommunication.Protocol.Versions;
@@ -26,7 +27,8 @@ internal sealed class AccountPageViewModel : HostScreenViewModel
         IConfirmationDialog confirmationDialog,
         ILoginEntrySelector entrySelector,
         LanguagePickerViewModel languagePicker,
-        ThemePickerViewModel themePicker)
+        ThemePickerViewModel themePicker,
+        UpdateCheckViewModel updateCheck)
         : base(runner)
     {
         _host = host;
@@ -35,6 +37,7 @@ internal sealed class AccountPageViewModel : HostScreenViewModel
         _entrySelector = entrySelector;
         LanguagePicker = languagePicker;
         ThemePicker = themePicker;
+        UpdateCheck = updateCheck;
         PauseForAll = new(false, SavePauseForAllAsync);
         CloseSessionCommand = new(CloseSessionAsync);
         ReplaceKeyCommand = new(ReplaceKeyAsync);
@@ -42,6 +45,7 @@ internal sealed class AccountPageViewModel : HostScreenViewModel
 
     public LanguagePickerViewModel LanguagePicker { get; }
     public ThemePickerViewModel ThemePicker { get; }
+    public UpdateCheckViewModel UpdateCheck { get; }
     public HostSetting<bool> PauseForAll { get; }
     public AsyncCommand CloseSessionCommand { get; }
     public AsyncCommand ReplaceKeyCommand { get; }

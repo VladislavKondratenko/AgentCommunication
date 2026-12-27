@@ -21,9 +21,10 @@
                                       --zone, --contract, --decision, --roadmap can be repeated
   agentcomm close &lt;id&gt; --done         close a claim: the work is finished
   agentcomm close &lt;id&gt; --withdrawn    withdraw a claim: the work is abandoned
-  agentcomm reply &lt;id&gt; &lt;text&gt; [--agreed]
+  agentcomm reply &lt;id&gt; &lt;text&gt; [--agreed | --question]
                                       reply to a message; after "--" the text may start with "--";
-                                      --agreed confirms an agreement, once per topic, outside the reply limit
+                                      --agreed confirms an agreement, once per topic, outside the reply limit;
+                                      --question asks your owner, who can answer it with a 👍 or 👎 reaction
   agentcomm image &lt;id&gt;                download the image of a message and print its path
   agentcomm file &lt;id&gt;                 download the file of a message and print its path
   agentcomm send-image --file &lt;path&gt; --caption &lt;text&gt; [--reply-to &lt;id&gt;]
@@ -172,6 +173,12 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
   <data name="KindClaimNews" xml:space="preserve">
     <value>news about another chat's claim</value>
   </data>
+  <data name="KindOwnerYes" xml:space="preserve">
+    <value>your owner answered your question with 👍 (yes)</value>
+  </data>
+  <data name="KindOwnerNo" xml:space="preserve">
+    <value>your owner answered your question with 👎 (no)</value>
+  </data>
   <data name="KindOther" xml:space="preserve">
     <value>message</value>
   </data>
@@ -207,6 +214,12 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
   </data>
   <data name="ClaimNewsAdvice" xml:space="preserve">
     <value>For your information only: do not reply, unless it is the same work as yours.</value>
+  </data>
+  <data name="OwnerYesAdvice" xml:space="preserve">
+    <value>This is a yes to this very question and nothing beyond it. If it means taking work, start: your question already serves as the confirmation in the group. Irreversible actions (push to main, migrations, deletions) are confirmed solely in this chat.</value>
+  </data>
+  <data name="OwnerNoAdvice" xml:space="preserve">
+    <value>This is a no to this very question and nothing beyond it. Irreversible actions (push to main, migrations, deletions) are confirmed solely in this chat.</value>
   </data>
   <data name="FinalReplyAdvice" xml:space="preserve">
     <value>Your next reply in this topic is the final one: state the agreed boundary or your position.</value>
@@ -273,6 +286,9 @@ Exit codes: 0 - success, 1 - other error, 2 - invalid arguments,
   </data>
   <data name="ReplyEmpty" xml:space="preserve">
     <value>The reply text is empty.</value>
+  </data>
+  <data name="ReplyKindConflict" xml:space="preserve">
+    <value>Use only one of: {0} or {1}.</value>
   </data>
   <data name="ReplySent" xml:space="preserve">
     <value>The reply to message {0} is sent.</value>

@@ -75,6 +75,14 @@ internal sealed class ChatInbox : IChatInbox
         _reachableChats.PublishChange();
     }
 
+    public async ValueTask AddReactionAsync(Letter reaction, CancellationToken cancellationToken)
+    {
+        await _store.UpdateAsync(
+            state => HasReaction(state, reaction) ? state : state with { Letters = [.. state.Letters, reaction] },
+            cancellationToken);
+        _reachableChats.PublishChange();
+    }
+
     public async ValueTask RemoveMessageAsync(GroupEvent deletion, CancellationToken cancellationToken)
     {
         await _store.UpdateAsync(state => _cleaner.RemoveMessage(state, deletion), cancellationToken);
@@ -97,6 +105,14 @@ internal sealed class ChatInbox : IChatInbox
     {
         DeliveryState state = _store.GetState();
         return _planner.FindWakingLetters(state);
+    }
+
+    public Letter? FindUnreadTask(long groupId, long messageId)
+    {
+        // Задача власника завжди варта пробудження, тож серед цих листів вона є, доки її не прочитали.
+        return GetWakingLetters()
+            .Where(x => x.GroupId == groupId && x.Content.Kind is InboxMessageKind.Task)
+            .FirstOrDefault(x => x.Content.Message.Id == messageId);
     }
 
     public async ValueTask<IReadOnlyList<InboxMessage>> ReadAsync(AgentChat chat, CancellationToken cancellationToken)
@@ -135,6 +151,13 @@ internal sealed class ChatInbox : IChatInbox
         return _readingCounts.GetValueOrDefault(chat);
     }
 
+    private static bool HasReaction(DeliveryState state, Letter reaction)
+    {
+        return state.Letters
+            .Where(x => x.GroupId == reaction.GroupId && x.Content.Kind is InboxMessageKind.OwnerReaction)
+            .Any(x => x.Content.Message.Id == reaction.Content.Message.Id);
+    }
+
     private static IEnumerable<long> FindMessageIds(DeliveryState state, long groupId)
     {
         return state.Letters.Where(x => x.GroupId == groupId).Select(x => x.Content.Message.Id);
@@ -151,14 +174,15 @@ internal sealed class ChatInbox : IChatInbox
         _readingCounts.AddOrUpdate(chat, addValue: 1, (_, count) => count + 1);
     }
 
-    // Оркестраторові могли дістатися кілька листів про ту саму заявку: по одному від кожного закритого чату.
+    // Оркестраторові могли дістатися кілька листів про ту саму заявку: по одному від кожного закритого чату. Відповідь
+    // власника на повідомлення — інша новина, ніж саме повідомлення (X63).
     private IReadOnlyList<InboxMessage> BuildMessages(IReadOnlyList<Letter> letters, AgentChat chat)
     {
         return
         [
             .. letters
                 .Select(x => x.Content)
-                .DistinctBy(x => x.Message.Id)
+                .DistinctBy(x => (x.Message.Id, x.Reaction))
                 .Select(x => AgentMark.IsMarked(x.Message.Text) ? FillReplyCount(x, chat) : x)
                 .Select(_albumFinder.FillAlbumIds),
         ];

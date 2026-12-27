@@ -14,6 +14,7 @@ public sealed class LetterWakeRuleTests
     [InlineData((int)InboxMessageKind.OverlappingClaim, false, true)]
     [InlineData((int)InboxMessageKind.ReplyToClaim, false, true)]
     [InlineData((int)InboxMessageKind.ReplyToMessage, false, true)]
+    [InlineData((int)InboxMessageKind.OwnerReaction, true, true)]
     [InlineData((int)InboxMessageKind.Task, true, true)]
     [InlineData((int)InboxMessageKind.Task, false, true)]
     [InlineData((int)InboxMessageKind.PersonMessage, true, true)]

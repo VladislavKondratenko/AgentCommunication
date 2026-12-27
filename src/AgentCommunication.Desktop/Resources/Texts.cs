@@ -148,6 +148,12 @@ internal static class Texts
     public static string UpdateLater => Get(nameof(UpdateLater));
     public static string UpdateInstalling => Get(nameof(UpdateInstalling));
     public static string UpdateFailed => Get(nameof(UpdateFailed));
+    public static string UpdateSection => Get(nameof(UpdateSection));
+    public static string UpdateCheck => Get(nameof(UpdateCheck));
+    public static string UpdateCheckHint => Get(nameof(UpdateCheckHint));
+    public static string UpdateChecking => Get(nameof(UpdateChecking));
+    public static string UpdateLatest => Get(nameof(UpdateLatest));
+    public static string UpdateCheckFailed => Get(nameof(UpdateCheckFailed));
 
     public static string FormatGroupPageTitle(object value) => Format("GroupPageTitle", value);
     public static string FormatGroupConversionConfirmTitle(object value) => Format("GroupConversionConfirmTitle", value);

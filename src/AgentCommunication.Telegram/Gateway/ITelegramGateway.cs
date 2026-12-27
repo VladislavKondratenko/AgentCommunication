@@ -25,6 +25,9 @@ internal interface ITelegramGateway : IAsyncDisposable
     public ValueTask<AttachmentContent> DownloadAttachmentAsync(AttachmentQuery query, CancellationToken cancellationToken);
     /// <summary>Null — Telegram не розшифрував або не встиг.</summary>
     public ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken);
+    /// <summary>Лише реакції самого власника акаунта; повідомлень без зрозумілої відповіді у словнику немає.</summary>
+    public ValueTask<IReadOnlyDictionary<long, OwnerReaction>> ReadOwnerReactionsAsync(
+        ReactionQuery query, CancellationToken cancellationToken);
     public ValueTask<GroupPosition> ReadPositionAsync(long groupId, CancellationToken cancellationToken);
     public ValueTask<GroupChanges> ReadChangesAsync(GroupPosition position, CancellationToken cancellationToken);
     /// <summary>Закінчується лише винятком: з'єднання втрачено або читання скасовано.</summary>

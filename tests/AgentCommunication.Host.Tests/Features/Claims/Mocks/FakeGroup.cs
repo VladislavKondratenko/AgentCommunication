@@ -17,6 +17,7 @@ internal sealed class FakeGroup : IGroupMessenger
     private readonly List<OutgoingMessage> _outgoing = [];
     private readonly List<OutgoingImage> _uploadedImages = [];
     private readonly List<long> _transcribedIds = [];
+    private readonly List<ReactionQuery> _reactionQueries = [];
 
     private long _lastId;
 
@@ -26,6 +27,7 @@ internal sealed class FakeGroup : IGroupMessenger
     }
 
     public int ReadCount { get; private set; }
+    public int SendAttemptCount { get; private set; }
     public int SentCount { get; private set; }
     public long LastSentId { get; private set; }
     public int DownloadCount { get; private set; }
@@ -41,6 +43,7 @@ internal sealed class FakeGroup : IGroupMessenger
     public long? FailingGroupId { get; set; }
     public long? HangingGroupId { get; set; }
     public bool IsReadLagging { get; set; }
+    public Exception? SendFailure { get; set; }
     public byte[] AttachmentContent { get; set; } = [];
     public DateTimeOffset? AttachmentEditedAt { get; set; }
 
@@ -54,6 +57,17 @@ internal sealed class FakeGroup : IGroupMessenger
 
     /// <summary>Голосові, на які витрачено спробу розшифрування.</summary>
     public IReadOnlyList<long> TranscribedIds => _transcribedIds;
+
+    /// <summary>Реакції самого власника за id повідомлення.</summary>
+    public Dictionary<long, OwnerReaction> OwnerReactions { get; } = [];
+
+    public Exception? ReactionFailure { get; set; }
+
+    /// <summary>Виконується, коли запит реакцій уже в дорозі, а відповіді ще немає.</summary>
+    public Func<ValueTask> DuringReactionRead { get; set; } = () => ValueTask.CompletedTask;
+
+    /// <summary>Кожне звернення по реакції, зокрема й невдале.</summary>
+    public IReadOnlyList<ReactionQuery> ReactionQueries => _reactionQueries;
 
     /// <summary>Виконується, коли повідомлення вже в групі, а відправник ще не отримав відповіді.</summary>
     public Action<GroupMessage> AfterPublished { get; set; } = _ => { };
@@ -137,6 +151,12 @@ internal sealed class FakeGroup : IGroupMessenger
 
     public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken)
     {
+        SendAttemptCount++;
+        if (SendFailure is not null)
+        {
+            throw SendFailure;
+        }
+
         GroupMessage sent = AddReply(OwnerId, $"{AgentMark.Value} {message.Text}", message.ReplyToId);
         SentCount++;
         LastSentId = sent.Id;
@@ -160,6 +180,24 @@ internal sealed class FakeGroup : IGroupMessenger
         _transcribedIds.Add(query.MessageId);
         await TranscriptGate.WaitAsync(cancellationToken);
         return TranscriptFailure is null ? Transcript : throw TranscriptFailure;
+    }
+
+    public async ValueTask<IReadOnlyDictionary<long, OwnerReaction>> ReadOwnerReactionsAsync(
+        ReactionQuery query, CancellationToken cancellationToken)
+    {
+        _reactionQueries.Add(query);
+        if (query.GroupId == FailingGroupId)
+        {
+            throw new DomainException(ErrorCode.TelegramFailed, "no network");
+        }
+
+        if (ReactionFailure is not null)
+        {
+            throw ReactionFailure;
+        }
+
+        await DuringReactionRead();
+        return OwnerReactions.Where(x => query.MessageIds.Contains(x.Key)).ToDictionary();
     }
 
     private GroupMessage AddToAlbum(GroupMessage draft, AttachmentKind kind, long albumId)

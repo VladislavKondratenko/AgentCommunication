@@ -14,10 +14,16 @@ public sealed class DeliveryStateTests : IDisposable
 
     private readonly HostSandbox _sandbox = new();
 
-    [Fact(DisplayName = "Листи нових видів переживають перезапуск, але лежать окремо: бета 6 їх не розібрала б")]
+    [Fact(DisplayName = "Листи нових видів переживають перезапуск, але лежать окремо: старіша версія їх не розібрала б")]
     public async Task Save_WhenLetterKindIsNew()
     {
-        InboxMessageKind[] kinds = [InboxMessageKind.Task, InboxMessageKind.PersonMessage, InboxMessageKind.ClaimNews];
+        InboxMessageKind[] kinds =
+        [
+            InboxMessageKind.Task,
+            InboxMessageKind.PersonMessage,
+            InboxMessageKind.ClaimNews,
+            InboxMessageKind.OwnerReaction,
+        ];
         Letter[] letters = [.. kinds.Select(BuildLetter).Select(x => x with { AssignedAt = DateTimeOffset.UnixEpoch })];
         await GetStore().UpdateAsync(state => state with { Letters = letters }, CancellationToken.None);
 
@@ -27,10 +33,30 @@ public sealed class DeliveryStateTests : IDisposable
 
         using JsonDocument document = JsonDocument.Parse(json);
         JsonElement familiar = document.RootElement.GetProperty(LettersKey);
+        JsonElement orchestratorLetters = document.RootElement.GetProperty("OrchestratorLetters");
         string familiarText = familiar.GetRawText();
         Assert.Equal(letters, restored.Letters);
         Assert.Equal(1, familiar.GetArrayLength());
+        Assert.Equal(2, orchestratorLetters.GetArrayLength());
         Assert.Contains(nameof(InboxMessageKind.Task), familiarText, StringComparison.Ordinal);
+    }
+
+    [Theory(DisplayName = "Реакція пишеться у файл лише тоді, коли вона є, і переживає перезапуск")]
+    [InlineData(OwnerReaction.None, false)]
+    [InlineData(OwnerReaction.No, true)]
+    public async Task Save_WhenReactionIsGiven(OwnerReaction reaction, bool isWritten)
+    {
+        Letter draft = BuildLetter(InboxMessageKind.OwnerReaction);
+        Letter letter = draft with { Content = draft.Content with { Reaction = reaction } };
+        await GetStore().UpdateAsync(state => state with { Letters = [letter] }, CancellationToken.None);
+
+        _sandbox.ReopenServices();
+        DeliveryState restored = GetStore().GetState();
+        string json = await File.ReadAllTextAsync(GetPath());
+
+        bool hasReaction = json.Contains("\"Reaction\"", StringComparison.Ordinal);
+        Assert.Equal([letter], restored.Letters);
+        Assert.Equal(isWritten, hasReaction);
     }
 
     [Fact(DisplayName = "Файл бети 6 без нових полів читається: оркестратора й альбому немає, лист на місці")]
@@ -38,8 +64,7 @@ public sealed class DeliveryStateTests : IDisposable
     {
         const string json = """
             {
-              "Positions": [{ "GroupId": -100, "LastMessageId": 7 }],
-              "Chats": [],
+              "Positions": [{ "GroupId": -100, "LastMessageId": 7 }], "Chats": [],
               "Letters": [{
                 "GroupId": -100, "SessionId": null,
                 "Content": {
@@ -60,6 +85,7 @@ public sealed class DeliveryStateTests : IDisposable
         Assert.Equal(InboxMessageKind.Task, letter.Content.Kind);
         Assert.Null(letter.AssignedAt);
         Assert.Null(letter.Content.AlbumImageIds);
+        Assert.Equal(OwnerReaction.None, letter.Content.Reaction);
         Assert.Empty(state.Orchestrators);
         Assert.Empty(state.TaskHolders);
         Assert.False(letter.HasUnreadTask);

@@ -108,6 +108,7 @@ internal static class Registrations
     private static IServiceCollection AddUpdates(this IServiceCollection services)
     {
         services.AddSingleton<UpdateViewModel>();
+        services.AddSingleton<UpdateCheckViewModel>();
         services.AddSingleton<IUpdateClient, VelopackUpdateClient>();
         services.AddSingleton<IHostVersionKeeper, HostVersionKeeper>();
 

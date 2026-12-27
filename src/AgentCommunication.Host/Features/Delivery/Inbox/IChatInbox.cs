@@ -16,6 +16,11 @@ internal interface IChatInbox
     public IReadOnlySet<long> FindNewMessageIds(LetterBatch batch);
     public ValueTask AddBatchAsync(LetterBatch batch, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Кладе відповідь власника реакцією (X63). Це не нове повідомлення групи, тож позиція не змінюється; поки попередня
+    /// відповідь на те саме запитання непрочитана, другої не буде.
+    /// </summary>
+    public ValueTask AddReactionAsync(Letter reaction, CancellationToken cancellationToken);
     /// <summary>Прибирає непрочитаний лист про видалене повідомлення.</summary>
     public ValueTask RemoveMessageAsync(GroupEvent deletion, CancellationToken cancellationToken);
 
@@ -29,6 +34,12 @@ internal interface IChatInbox
     /// Непрочитані листи, заради яких варто будити чат, з адресатами, чинними зараз; нічого не забирає.
     /// </summary>
     public IReadOnlyList<Letter> GetWakingLetters();
+
+    /// <summary>
+    /// Непрочитана задача власника з адресатом, чинним зараз; <c>null</c> — її вже прочитали або у скриньки вона не
+    /// потрапляла.
+    /// </summary>
+    public Letter? FindUnreadTask(long groupId, long messageId);
 
     /// <summary>
     /// Забирає непрочитане, про одне повідомлення — один лист. Якщо все разом завелике для виводу хука, віддає

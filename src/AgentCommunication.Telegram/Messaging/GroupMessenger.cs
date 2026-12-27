@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using AgentCommunication.Domain.Messages;
 using AgentCommunication.Telegram.Connection;
 using AgentCommunication.Telegram.Gateway;
@@ -64,6 +65,23 @@ internal sealed class GroupMessenger : IGroupMessenger
         try
         {
             return IsMessageId(query.MessageId) ? await gateway.FindTranscriptAsync(query, cancellationToken) : null;
+        }
+        catch (GatewayException exception)
+        {
+            throw GatewayErrors.ConvertToDomain(exception);
+        }
+    }
+
+    public async ValueTask<IReadOnlyDictionary<long, OwnerReaction>> ReadOwnerReactionsAsync(
+        ReactionQuery query, CancellationToken cancellationToken)
+    {
+        ITelegramGateway gateway = RequireGateway(query.GroupId);
+        ReactionQuery possible = query with { MessageIds = [.. query.MessageIds.Where(IsMessageId)] };
+        try
+        {
+            return possible.MessageIds.Count > 0
+                ? await gateway.ReadOwnerReactionsAsync(possible, cancellationToken)
+                : ImmutableDictionary<long, OwnerReaction>.Empty;
         }
         catch (GatewayException exception)
         {

@@ -11,14 +11,14 @@ internal sealed class ReplyCommand : ICommand
 {
     private readonly IArgumentParser _parser;
     private readonly IMessageIdParser _idParser;
-    private readonly IReplyTextValidator _validator;
+    private readonly IReplyArgumentsValidator _validator;
     private readonly IAgentSessionProvider _sessionProvider;
     private readonly IAgentHost _host;
 
     public ReplyCommand(
         IArgumentParser parser,
         IMessageIdParser idParser,
-        IReplyTextValidator validator,
+        IReplyArgumentsValidator validator,
         IAgentSessionProvider sessionProvider,
         IAgentHost host)
     {
@@ -34,16 +34,16 @@ internal sealed class ReplyCommand : ICommand
     public async ValueTask<CommandResult> RunAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken)
     {
         ParsedArguments parsed = _parser.Parse(arguments, ReplyOptions.Schema);
+        _validator.Validate(parsed);
         long messageId = _idParser.Parse(parsed.Positionals[0]);
-        string text = parsed.Positionals[1];
-        _validator.Validate(text);
 
         ReplyRequest request = new()
         {
             Session = _sessionProvider.GetSession(parsed),
             MessageId = messageId,
-            Text = text,
+            Text = parsed.Positionals[1],
             IsAgreement = parsed.HasOption(ReplyOptions.Agreed),
+            IsQuestion = parsed.HasOption(ReplyOptions.Question),
         };
         await _host.SendReplyAsync(request, cancellationToken);
 

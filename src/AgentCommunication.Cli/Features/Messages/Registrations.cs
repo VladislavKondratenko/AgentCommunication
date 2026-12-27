@@ -9,7 +9,7 @@ internal static class Registrations
 {
     public static IServiceCollection AddMessages(this IServiceCollection services)
     {
-        services.AddSingleton<IReplyTextValidator, ReplyTextValidator>();
+        services.AddSingleton<IReplyArgumentsValidator, ReplyArgumentsValidator>();
         services.AddSingleton<ICommand, ReplyCommand>();
         services.AddSingleton<ICommand, InboxCommand>();
 

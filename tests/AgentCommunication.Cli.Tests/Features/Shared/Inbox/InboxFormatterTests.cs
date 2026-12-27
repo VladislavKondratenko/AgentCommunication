@@ -84,6 +84,31 @@ public sealed class InboxFormatterTests
         Assert.Equal(isReplyOffered, hasReplyLine);
     }
 
+    [Theory(DisplayName = "Реакція власника: у заголовку видно, так це чи ні, мовою людини (X63)")]
+    [InlineData((int)OwnerReaction.Yes, CliFixture.Ukrainian, "власник відповів 👍 (так) на ваше запитання")]
+    [InlineData((int)OwnerReaction.No, CliFixture.Ukrainian, "власник відповів 👎 (ні) на ваше запитання")]
+    [InlineData((int)OwnerReaction.Yes, CliFixture.English, "your owner answered your question with 👍 (yes)")]
+    [InlineData((int)OwnerReaction.No, CliFixture.English, "your owner answered your question with 👎 (no)")]
+    public async Task FormatMessages_WhenOwnerReacted(int reaction, string cultureName, string expectedKind)
+    {
+        CommandResult result = await RunWithReactionAsync(reaction, cultureName);
+
+        Assert.Contains($"{AgentSamples.MessageId}: {expectedKind};", result.Output);
+        Assert.Contains(ReplyCall, result.Output);
+    }
+
+    [Theory(DisplayName = "Відповідь реакцією стосується лише цього запитання, а незворотне підтверджує чат Claude (X63)")]
+    [InlineData((int)OwnerReaction.Yes, CliFixture.Ukrainian, "Це згода саме щодо", "Незворотне")]
+    [InlineData((int)OwnerReaction.No, CliFixture.Ukrainian, "Це відмова саме щодо", "Незворотне")]
+    [InlineData((int)OwnerReaction.Yes, CliFixture.English, "This is a yes to this very question", "Irreversible actions")]
+    [InlineData((int)OwnerReaction.No, CliFixture.English, "This is a no to this very question", "Irreversible actions")]
+    public async Task FormatMessages_WhenReactionIsLimited(int reaction, string cultureName, params string[] expectedParts)
+    {
+        CommandResult result = await RunWithReactionAsync(reaction, cultureName);
+
+        Assert.All(expectedParts, part => Assert.Contains(part, result.Output));
+    }
+
     [Theory(DisplayName = "Лік своїх відповідей у темі: попередження на передостанній, без команди після останньої (X45)")]
     [InlineData(1, null, true)]
     [InlineData(3, null, true)]
@@ -310,6 +335,15 @@ public sealed class InboxFormatterTests
             IsFromOwner = true,
             AnsweredTask = target with { EditedAt = answer.Message.SentAt + editDelay },
         };
+    }
+
+    private ValueTask<CommandResult> RunWithReactionAsync(int reaction, string cultureName)
+    {
+        InboxMessage question = AgentSamples.BuildMessage(InboxMessageKind.OwnerReaction, AgentSamples.ReplyText);
+        InboxMessage inbox = question with { IsFromOwner = true, Reaction = (OwnerReaction)reaction };
+        _cli.SetLanguage(cultureName);
+        _cli.SetNewMessages(inbox);
+        return _cli.RunAsync("inbox");
     }
 
     private static string? FindLimitAdvice(string output)

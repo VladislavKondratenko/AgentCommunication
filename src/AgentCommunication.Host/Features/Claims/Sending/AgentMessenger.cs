@@ -49,6 +49,12 @@ internal sealed class AgentMessenger : IAgentMessenger
             post.Chat.GroupId, () => SendReplyCoreAsync(post, image, cancellationToken), cancellationToken);
     }
 
+    public ValueTask SendNoticeAsync(OutgoingMessage notice, Func<bool> isNeeded, CancellationToken cancellationToken)
+    {
+        return _queue.RunAsync(
+            notice.GroupId, () => SendNoticeCoreAsync(notice, isNeeded, cancellationToken), cancellationToken);
+    }
+
     public ValueTask WaitForSendingAsync(long groupId, CancellationToken cancellationToken)
     {
         return _queue.RunAsync(groupId, () => ValueTask.CompletedTask, cancellationToken);
@@ -100,11 +106,26 @@ internal sealed class AgentMessenger : IAgentMessenger
             Kind = post.Kind,
             SentAt = sent.SentAt,
             IsAgreement = post.IsAgreement,
+            IsQuestion = post.IsQuestion,
         };
         // Повідомлення вже в групі: скасований запит не має лишити його без автора.
         await TryRememberAsync(record, CancellationToken.None);
         await _history.AddAsync(sent, CancellationToken.None);
         return sent;
+    }
+
+    private async ValueTask SendNoticeCoreAsync(
+        OutgoingMessage notice, Func<bool> isNeeded, CancellationToken cancellationToken)
+    {
+        // Після сну чи короткого розриву в пам'яті могло не бути відповіді, яка в групі вже є.
+        await _history.FetchMessagesAsync(notice.GroupId, cancellationToken);
+        if (isNeeded() is false)
+        {
+            return;
+        }
+
+        GroupMessage sent = await _messenger.SendAsync(notice, cancellationToken);
+        await _history.AddAsync(sent, CancellationToken.None);
     }
 
     private async ValueTask TryRememberAsync(SentMessage record, CancellationToken cancellationToken)

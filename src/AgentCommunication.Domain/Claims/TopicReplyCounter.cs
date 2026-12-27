@@ -11,7 +11,7 @@ internal sealed class TopicReplyCounter : ITopicReplyCounter
         _parser = parser;
     }
 
-    public int CountReplies(IReadOnlyList<GroupMessage> history, long targetId, IReadOnlySet<long> ownReplyIds)
+    public int CountReplies(IReadOnlyList<GroupMessage> history, long targetId, OwnReplies own)
     {
         const int noReplies = 0;
         const long noMessages = 0;
@@ -22,13 +22,13 @@ internal sealed class TopicReplyCounter : ITopicReplyCounter
         }
 
         IReadOnlyList<GroupMessage> topic = FindTopic(history, targetId);
-        long lastPersonId = topic
-            .Where(x => AgentMark.IsMarked(x.Text) is false)
+        long lastAnswerId = topic
+            .Where(x => AgentMark.IsMarked(x.Text) is false || own.AnsweredQuestionIds.Contains(x.Id))
             .Select(x => x.Id)
             .DefaultIfEmpty(noMessages)
             .Max();
 
-        return topic.Count(x => x.Id > lastPersonId && ownReplyIds.Contains(x.Id) && IsClosing(x) is false);
+        return topic.Count(x => x.Id > lastAnswerId && own.ReplyIds.Contains(x.Id) && IsClosing(x) is false);
     }
 
     private static IReadOnlyList<GroupMessage> FindTopic(IReadOnlyList<GroupMessage> history, long targetId)

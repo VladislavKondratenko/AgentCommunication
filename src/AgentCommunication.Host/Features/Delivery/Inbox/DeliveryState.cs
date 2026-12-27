@@ -21,19 +21,26 @@ internal sealed record class DeliveryState : IStoredState
     [JsonIgnore]
     public IReadOnlyList<Letter> Letters { get; init; } = [];
 
-    // Бета 6 вважає файл пошкодженим через невідомий вид листа, а невідоме поле пропускає: нові види лежать окремо.
+    // Старіша версія вважає файл пошкодженим через невідомий вид листа, а невідоме поле пропускає: нові види лежать окремо.
     [JsonInclude]
     [JsonPropertyName(nameof(Letters))]
     private IReadOnlyList<Letter> FamiliarLetters
     {
-        get => [.. Letters.Where(x => IsNewKind(x) is false)];
+        get => [.. Letters.Where(x => IsOrchestratorKind(x) is false && IsReaction(x) is false)];
         init => Letters = [.. Letters, .. value];
     }
 
     [JsonInclude]
     private IReadOnlyList<Letter> OrchestratorLetters
     {
-        get => [.. Letters.Where(IsNewKind)];
+        get => [.. Letters.Where(IsOrchestratorKind)];
+        init => Letters = [.. Letters, .. value];
+    }
+
+    [JsonInclude]
+    private IReadOnlyList<Letter> ReactionLetters
+    {
+        get => [.. Letters.Where(IsReaction)];
         init => Letters = [.. Letters, .. value];
     }
 
@@ -48,8 +55,10 @@ internal sealed record class DeliveryState : IStoredState
         return Chats.Any(x => x.Chat == chat && x.IsRecent(now));
     }
 
-    private static bool IsNewKind(Letter letter)
+    private static bool IsOrchestratorKind(Letter letter)
     {
         return letter.Content.Kind is InboxMessageKind.PersonMessage or InboxMessageKind.ClaimNews;
     }
+
+    private static bool IsReaction(Letter letter) => letter.Content.Kind is InboxMessageKind.OwnerReaction;
 }
