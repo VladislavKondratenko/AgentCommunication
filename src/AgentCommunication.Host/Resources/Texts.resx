@@ -108,6 +108,15 @@
   <data name="Delivery_ProjectNotFound" xml:space="preserve">
     <value>The folder {0} does not belong to a connected project.</value>
   </data>
+  <data name="Delivery_TaskUnansweredByOther" xml:space="preserve">
+    <value>⏳ Nobody has answered this task yet. Check the name after #task; if it is correct, the person has not agreed to the task yet or their computer is off.</value>
+  </data>
+  <data name="Delivery_TaskUnconfirmed" xml:space="preserve">
+    <value>⏳ Nobody has confirmed this task yet: the chat may be busy. The task is waiting.</value>
+  </data>
+  <data name="Delivery_TaskWithoutChat" xml:space="preserve">
+    <value>⏳ Nobody has taken this task yet: no Claude Code chat is open on the computer. The task is waiting and will go to the first chat that opens.</value>
+  </data>
   <data name="Delivery_WakeReminder" xml:space="preserve">
     <value>agentcomm: reminder {1}: the project group still has something unread for this chat (message {0}). If the message text is not shown nearby, run the command agentcomm inbox. If that is empty too, do nothing.</value>
   </data>

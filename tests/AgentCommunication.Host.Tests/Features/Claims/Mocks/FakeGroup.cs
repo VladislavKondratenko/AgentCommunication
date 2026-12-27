@@ -26,6 +26,7 @@ internal sealed class FakeGroup : IGroupMessenger
     }
 
     public int ReadCount { get; private set; }
+    public int SendAttemptCount { get; private set; }
     public int SentCount { get; private set; }
     public long LastSentId { get; private set; }
     public int DownloadCount { get; private set; }
@@ -41,6 +42,7 @@ internal sealed class FakeGroup : IGroupMessenger
     public long? FailingGroupId { get; set; }
     public long? HangingGroupId { get; set; }
     public bool IsReadLagging { get; set; }
+    public Exception? SendFailure { get; set; }
     public byte[] AttachmentContent { get; set; } = [];
     public DateTimeOffset? AttachmentEditedAt { get; set; }
 
@@ -137,6 +139,12 @@ internal sealed class FakeGroup : IGroupMessenger
 
     public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken)
     {
+        SendAttemptCount++;
+        if (SendFailure is not null)
+        {
+            throw SendFailure;
+        }
+
         GroupMessage sent = AddReply(OwnerId, $"{AgentMark.Value} {message.Text}", message.ReplyToId);
         SentCount++;
         LastSentId = sent.Id;

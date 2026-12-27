@@ -108,6 +108,15 @@
   <data name="Delivery_ProjectNotFound" xml:space="preserve">
     <value>Тека {0} не належить жодному підключеному проєкту.</value>
   </data>
+  <data name="Delivery_TaskUnansweredByOther" xml:space="preserve">
+    <value>⏳ На задачу ще ніхто не відповів. Перевірте ім'я після #task; якщо воно правильне, людина ще не погодила задачу або її комп'ютер вимкнено.</value>
+  </data>
+  <data name="Delivery_TaskUnconfirmed" xml:space="preserve">
+    <value>⏳ Задачу ще ніхто не підтвердив: чат може бути зайнятий. Вона чекає.</value>
+  </data>
+  <data name="Delivery_TaskWithoutChat" xml:space="preserve">
+    <value>⏳ Задачу ще ніхто не взяв: на комп'ютері немає відкритого чату Claude Code. Вона чекає й дістанеться першому, що відкриється.</value>
+  </data>
   <data name="Delivery_WakeReminder" xml:space="preserve">
     <value>agentcomm: нагадування {1}: у групі проєкту досі є непрочитане для цього чату (повідомлення {0}). Якщо тексту повідомлень немає поруч, виконай команду agentcomm inbox. Якщо й вона порожня, нічого не роби.</value>
   </data>
