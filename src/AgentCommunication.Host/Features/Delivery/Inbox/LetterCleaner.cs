@@ -17,8 +17,7 @@ internal sealed class LetterCleaner : ILetterCleaner
     {
         IReadOnlyList<Letter> remaining =
         [
-            .. state.Letters.Where(
-                x => x.GroupId != deletion.GroupId || x.Content.Message.Id != deletion.MessageId),
+            .. state.Letters.Where(x => x.GroupId != deletion.GroupId || IsAbout(x, deletion.MessageId) is false),
         ];
         return remaining.Count == state.Letters.Count ? state : state with { Letters = remaining };
     }
@@ -50,6 +49,12 @@ internal sealed class LetterCleaner : ILetterCleaner
             && cleaned.Orchestrators.Count == state.Orchestrators.Count
             && cleaned.Letters.Count == state.Letters.Count;
         return isUnchanged ? state : cleaned;
+    }
+
+    // Згода на задачу, якої вже немає, не має її запустити (X58).
+    private static bool IsAbout(Letter letter, long messageId)
+    {
+        return letter.Content.Message.Id == messageId || letter.Content.AnsweredTask?.Id == messageId;
     }
 
     private static bool IsSeenSince(DeliveryState state, AgentChat chat, DateTimeOffset oldest)

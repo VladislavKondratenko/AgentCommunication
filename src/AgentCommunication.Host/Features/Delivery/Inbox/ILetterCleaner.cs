@@ -5,6 +5,7 @@ namespace AgentCommunication.Host.Features.Delivery.Inbox;
 /// <summary>Що у стані доставки вже нікому не потрібне. Сам нічого не записує.</summary>
 internal interface ILetterCleaner
 {
+    /// <summary>Прибирає листи видаленого повідомлення, а якщо це чужа задача — ще й відповідь власника на неї (X58).</summary>
     public DeliveryState RemoveMessage(DeliveryState state, GroupEvent deletion);
 
     /// <summary>

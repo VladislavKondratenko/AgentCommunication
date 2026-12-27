@@ -121,6 +121,29 @@ public sealed class DeliveryPlannerTests
         Assert.Equal(newText, letter.Content.Message.Text);
     }
 
+    [Fact(DisplayName = "Власник відповів на чужу задачу: її власний лист зникає, решта листів групи лишається (X58)")]
+    public void PlaceBatch_WhenOwnerAnswersTask()
+    {
+        Letter task = BuildTask(FirstId);
+        Letter otherTask = BuildTask(SecondId);
+        Letter answer = BuildTask(ThirdId);
+        InboxMessage content = answer.Content with { AnsweredTask = task.Content.Message };
+        Letter consent = answer with { Content = content };
+        HandledPosition position = new() { GroupId = GroupId, LastMessageId = SecondId };
+        DeliveryState state = BuildState(task, otherTask) with { Positions = [position] };
+        MessageBatch source = new()
+        {
+            GroupId = GroupId,
+            Kind = MessageBatchKind.Added,
+            Messages = [answer.Content.Message],
+        };
+        LetterBatch batch = new() { Source = source, Letters = [consent] };
+
+        DeliveryState placed = _planner.PlaceBatch(state, batch);
+
+        Assert.Equal([otherTask, consent], placed.Letters);
+    }
+
     private static AgentChat BuildChat(string sessionId)
     {
         return new() { SessionId = sessionId, GroupId = GroupId };

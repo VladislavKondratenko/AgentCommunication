@@ -50,7 +50,8 @@ internal sealed class DeliveryPlanner : IDeliveryPlanner
     {
         DeliveryState renewed = ReplaceLetters(state, batch);
         DeliveryState placed = batch.Source.Kind is MessageBatchKind.Edited ? renewed : PlaceNewLetters(renewed, batch);
-        return _letterFilter.RemoveUnneeded(placed, batch.Source.GroupId);
+        DeliveryState merged = AnsweredTaskRule.MergeLetters(placed, batch.Source);
+        return _letterFilter.RemoveUnneeded(merged, batch.Source.GroupId);
     }
 
     public DeliveryState AssignTasks(DeliveryState state)

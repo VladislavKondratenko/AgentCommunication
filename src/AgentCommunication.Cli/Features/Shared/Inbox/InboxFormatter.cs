@@ -37,9 +37,28 @@ internal sealed class InboxFormatter : IInboxFormatter
         IReadOnlyList<string> advice = BuildAdvice(inbox);
         string block = _foreignText.FormatBlock(fields);
         IReadOnlyList<string> attachment = _attachments.BuildLines(inbox.Message, shown, sessionId);
+        IReadOnlyList<string> answeredTask = BuildAnsweredTask(inbox, shown, sessionId);
         IReadOnlyList<string> replyHint = BuildReplyHint(inbox, sessionId);
 
-        return string.Join(LineBreak, [header, .. advice, block, .. attachment, .. replyHint]);
+        return string.Join(LineBreak, [header, .. advice, block, .. attachment, .. answeredTask, .. replyHint]);
+    }
+
+    // Окремий блок: слова власника й чужа задача не мають злитися в один текст (A5, X58).
+    private IReadOnlyList<string> BuildAnsweredTask(
+        InboxMessage inbox, IReadOnlyList<InboxMessage> shown, string sessionId)
+    {
+        if (inbox.AnsweredTask is not GroupMessage task)
+        {
+            return [];
+        }
+
+        IReadOnlyList<ForeignField> fields = BuildFields(task);
+        string time = FormatTime(task);
+        string header = Texts.Format(
+            Texts.InboxHeader, task.Id, Texts.KindAnsweredTask, Texts.AuthorOther, task.AuthorId, time);
+        string block = _foreignText.FormatBlock(fields);
+
+        return [header, block, .. _attachments.BuildLines(task, shown, sessionId)];
     }
 
     // Порожнє поле лише витрачало б токени; розшифровка — теж чужий текст, тож їй місце в блоці (A5).
@@ -78,18 +97,19 @@ internal sealed class InboxFormatter : IInboxFormatter
     private static string FormatHeader(InboxMessage inbox)
     {
         GroupMessage message = inbox.Message;
-        string kind = inbox.Kind switch
+        string kind = inbox switch
         {
-            InboxMessageKind.ReplyToClaim => Texts.KindReply,
-            InboxMessageKind.ReplyToMessage => Texts.KindReplyToMessage,
-            InboxMessageKind.Task => Texts.KindTask,
-            InboxMessageKind.OverlappingClaim => Texts.KindOverlap,
-            InboxMessageKind.PersonMessage => Texts.KindPersonMessage,
-            InboxMessageKind.ClaimNews => Texts.KindClaimNews,
+            { AnsweredTask: not null } => Texts.KindTaskAnswer,
+            { Kind: InboxMessageKind.ReplyToClaim } => Texts.KindReply,
+            { Kind: InboxMessageKind.ReplyToMessage } => Texts.KindReplyToMessage,
+            { Kind: InboxMessageKind.Task } => Texts.KindTask,
+            { Kind: InboxMessageKind.OverlappingClaim } => Texts.KindOverlap,
+            { Kind: InboxMessageKind.PersonMessage } => Texts.KindPersonMessage,
+            { Kind: InboxMessageKind.ClaimNews } => Texts.KindClaimNews,
             _ => Texts.KindOther,
         };
         string author = inbox.IsFromOwner ? Texts.AuthorOwner : Texts.AuthorOther;
-        string time = message.SentAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        string time = FormatTime(message);
 
         string header = Texts.Format(Texts.InboxHeader, message.Id, kind, author, message.AuthorId, time);
         string replyCount = inbox.OwnReplyCount == 0
@@ -99,10 +119,16 @@ internal sealed class InboxFormatter : IInboxFormatter
         return $"{header}{replyCount}";
     }
 
+    private static string FormatTime(GroupMessage message)
+    {
+        return message.SentAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+    }
+
     private static IReadOnlyList<string> BuildAdvice(InboxMessage inbox)
     {
         IReadOnlyList<string> kindAdvice = inbox switch
         {
+            { AnsweredTask: GroupMessage task } => BuildAnswerAdvice(inbox.Message, task),
             { Kind: InboxMessageKind.Task, IsFromOwner: true } => [Texts.OwnerTaskAdvice],
             { Kind: InboxMessageKind.Task } => [Texts.OtherTaskAdvice],
             { Kind: InboxMessageKind.PersonMessage } => [Texts.PersonMessageAdvice],
@@ -117,5 +143,13 @@ internal sealed class InboxFormatter : IInboxFormatter
         };
 
         return [.. kindAdvice, .. limitAdvice];
+    }
+
+    // Власник бачив іншу редакцію, тож його згода могла стосуватися не того, що написано зараз (X58).
+    private static IReadOnlyList<string> BuildAnswerAdvice(GroupMessage answer, GroupMessage task)
+    {
+        bool isChangedLater = task.EditedAt > answer.SentAt;
+
+        return isChangedLater ? [Texts.TaskAnswerAdvice, Texts.TaskChangedAdvice] : [Texts.TaskAnswerAdvice];
     }
 }

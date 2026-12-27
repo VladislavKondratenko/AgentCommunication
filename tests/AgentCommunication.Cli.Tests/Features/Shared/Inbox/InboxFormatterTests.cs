@@ -13,6 +13,9 @@ public sealed class InboxFormatterTests
     private const string FinalAdvice = "Твоя наступна відповідь у цій темі заключна";
     private const string FinishedAdvice = "Твої відповіді в цій темі вичерпано";
     private const long AlbumId = 900;
+    private const long AnswerId = 130;
+    private const string AnswerText = "додай";
+    private const string AnsweredText = "#task Додай ці файли";
 
     private readonly CliFixture _cli = new();
 
@@ -213,6 +216,60 @@ public sealed class InboxFormatterTests
 
         Assert.Contains(expected, result.Output);
         Assert.DoesNotContain("> Розшифровка", result.Output);
+    }
+
+    [Fact(DisplayName = "Відповідь власника на чужу задачу: спершу його слова, далі задача своїм блоком з id і вкладенням (X58)")]
+    public async Task FormatMessages_WhenOwnerAnsweredTask()
+    {
+        InboxMessage inbox = BuildTaskAnswer(null);
+        _cli.SetNewMessages(inbox);
+
+        CommandResult result = await _cli.RunAsync("inbox");
+
+        string expectedHeader =
+            $"\nПовідомлення {AnswerId}: відповідь вашого власника на чужу задачу; автор — ваш власник";
+        string expectedTaskHeader =
+            $" ---\nПовідомлення {AgentSamples.MessageId}: задача, на яку відповів ваш власник; автор — не ваш власник";
+        string imageCommand = $"{CliFixture.ProgramCall} image --session {CliFixture.SessionId} {AgentSamples.MessageId}\n";
+        int answerIndex = result.Output.IndexOf($"\n> Текст: {AnswerText}\n", StringComparison.Ordinal);
+        int taskHeaderIndex = result.Output.IndexOf(expectedTaskHeader, StringComparison.Ordinal);
+        int taskIndex = result.Output.IndexOf($"\n> Текст: {AnsweredText}\n", StringComparison.Ordinal);
+        Assert.Contains(expectedHeader, result.Output);
+        Assert.Contains("\nВаш власник відповів на чужу задачу", result.Output);
+        Assert.InRange(answerIndex, 0, taskHeaderIndex);
+        Assert.InRange(taskHeaderIndex, answerIndex, taskIndex);
+        Assert.Contains(imageCommand, result.Output);
+        Assert.Contains($"{ReplyCall}--session {CliFixture.SessionId} {AnswerId} ", result.Output);
+    }
+
+    [Theory(DisplayName = "Задачу змінено після відповіді власника: агент має перепитати; змінену раніше — ні (X58)")]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    [InlineData(-1, false)]
+    public async Task FormatMessages_WhenAnsweredTaskIsEdited(int minutesAfterAnswer, bool isExpected)
+    {
+        const string advice = "\nЗадачу змінено після відповіді";
+        TimeSpan delay = TimeSpan.FromMinutes(minutesAfterAnswer);
+        InboxMessage inbox = BuildTaskAnswer(delay);
+        _cli.SetNewMessages(inbox);
+
+        CommandResult result = await _cli.RunAsync("inbox");
+
+        bool hasAdvice = result.Output.Contains(advice, StringComparison.Ordinal);
+        Assert.Equal(isExpected, hasAdvice);
+    }
+
+    private static InboxMessage BuildTaskAnswer(TimeSpan? editDelay)
+    {
+        MessageAttachment image = new() { Kind = AttachmentKind.Image };
+        GroupMessage target = AgentSamples.BuildAttachment(image, AnsweredText).Message;
+        InboxMessage answer = AgentSamples.BuildMessage(InboxMessageKind.Task, AnswerText);
+        return answer with
+        {
+            Message = answer.Message with { Id = AnswerId },
+            IsFromOwner = true,
+            AnsweredTask = target with { EditedAt = answer.Message.SentAt + editDelay },
+        };
     }
 
     private static string? FindLimitAdvice(string output)

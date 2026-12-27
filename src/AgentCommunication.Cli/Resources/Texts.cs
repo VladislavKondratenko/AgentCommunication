@@ -61,6 +61,10 @@ internal static class Texts
     public static string AuthorOther => GetText(nameof(AuthorOther));
     public static string OwnerTaskAdvice => GetText(nameof(OwnerTaskAdvice));
     public static string OtherTaskAdvice => GetText(nameof(OtherTaskAdvice));
+    public static string KindTaskAnswer => GetText(nameof(KindTaskAnswer));
+    public static string KindAnsweredTask => GetText(nameof(KindAnsweredTask));
+    public static string TaskAnswerAdvice => GetText(nameof(TaskAnswerAdvice));
+    public static string TaskChangedAdvice => GetText(nameof(TaskChangedAdvice));
     public static string PersonMessageAdvice => GetText(nameof(PersonMessageAdvice));
     public static string ClaimNewsAdvice => GetText(nameof(ClaimNewsAdvice));
     public static string FinalReplyAdvice => GetText(nameof(FinalReplyAdvice));

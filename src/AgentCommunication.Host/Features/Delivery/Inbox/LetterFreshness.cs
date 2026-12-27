@@ -14,6 +14,11 @@ internal static class LetterFreshness
             return false;
         }
 
+        if (AnsweredTaskRule.IsTaskDeleted(letter, batch))
+        {
+            return true;
+        }
+
         GroupMessage known = LetterTranscript.ReplaceText(letter.Content.Message, transcript: null);
         GroupMessage? current = batch.Messages.FirstOrDefault(x => x.Id == known.Id);
         if (current is null)
