@@ -35,9 +35,9 @@ internal sealed class ImageFileReader : IImageFileReader
         }
 
         long length = file.ResolveLinkTarget(returnFinalTarget: true) is FileInfo target ? target.Length : file.Length;
-        if (length > ImageLimits.MaximumBytes)
+        if (length > AttachmentLimits.MaximumBytes)
         {
-            throw BuildException(Texts.Images_FileTooLarge, ImageLimits.MaximumBytes / BytesInMegabyte);
+            throw BuildException(Texts.Images_FileTooLarge, AttachmentLimits.MaximumBytes / BytesInMegabyte);
         }
 
         // Порожніми виглядають і канали та пристрої Unix: їх відкриття чекало б без кінця.

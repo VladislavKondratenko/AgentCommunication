@@ -6,20 +6,20 @@ namespace AgentCommunication.Telegram.Gateway;
 /// <summary>Оновлення бібліотеки → події групи.</summary>
 internal static class GroupEventReader
 {
-    public static IReadOnlyList<GroupEvent> ReadEvents(Update? update, IPeerResolver peers)
+    public static IReadOnlyList<GroupEvent> ReadEvents(Update? update, MessageContext context)
     {
         return update switch
         {
-            UpdateNewChannelMessage { message: Message added } => [BuildEvent(GroupEventKind.Added, added, peers)],
-            UpdateEditChannelMessage { message: Message edited } => [BuildEvent(GroupEventKind.Edited, edited, peers)],
+            UpdateNewChannelMessage { message: Message added } => [BuildEvent(GroupEventKind.Added, added, context)],
+            UpdateEditChannelMessage { message: Message edited } => [BuildEvent(GroupEventKind.Edited, edited, context)],
             UpdateDeleteChannelMessages deleted => [.. deleted.messages.Select(id => BuildDeletion(deleted.channel_id, id))],
             _ => [],
         };
     }
 
-    public static GroupEvent BuildEvent(GroupEventKind kind, Message source, IPeerResolver peers)
+    public static GroupEvent BuildEvent(GroupEventKind kind, Message source, MessageContext context)
     {
-        GroupMessage message = GroupMessageBuilder.BuildMessage(source, peers);
+        GroupMessage message = GroupMessageBuilder.BuildMessage(source, context);
         return new() { Kind = kind, GroupId = message.GroupId, MessageId = message.Id, Message = message };
     }
 

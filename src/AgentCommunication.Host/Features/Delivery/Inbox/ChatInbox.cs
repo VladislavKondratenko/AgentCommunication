@@ -160,7 +160,7 @@ internal sealed class ChatInbox : IChatInbox
                 .Select(x => x.Content)
                 .DistinctBy(x => x.Message.Id)
                 .Select(x => AgentMark.IsMarked(x.Message.Text) ? FillReplyCount(x, chat) : x)
-                .Select(_albumFinder.FillImageIds),
+                .Select(_albumFinder.FillAlbumIds),
         ];
     }
 

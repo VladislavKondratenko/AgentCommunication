@@ -1,4 +1,5 @@
 using AgentCommunication.Domain.Errors;
+using AgentCommunication.Domain.Messages;
 using AgentCommunication.Host.Resources;
 using AgentCommunication.Host.Tests.Features.Claims.Mocks;
 using AgentCommunication.Host.Tests.Features.Images.Mocks;
@@ -7,7 +8,7 @@ using Xunit;
 
 namespace AgentCommunication.Host.Tests.Features.Images.Download;
 
-public sealed class ImageDownloaderTests : IDisposable
+public sealed class AttachmentDownloaderTests : IDisposable
 {
     private const string Chat = "chat-1";
     private const long MessageId = 7;
@@ -21,7 +22,7 @@ public sealed class ImageDownloaderTests : IDisposable
         byte[] content = ImageExample.BuildWebp();
         string name = $"{FakeGroup.GroupId}_{MessageId}.webp";
         string expected = Path.Combine(_sandbox.DataFolder, "images", name);
-        _sandbox.Group.ImageContent = content;
+        _sandbox.Group.AttachmentContent = content;
 
         string path = await FetchAsync(MessageId);
 
@@ -33,13 +34,45 @@ public sealed class ImageDownloaderTests : IDisposable
         Assert.Equal([expected], files);
     }
 
+    [Fact(DisplayName = "Файл названо лише за групою й повідомленням; вміст будь-який і записаний без змін (X59)")]
+    public async Task DownloadFile_WhenFileIsNew()
+    {
+        byte[] content = [.. "KEY=local"u8];
+        string expected = Path.Combine(_sandbox.DataFolder, "images", $"{FakeGroup.GroupId}_{MessageId}.file");
+        _sandbox.Group.AttachmentContent = content;
+
+        string path = await FetchFileAsync();
+        string repeated = await FetchFileAsync();
+
+        byte[] saved = await File.ReadAllBytesAsync(path, _token);
+        Assert.Equal(expected, path);
+        Assert.Equal(expected, repeated);
+        Assert.Equal(content, saved);
+        Assert.Equal(AttachmentKind.File, _sandbox.Group.LastDownloadKind);
+        Assert.Equal(1, _sandbox.Group.DownloadCount);
+    }
+
+    [Fact(DisplayName = "Завантажений файл не віддається як зображення: про вид знову питають Telegram")]
+    public async Task DownloadImage_WhenFileIsSaved()
+    {
+        const int expectedCount = 2;
+        _sandbox.Group.AttachmentContent = [.. "KEY=local"u8];
+        await FetchFileAsync();
+
+        DomainException exception = await Assert.ThrowsAsync<DomainException>(() => FetchAsync(MessageId).AsTask());
+
+        Assert.Equal(ErrorCode.InvalidInput, exception.Code);
+        Assert.Equal(AttachmentKind.Image, _sandbox.Group.LastDownloadKind);
+        Assert.Equal(expectedCount, _sandbox.Group.DownloadCount);
+    }
+
     [Fact(DisplayName = "Повторний запит бере готовий файл, а за годину без звернень завантажує знову")]
     public async Task Download_WhenRepeated()
     {
         const int expectedCount = 2;
         TimeSpan recent = TimeSpan.FromMinutes(59);
         TimeSpan lifetime = TimeSpan.FromHours(1);
-        _sandbox.Group.ImageContent = ImageExample.BuildWebp();
+        _sandbox.Group.AttachmentContent = ImageExample.BuildWebp();
         string first = await FetchAsync(MessageId);
 
         _sandbox.AdvanceTime(recent);
@@ -60,7 +93,7 @@ public sealed class ImageDownloaderTests : IDisposable
     public async Task Download_WhenRequestsAreConcurrent()
     {
         TaskCompletionSource gate = new();
-        _sandbox.Group.ImageContent = ImageExample.BuildWebp();
+        _sandbox.Group.AttachmentContent = ImageExample.BuildWebp();
         _sandbox.Group.DownloadGate = gate.Task;
         Task<string> first = FetchAsync(MessageId).AsTask();
         Task<string> second = FetchAsync(MessageId).AsTask();
@@ -75,7 +108,7 @@ public sealed class ImageDownloaderTests : IDisposable
     [Fact(DisplayName = "Вміст, що не є зображенням, на диск не потрапляє")]
     public async Task Download_WhenContentIsOther()
     {
-        _sandbox.Group.ImageContent = [.. "#!/bin/sh"u8];
+        _sandbox.Group.AttachmentContent = [.. "#!/bin/sh"u8];
 
         DomainException exception = await Assert.ThrowsAsync<DomainException>(() => FetchAsync(MessageId).AsTask());
 
@@ -90,9 +123,15 @@ public sealed class ImageDownloaderTests : IDisposable
         _sandbox.Dispose();
     }
 
+    private ValueTask<string> FetchFileAsync()
+    {
+        AttachmentRequest request = new() { Session = HostSandbox.BuildSession(Chat), MessageId = MessageId };
+        return _sandbox.Agents.DownloadFileAsync(request, _token);
+    }
+
     private ValueTask<string> FetchAsync(long messageId)
     {
-        ImageRequest request = new() { Session = HostSandbox.BuildSession(Chat), MessageId = messageId };
+        AttachmentRequest request = new() { Session = HostSandbox.BuildSession(Chat), MessageId = messageId };
         return _sandbox.Agents.DownloadImageAsync(request, _token);
     }
 }

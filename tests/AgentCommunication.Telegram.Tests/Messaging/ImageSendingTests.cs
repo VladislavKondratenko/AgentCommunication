@@ -140,7 +140,7 @@ public sealed class ImageSendingTests
     public async Task SendAsync_WhenCaptionIsNearLimit(int extraLength, bool isAccepted)
     {
         string prefix = $"{AgentMark.Value} ";
-        int length = ImageLimits.MaximumCaptionLength - prefix.Length + extraLength;
+        int length = AttachmentLimits.MaximumCaptionLength - prefix.Length + extraLength;
         string caption = new('a', length);
 
         Exception? failure = await Record.ExceptionAsync(() => SendAsync(caption));
@@ -155,7 +155,7 @@ public sealed class ImageSendingTests
     [Fact(DisplayName = "Завелике зображення відхиляється до будь-якої мережі")]
     public async Task SendAsync_WhenImageIsTooLarge()
     {
-        byte[] content = new byte[ImageLimits.MaximumBytes + 1];
+        byte[] content = new byte[AttachmentLimits.MaximumBytes + 1];
         OutgoingMessage message = ImageSamples.BuildOutgoing(Caption);
         OutgoingImage image = ImageSamples.BuildImage(content);
 

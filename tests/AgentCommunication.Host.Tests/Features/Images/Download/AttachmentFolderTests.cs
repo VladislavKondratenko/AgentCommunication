@@ -1,4 +1,5 @@
 using AgentCommunication.Domain.Errors;
+using AgentCommunication.Domain.Messages;
 using AgentCommunication.Host.Features.Images.Download;
 using AgentCommunication.Host.Features.Images.Formats;
 using AgentCommunication.Host.Features.Projects.Storage;
@@ -10,8 +11,9 @@ using Xunit;
 
 namespace AgentCommunication.Host.Tests.Features.Images.Download;
 
-public sealed class ImageFolderTests : IDisposable
+public sealed class AttachmentFolderTests : IDisposable
 {
+    private const long GroupId = -100;
     private const string FolderName = "images";
     private const string ForeignName = "notes.png";
     private const int LargeLength = 20 * 1024 * 1024;
@@ -22,9 +24,9 @@ public sealed class ImageFolderTests : IDisposable
 
     private readonly TemporaryFolder _data = new();
     private readonly FakeTimeProvider _time = new(Start);
-    private readonly ImageFolder _folder;
+    private readonly AttachmentFolder _folder;
 
-    public ImageFolderTests()
+    public AttachmentFolderTests()
     {
         _folder = OpenFolder();
     }
@@ -71,14 +73,16 @@ public sealed class ImageFolderTests : IDisposable
     {
         string image = await SaveFileAsync(1, 1);
         string partial = WriteFile("-100_2.png.tmp");
+        string file = WriteFile("-100_3.file");
         string foreign = WriteFile(ForeignName);
         string similar = WriteFile("-100_1.png.bak");
-        using ImageFolder restarted = OpenFolder();
+        using AttachmentFolder restarted = OpenFolder();
 
         await restarted.RemoveObsoleteAsync(CancellationToken.None);
 
         Assert.False(File.Exists(image));
         Assert.False(File.Exists(partial));
+        Assert.False(File.Exists(file));
         Assert.True(File.Exists(foreign));
         Assert.True(File.Exists(similar));
     }
@@ -111,16 +115,18 @@ public sealed class ImageFolderTests : IDisposable
         Assert.False(File.Exists(busy));
     }
 
-    [Fact(DisplayName = "Файл зміненого повідомлення стирається, сусідній лишається")]
+    [Fact(DisplayName = "Усе завантажене зі зміненого повідомлення стирається, сусіднє лишається")]
     public async Task RemoveFile_WhenMessageChanged()
     {
         const long similarId = 11;
         string replaced = await SaveFileAsync(1, 1);
         string similar = await SaveFileAsync(similarId, 1);
+        string file = WriteFile("-100_1.file");
 
-        await _folder.RemoveFileAsync(BuildQuery(1), CancellationToken.None);
+        await _folder.RemoveFilesAsync(GroupId, 1, CancellationToken.None);
 
         Assert.False(File.Exists(replaced));
+        Assert.False(File.Exists(file));
         Assert.True(File.Exists(similar));
     }
 
@@ -128,10 +134,10 @@ public sealed class ImageFolderTests : IDisposable
     public async Task RemoveFile_WhenFileIsBusy()
     {
         string busy = await SaveFileAsync(1, 1);
-        ImageQuery image = BuildQuery(1);
+        AttachmentQuery image = BuildQuery(1);
         using (FileStream stream = new(busy, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            await _folder.RemoveFileAsync(image, CancellationToken.None);
+            await _folder.RemoveFilesAsync(GroupId, 1, CancellationToken.None);
         }
 
         string? found = await _folder.AcquireFileAsync(image, CancellationToken.None);
@@ -144,10 +150,10 @@ public sealed class ImageFolderTests : IDisposable
     [Fact(DisplayName = "Повідомлення змінили під час завантаження: старий вміст не записується, а новий — так")]
     public async Task SaveFile_WhenMessageChangedMeanwhile()
     {
-        ImageQuery image = BuildQuery(1);
-        DownloadedImage downloaded = BuildImage(1, 1);
+        AttachmentQuery image = BuildQuery(1);
+        DownloadedAttachment downloaded = BuildImage(1, 1);
         await _folder.AcquireFileAsync(image, CancellationToken.None);
-        await _folder.RemoveFileAsync(image, CancellationToken.None);
+        await _folder.RemoveFilesAsync(GroupId, 1, CancellationToken.None);
 
         string? outdated = await _folder.SaveFileAsync(downloaded, CancellationToken.None);
         await _folder.AcquireFileAsync(image, CancellationToken.None);
@@ -160,8 +166,8 @@ public sealed class ImageFolderTests : IDisposable
     [Fact(DisplayName = "Перерваний запис не дає недописаного файла, а наступна спроба вдається")]
     public async Task SaveFile_WhenCancelled()
     {
-        ImageQuery image = BuildQuery(1);
-        DownloadedImage downloaded = BuildImage(1, LargeLength);
+        AttachmentQuery image = BuildQuery(1);
+        DownloadedAttachment downloaded = BuildImage(1, LargeLength);
         using CancellationTokenSource cancelled = new();
         await cancelled.CancelAsync();
 
@@ -199,18 +205,18 @@ public sealed class ImageFolderTests : IDisposable
         _data.Dispose();
     }
 
-    private static ImageQuery BuildQuery(long messageId)
+    private static AttachmentQuery BuildQuery(long messageId)
     {
-        return new() { GroupId = -100, MessageId = messageId };
+        return new() { GroupId = GroupId, MessageId = messageId, Kind = AttachmentKind.Image };
     }
 
-    private static DownloadedImage BuildImage(long messageId, int length)
+    private static DownloadedAttachment BuildImage(long messageId, int length)
     {
         byte[] content = new byte[length];
-        return new() { Source = BuildQuery(messageId), Format = ImageFormat.Png, Content = content };
+        return new() { Source = BuildQuery(messageId), Extension = ImageFormats.PngExtension, Content = content };
     }
 
-    private ImageFolder OpenFolder()
+    private AttachmentFolder OpenFolder()
     {
         ProjectStoreOptions options = new() { DataFolder = _data.Path };
         return new(Options.Create(options), _time);
@@ -224,7 +230,7 @@ public sealed class ImageFolderTests : IDisposable
 
     private async Task<string> SaveFileAsync(long messageId, int length)
     {
-        DownloadedImage image = BuildImage(messageId, length);
+        DownloadedAttachment image = BuildImage(messageId, length);
         string? path = await _folder.SaveFileAsync(image, CancellationToken.None);
         Assert.NotNull(path);
         return path;

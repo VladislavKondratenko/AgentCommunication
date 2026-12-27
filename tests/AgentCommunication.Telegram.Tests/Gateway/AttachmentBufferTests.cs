@@ -1,18 +1,19 @@
+using AgentCommunication.Domain.Messages;
 using AgentCommunication.Telegram.Gateway;
 using AgentCommunication.Telegram.Notices;
 using Xunit;
 
 namespace AgentCommunication.Telegram.Tests.Gateway;
 
-public sealed class ImageBufferTests
+public sealed class AttachmentBufferTests
 {
-    private readonly byte[] _wholeLimit = new byte[ImageLimits.MaximumBytes];
+    private readonly byte[] _wholeLimit = new byte[AttachmentLimits.MaximumBytes];
     private readonly byte[] _extra = [1];
 
     [Fact(DisplayName = "Справжніх байтів більше за межу: запис обривається, хоч би який розмір було заявлено")]
     public async Task WriteAsync_WhenContentIsLargerThanLimit()
     {
-        using ImageBuffer buffer = new();
+        using AttachmentBuffer buffer = new(AttachmentKind.Image);
         await buffer.WriteAsync(_wholeLimit.AsMemory());
 
         GatewayException fromArray = await Assert.ThrowsAsync<GatewayException>(
@@ -24,14 +25,25 @@ public sealed class ImageBufferTests
         Assert.Equal(NoticeCode.ImageTooLarge, fromArray.Notice.Code);
         Assert.Equal(NoticeCode.ImageTooLarge, fromMemory.Notice.Code);
         Assert.Equal(NoticeCode.ImageTooLarge, fromSpan.Notice.Code);
-        Assert.Equal(ImageLimits.MaximumBytes, buffer.Length);
+        Assert.Equal(AttachmentLimits.MaximumBytes, buffer.Length);
+    }
+
+    [Fact(DisplayName = "Про завеликий файл сказано як про файл, а не зображення")]
+    public void Write_WhenFileIsTooLarge()
+    {
+        using AttachmentBuffer buffer = new(AttachmentKind.File);
+        buffer.Write(_wholeLimit, 0, _wholeLimit.Length);
+
+        GatewayException exception = Assert.Throws<GatewayException>(() => buffer.Write(_extra, 0, _extra.Length));
+
+        Assert.Equal(NoticeCode.FileTooLarge, exception.Notice.Code);
     }
 
     [Fact(DisplayName = "Частина далеко за межею обривається, навіть коли попередні ще не прийшли")]
     public void Write_WhenPartStartsAfterLimit()
     {
-        using ImageBuffer buffer = new();
-        buffer.Position = ImageLimits.MaximumBytes;
+        using AttachmentBuffer buffer = new(AttachmentKind.Image);
+        buffer.Position = AttachmentLimits.MaximumBytes;
 
         GatewayException exception = Assert.Throws<GatewayException>(() => buffer.Write(_extra, 0, _extra.Length));
 

@@ -47,6 +47,8 @@ internal static class NoticeTextBuilder
             NoticeCode.TooManyGroups => Texts.TooManyGroups,
             NoticeCode.ImageMissing => Texts.ImageMissing,
             NoticeCode.ImageTooLarge => Texts.ImageTooLarge,
+            NoticeCode.FileMissing => Texts.FileMissing,
+            NoticeCode.FileTooLarge => Texts.FileTooLarge,
             _ => Texts.UnexpectedFailure,
         };
     }

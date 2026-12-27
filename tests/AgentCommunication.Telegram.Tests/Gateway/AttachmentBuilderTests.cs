@@ -24,20 +24,63 @@ public sealed class AttachmentBuilderTests
         Assert.Null(attachment?.AlbumId);
     }
 
-    [Theory(DisplayName = "Документ є зображенням лише з дозволеним типом")]
+    [Theory(DisplayName = "Документ є зображенням лише з дозволеним типом, решта з назвою — файл; назву має лише файл")]
     [InlineData(Png, AttachmentKind.Image)]
     [InlineData("image/jpeg", AttachmentKind.Image)]
     [InlineData("image/webp", AttachmentKind.Image)]
-    [InlineData("image/gif", AttachmentKind.Other)]
-    [InlineData("application/pdf", AttachmentKind.Other)]
+    [InlineData("image/gif", AttachmentKind.File)]
+    [InlineData("application/pdf", AttachmentKind.File)]
+    [InlineData("application/octet-stream", AttachmentKind.File)]
     public void BuildAttachment_WhenDocument(string mimeType, AttachmentKind expectedKind)
     {
-        DocumentAttributeFilename name = new() { file_name = "secret-name.png" };
+        DocumentAttributeFilename name = new() { file_name = "name.bin" };
+        string? expectedName = expectedKind == AttachmentKind.File ? name.file_name : null;
 
         MessageAttachment? attachment = Build(MediaSamples.BuildDocument(mimeType, name));
 
         Assert.Equal(expectedKind, attachment?.Kind);
-        Assert.DoesNotContain(name.file_name, $"{attachment}", StringComparison.Ordinal);
+        Assert.Equal(expectedName, attachment?.FileName);
+    }
+
+    [Fact(DisplayName = "Документ без назви файлом не є")]
+    public void BuildAttachment_WhenNameIsMissing()
+    {
+        MessageAttachment? attachment = Build(MediaSamples.BuildDocument("application/pdf"));
+
+        Assert.Equal(AttachmentKind.Other, attachment?.Kind);
+    }
+
+    [Fact(DisplayName = "Стікер, емодзі, відео, анімація й музика з назвою файлом не є, голосове лишається голосовим")]
+    public void BuildAttachment_WhenMediaHasName()
+    {
+        DocumentAttribute[] marks =
+        [
+            new DocumentAttributeSticker(),
+            new DocumentAttributeCustomEmoji(),
+            new DocumentAttributeVideo(),
+            new DocumentAttributeAnimated(),
+            new DocumentAttributeAudio(),
+        ];
+        DocumentAttributeAudio voiceMark = new() { flags = DocumentAttributeAudio.Flags.voice };
+
+        MessageAttachment?[] media = [.. marks.Select(BuildNamed)];
+        MessageAttachment? voice = BuildNamed(voiceMark);
+
+        Assert.All(media, x => Assert.Equal(AttachmentKind.Other, x?.Kind));
+        Assert.All(media, x => Assert.Null(x?.FileName));
+        Assert.Equal(AttachmentKind.Voice, voice?.Kind);
+        Assert.Null(voice?.FileName);
+    }
+
+    [Fact(DisplayName = "Назва з самих невидимих символів: файл є, назви немає")]
+    public void BuildAttachment_WhenNameIsInvisible()
+    {
+        DocumentAttributeFilename name = new() { file_name = "\u200B\n" };
+
+        MessageAttachment? attachment = Build(MediaSamples.BuildDocument("text/plain", name));
+
+        Assert.Equal(AttachmentKind.File, attachment?.Kind);
+        Assert.Null(attachment?.FileName);
     }
 
     [Fact(DisplayName = "Стікер у форматі WebP зображенням не є")]
@@ -82,9 +125,15 @@ public sealed class AttachmentBuilderTests
         source.flags = Message.Flags.has_grouped_id;
         source.grouped_id = albumId;
 
-        GroupMessage message = GroupMessageBuilder.BuildMessage(source, author: null);
+        GroupMessage message = GroupMessageBuilder.BuildMessage(source, author: null, OwnerSamples.BuildOwner());
 
         Assert.Equal(albumId, message.Attachment?.AlbumId);
+    }
+
+    private static MessageAttachment? BuildNamed(DocumentAttribute mark)
+    {
+        DocumentAttributeFilename name = new() { file_name = "media.bin" };
+        return Build(MediaSamples.BuildDocument("application/octet-stream", name, mark));
     }
 
     private static MessageAttachment? Build(MessageMedia? media)

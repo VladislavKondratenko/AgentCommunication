@@ -13,15 +13,21 @@ internal sealed class SignalListener
     private readonly SignalQueue _signals;
     private readonly TranscriptInbox _transcripts;
     private readonly LibraryCallRunner _calls;
+    private readonly Func<User?> _findOwner;
     private int _keepAliveCount;
 
     public SignalListener(
-        IGroupWhitelist whitelist, SignalQueue signals, TranscriptInbox transcripts, LibraryCallRunner calls)
+        IGroupWhitelist whitelist,
+        SignalQueue signals,
+        TranscriptInbox transcripts,
+        LibraryCallRunner calls,
+        Func<User?> findOwner)
     {
         _whitelist = whitelist;
         _signals = signals;
         _transcripts = transcripts;
         _calls = calls;
+        _findOwner = findOwner;
     }
 
     public void StartListening(Client client)
@@ -88,15 +94,24 @@ internal sealed class SignalListener
             return;
         }
 
+        // Доки акаунт не названо, невідомо, чи згадано власника: повідомлення дочитається після входу.
+        User? owner = _findOwner();
+        bool isOutdated = owner is null || update is UpdateChannelTooLong;
         GatewaySignal signal = new()
         {
-            Kind = update is UpdateChannelTooLong ? GatewaySignalKind.GroupOutdated : GatewaySignalKind.Changed,
+            Kind = isOutdated ? GatewaySignalKind.GroupOutdated : GatewaySignalKind.Changed,
             GroupId = groupId,
             Position = position,
             PositionStep = step,
-            Events = GroupEventReader.ReadEvents(update, updates),
+            Events = owner is null ? [] : ReadEvents(update, updates, owner),
         };
         _signals.AddSignal(signal);
+    }
+
+    private static IReadOnlyList<GroupEvent> ReadEvents(Update update, UpdatesBase updates, User owner)
+    {
+        MessageContext context = new() { Peers = updates, Owner = owner };
+        return GroupEventReader.ReadEvents(update, context);
     }
 
     private void AcceptTranscript(UpdateTranscribedAudio update)

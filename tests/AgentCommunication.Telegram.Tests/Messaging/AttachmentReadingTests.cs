@@ -1,4 +1,5 @@
 using AgentCommunication.Domain.Errors;
+using AgentCommunication.Domain.Messages;
 using AgentCommunication.Telegram.Connection;
 using AgentCommunication.Telegram.Gateway;
 using AgentCommunication.Telegram.Messaging;
@@ -15,7 +16,13 @@ public sealed class AttachmentReadingTests
     private const long TooLongId = 1L + int.MaxValue;
     private const string Transcript = "готовий текст";
 
-    private static readonly ImageQuery Image = new() { GroupId = GroupId, MessageId = 7 };
+    private static readonly AttachmentQuery Image = new()
+    {
+        GroupId = GroupId,
+        MessageId = 7,
+        Kind = AttachmentKind.Image,
+    };
+
     private static readonly VoiceQuery Voice = new() { GroupId = GroupId, MessageId = 7 };
 
     private readonly ITelegramGateway _gateway = Substitute.For<ITelegramGateway>();
@@ -34,10 +41,10 @@ public sealed class AttachmentReadingTests
     public async Task Read_WhenGroupIsAllowed()
     {
         byte[] content = [1, 2, 3];
-        _gateway.DownloadImageAsync(Image, Arg.Any<CancellationToken>()).Returns(content);
+        _gateway.DownloadAttachmentAsync(Image, Arg.Any<CancellationToken>()).Returns(content);
         _gateway.FindTranscriptAsync(Voice, Arg.Any<CancellationToken>()).Returns(Transcript);
 
-        byte[] downloaded = await _messenger.DownloadImageAsync(Image, CancellationToken.None);
+        byte[] downloaded = await _messenger.DownloadAttachmentAsync(Image, CancellationToken.None);
         string? transcript = await _messenger.FindTranscriptAsync(Voice, CancellationToken.None);
 
         Assert.Same(content, downloaded);
@@ -63,13 +70,15 @@ public sealed class AttachmentReadingTests
         await AssertFailedAsync(ErrorCode.NotConnected, Voice);
     }
 
-    [Theory(DisplayName = "Немає зображення чи завелике — помилка аргументів")]
+    [Theory(DisplayName = "Немає вкладення чи завелике — помилка аргументів")]
     [InlineData((int)NoticeCode.ImageMissing)]
     [InlineData((int)NoticeCode.ImageTooLarge)]
-    public async Task DownloadImageAsync_WhenRefused(int notice)
+    [InlineData((int)NoticeCode.FileMissing)]
+    [InlineData((int)NoticeCode.FileTooLarge)]
+    public async Task DownloadAttachmentAsync_WhenRefused(int notice)
     {
         GatewayException refusal = new(GatewayFailure.InvalidRequest, (NoticeCode)notice);
-        _gateway.DownloadImageAsync(Image, Arg.Any<CancellationToken>()).ThrowsAsync(refusal);
+        _gateway.DownloadAttachmentAsync(Image, Arg.Any<CancellationToken>()).ThrowsAsync(refusal);
 
         await AssertFailedAsync(ErrorCode.InvalidInput, Image);
     }
@@ -80,13 +89,15 @@ public sealed class AttachmentReadingTests
     public async Task Read_WhenMessageIdIsImpossible(long messageId)
     {
         VoiceQuery voice = Voice with { MessageId = messageId };
-        ImageQuery image = Image with { MessageId = messageId };
+        AttachmentQuery image = Image with { MessageId = messageId };
+        AttachmentQuery file = image with { Kind = AttachmentKind.File };
 
         string? transcript = await _messenger.FindTranscriptAsync(voice, CancellationToken.None);
 
         Assert.Null(transcript);
         await AssertFailedAsync(ErrorCode.InvalidInput, image);
-        await _gateway.DidNotReceiveWithAnyArgs().DownloadImageAsync(Image, default);
+        await AssertFailedAsync(ErrorCode.InvalidInput, file);
+        await _gateway.DidNotReceiveWithAnyArgs().DownloadAttachmentAsync(Image, default);
         await _gateway.DidNotReceiveWithAnyArgs().FindTranscriptAsync(Voice, default);
     }
 
@@ -99,10 +110,10 @@ public sealed class AttachmentReadingTests
         await AssertFailedAsync(ErrorCode.NotConnected, Voice);
     }
 
-    private async Task AssertFailedAsync(ErrorCode expectedCode, ImageQuery query)
+    private async Task AssertFailedAsync(ErrorCode expectedCode, AttachmentQuery query)
     {
         DomainException exception = await Assert.ThrowsAsync<DomainException>(
-            () => _messenger.DownloadImageAsync(query, CancellationToken.None).AsTask());
+            () => _messenger.DownloadAttachmentAsync(query, CancellationToken.None).AsTask());
         Assert.Equal(expectedCode, exception.Code);
     }
 

@@ -1,4 +1,3 @@
-using AgentCommunication.Host.Features.Images.Formats;
 using AgentCommunication.Host.Features.Projects.Storage;
 using AgentCommunication.Protocol.Channel;
 using AgentCommunication.Telegram;
@@ -6,8 +5,9 @@ using Microsoft.Extensions.Options;
 
 namespace AgentCommunication.Host.Features.Images.Download;
 
-internal sealed class ImageFolder : IImageFolder, IDisposable
+internal sealed class AttachmentFolder : IAttachmentFolder, IDisposable
 {
+    // Назва старша за файли (X59): інша лишила б на диску завантажене попередньою версією.
     private const string FolderName = "images";
 
     // X52.
@@ -17,24 +17,24 @@ internal sealed class ImageFolder : IImageFolder, IDisposable
     private static readonly TimeSpan Lifetime = TimeSpan.FromHours(1);
 
     private readonly string _path;
-    private readonly ImageFiles _files;
+    private readonly AttachmentFiles _files;
     private readonly TimeProvider _timeProvider;
     // Семафор, а не lock: файл до 20 МБ пишеться асинхронно, і ті, хто чекає, не тримають потоків.
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     // Завантаження, що тривають: true — повідомлення тим часом змінили, тож завантажене вже старе.
-    private readonly Dictionary<ImageQuery, bool> _downloads = [];
+    private readonly Dictionary<AttachmentQuery, bool> _downloads = [];
 
     private bool _isCleared;
 
-    public ImageFolder(IOptions<ProjectStoreOptions> options, TimeProvider timeProvider)
+    public AttachmentFolder(IOptions<ProjectStoreOptions> options, TimeProvider timeProvider)
     {
         _path = Path.Combine(options.Value.DataFolder, FolderName);
         _files = new(_path);
         _timeProvider = timeProvider;
     }
 
-    public async ValueTask<string?> AcquireFileAsync(ImageQuery image, CancellationToken cancellationToken)
+    public async ValueTask<string?> AcquireFileAsync(AttachmentQuery attachment, CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(cancellationToken);
         try
@@ -42,12 +42,12 @@ internal sealed class ImageFolder : IImageFolder, IDisposable
             _files.EnsureNotLinked();
             RemoveLeftovers();
 
-            FileInfo? file = ImageFormats.All
-                .Select(x => new FileInfo(_files.BuildPath(image, x)))
+            FileInfo? file = AttachmentExtensions.GetPossible(attachment.Kind)
+                .Select(x => new FileInfo(_files.BuildPath(attachment, x)))
                 .FirstOrDefault(x => x.Exists && x.LinkTarget is null && IsExpired(x) is false);
             if (file is null)
             {
-                _downloads[image] = false;
+                _downloads[attachment] = false;
                 return null;
             }
 
@@ -60,22 +60,22 @@ internal sealed class ImageFolder : IImageFolder, IDisposable
         }
     }
 
-    public async ValueTask<string?> SaveFileAsync(DownloadedImage image, CancellationToken cancellationToken)
+    public async ValueTask<string?> SaveFileAsync(DownloadedAttachment attachment, CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(cancellationToken);
         try
         {
             _files.EnsureNotLinked();
             RemoveLeftovers();
-            if (_downloads.Remove(image.Source, out bool isReplaced) && isReplaced)
+            if (_downloads.Remove(attachment.Source, out bool isReplaced) && isReplaced)
             {
                 return null;
             }
 
             DataFolder.Create(_path);
 
-            FileInfo file = new(_files.BuildPath(image.Source, image.Format));
-            await ImageFiles.WriteAsync(file, image, cancellationToken);
+            FileInfo file = new(_files.BuildPath(attachment.Source, attachment.Extension));
+            await AttachmentFiles.WriteAsync(file, attachment, cancellationToken);
             // Час файла — за тим самим годинником, за яким рахується строк життя.
             File.SetLastWriteTimeUtc(file.FullName, GetNow());
             RemoveUnneeded(file.Name);
@@ -87,19 +87,20 @@ internal sealed class ImageFolder : IImageFolder, IDisposable
         }
     }
 
-    public async ValueTask RemoveFileAsync(ImageQuery image, CancellationToken cancellationToken)
+    public async ValueTask RemoveFilesAsync(long groupId, long messageId, CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(cancellationToken);
         try
         {
             RemoveLeftovers();
-            if (_downloads.ContainsKey(image))
+            AttachmentQuery[] running =
+                [.. _downloads.Keys.Where(x => x.GroupId == groupId && x.MessageId == messageId)];
+            foreach (AttachmentQuery attachment in running)
             {
-                _downloads[image] = true;
+                _downloads[attachment] = true;
             }
 
-            HashSet<string> paths = [.. ImageFormats.All.Select(x => _files.BuildPath(image, x))];
-            foreach (FileInfo file in _files.FindOwnFiles().Where(x => paths.Contains(x.FullName)))
+            foreach (FileInfo file in _files.FindMessageFiles(groupId, messageId))
             {
                 RemoveReplaced(file);
             }
@@ -139,7 +140,7 @@ internal sealed class ImageFolder : IImageFolder, IDisposable
 
         foreach (FileInfo file in _files.FindOwnFiles())
         {
-            ImageFiles.TryDelete(file);
+            AttachmentFiles.TryDelete(file);
         }
 
         _isCleared = true;
@@ -148,7 +149,7 @@ internal sealed class ImageFolder : IImageFolder, IDisposable
     // Зайнятий файл одразу стає застарілим: його вже не віддадуть, а зітре наступне очищення.
     private static void RemoveReplaced(FileInfo file)
     {
-        if (ImageFiles.TryDelete(file) is false)
+        if (AttachmentFiles.TryDelete(file) is false)
         {
             File.SetLastWriteTimeUtc(file.FullName, DateTime.UnixEpoch);
         }
@@ -162,7 +163,7 @@ internal sealed class ImageFolder : IImageFolder, IDisposable
         {
             long length = file.Length;
             bool isUnneeded = IsExpired(file) || totalBytes > MaximumTotalBytes;
-            if (isUnneeded && ImageFiles.TryDelete(file))
+            if (isUnneeded && AttachmentFiles.TryDelete(file))
             {
                 totalBytes -= length;
             }

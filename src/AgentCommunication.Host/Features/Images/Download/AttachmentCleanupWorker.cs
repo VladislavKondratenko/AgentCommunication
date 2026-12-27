@@ -3,16 +3,16 @@ using Microsoft.Extensions.Logging;
 
 namespace AgentCommunication.Host.Features.Images.Download;
 
-/// <summary>Стирає застарілі зображення, навіть коли нових ніхто не завантажує (X52).</summary>
-internal sealed class ImageCleanupWorker : BackgroundService
+/// <summary>Стирає застарілі зображення й файли, навіть коли нових ніхто не завантажує (X52, X59).</summary>
+internal sealed class AttachmentCleanupWorker : BackgroundService
 {
     private static readonly TimeSpan CheckPeriod = TimeSpan.FromMinutes(10);
 
-    private readonly IImageFolder _folder;
+    private readonly IAttachmentFolder _folder;
     private readonly TimeProvider _timeProvider;
-    private readonly ILogger<ImageCleanupWorker> _logger;
+    private readonly ILogger<AttachmentCleanupWorker> _logger;
 
-    public ImageCleanupWorker(IImageFolder folder, TimeProvider timeProvider, ILogger<ImageCleanupWorker> logger)
+    public AttachmentCleanupWorker(IAttachmentFolder folder, TimeProvider timeProvider, ILogger<AttachmentCleanupWorker> logger)
     {
         _folder = folder;
         _timeProvider = timeProvider;
@@ -37,7 +37,7 @@ internal sealed class ImageCleanupWorker : BackgroundService
         }
         catch (Exception exception) when (cancellationToken.IsCancellationRequested is false)
         {
-            _logger.LogError(exception, "Не вдалося прибрати тимчасові зображення, спробуємо пізніше");
+            _logger.LogError(exception, "Не вдалося прибрати тимчасові файли, спробуємо пізніше");
         }
     }
 }

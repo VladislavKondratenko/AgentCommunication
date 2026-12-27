@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using AgentCommunication.Domain.Errors;
 using AgentCommunication.Host.Features.Images.Formats;
@@ -6,17 +7,17 @@ using AgentCommunication.Telegram;
 
 namespace AgentCommunication.Host.Features.Images.Download;
 
-/// <summary>Файли теки зображень: назви, пошук своїх серед чужих, запис і стирання. Черги звернень тут немає.</summary>
+/// <summary>Файли теки тимчасових вкладень: назви, пошук своїх серед чужих, запис і стирання. Черги звернень тут немає.</summary>
 // partial вимагає генератор регулярних виразів (S1).
-internal sealed partial class ImageFiles
+internal sealed partial class AttachmentFiles
 {
     private const string TemporarySuffix = ".tmp";
     private const string Extensions =
-        $"{ImageFormats.PngExtension}|{ImageFormats.JpegExtension}|{ImageFormats.WebpExtension}";
+        $"{ImageFormats.PngExtension}|{ImageFormats.JpegExtension}|{ImageFormats.WebpExtension}|{AttachmentExtensions.File}";
 
     private readonly string _path;
 
-    public ImageFiles(string path)
+    public AttachmentFiles(string path)
     {
         _path = path;
     }
@@ -31,11 +32,17 @@ internal sealed partial class ImageFiles
         }
     }
 
-    public string BuildPath(ImageQuery image, ImageFormat format)
+    public string BuildPath(AttachmentQuery attachment, string extension)
     {
-        string extension = ImageFormats.GetExtension(format);
-        FormattableString name = $"{image.GroupId}_{image.MessageId}.{extension}";
-        return Path.Combine(_path, FormattableString.Invariant(name));
+        string prefix = BuildPrefix(attachment.GroupId, attachment.MessageId);
+        return Path.Combine(_path, $"{prefix}{extension}");
+    }
+
+    /// <summary>Файли повідомлення, хоч би що в ньому було: під час редагування зображення міняють і на файл.</summary>
+    public IReadOnlyList<FileInfo> FindMessageFiles(long groupId, long messageId)
+    {
+        string prefix = BuildPrefix(groupId, messageId);
+        return [.. FindOwnFiles().Where(x => x.Name.StartsWith(prefix, StringComparison.Ordinal))];
     }
 
     /// <summary>Спершу найдавніші за зверненням.</summary>
@@ -56,14 +63,14 @@ internal sealed partial class ImageFiles
         ];
     }
 
-    public static async ValueTask WriteAsync(FileInfo file, DownloadedImage image, CancellationToken cancellationToken)
+    public static async ValueTask WriteAsync(FileInfo file, DownloadedAttachment attachment, CancellationToken cancellationToken)
     {
         string temporaryPath = $"{file.FullName}{TemporarySuffix}";
         // Видалити й створити наново: під цією назвою могло б лежати посилання назовні.
         File.Delete(temporaryPath);
         await using (FileStream stream = OpenNewFile(temporaryPath))
         {
-            await stream.WriteAsync(image.Content, cancellationToken);
+            await stream.WriteAsync(attachment.Content, cancellationToken);
         }
 
         File.Move(temporaryPath, file.FullName, overwrite: true);
@@ -80,6 +87,11 @@ internal sealed partial class ImageFiles
         {
             return false;
         }
+    }
+
+    private static string BuildPrefix(long groupId, long messageId)
+    {
+        return string.Create(CultureInfo.InvariantCulture, $"{groupId}_{messageId}.");
     }
 
     private static FileStream OpenNewFile(string path)

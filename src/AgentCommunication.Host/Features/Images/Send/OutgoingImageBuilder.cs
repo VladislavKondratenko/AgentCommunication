@@ -55,7 +55,7 @@ internal sealed class OutgoingImageBuilder : IOutgoingImageBuilder
 
     private static bool IsFile(ImageSize size, int contentLength)
     {
-        return size.LongerSide > ImageLimits.MaximumPhotoSide
+        return size.LongerSide > AttachmentLimits.MaximumPhotoSide
             || size.LongerSide > size.ShorterSide * MaximumPhotoRatio
             || contentLength > MaximumPhotoBytes;
     }

@@ -17,4 +17,9 @@ public sealed record class InboxMessage
     /// <c>null</c> — інших зображень немає або вони ще невідомі.
     /// </summary>
     public IReadOnlyList<long>? AlbumImageIds { get; init; }
+    /// <summary>
+    /// Те саме для файлів (X59). Окремо від зображень, бо команда інша, а картинка, надіслана файлом, стоїть в одному альбомі з
+    /// рештою файлів.
+    /// </summary>
+    public IReadOnlyList<long>? AlbumFileIds { get; init; }
 }

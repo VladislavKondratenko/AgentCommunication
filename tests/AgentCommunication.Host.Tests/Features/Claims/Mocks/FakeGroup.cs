@@ -29,6 +29,7 @@ internal sealed class FakeGroup : IGroupMessenger
     public int SentCount { get; private set; }
     public long LastSentId { get; private set; }
     public int DownloadCount { get; private set; }
+    public AttachmentKind LastDownloadKind { get; private set; }
     public IReadOnlyList<OutgoingMessage> Outgoing => _outgoing;
 
     /// <summary>Зображення, чиї байти почали передаватися, хоч би чим це скінчилося.</summary>
@@ -40,7 +41,7 @@ internal sealed class FakeGroup : IGroupMessenger
     public long? FailingGroupId { get; set; }
     public long? HangingGroupId { get; set; }
     public bool IsReadLagging { get; set; }
-    public byte[] ImageContent { get; set; } = [];
+    public byte[] AttachmentContent { get; set; } = [];
 
     /// <summary>Доки не завершено, завантаження триває.</summary>
     public Task DownloadGate { get; set; } = Task.CompletedTask;
@@ -78,10 +79,14 @@ internal sealed class FakeGroup : IGroupMessenger
 
     public GroupMessage AddAlbumImage(long authorId, string text, long albumId)
     {
-        MessageAttachment image = new() { Kind = AttachmentKind.Image, AlbumId = albumId };
-        GroupMessage message = AddMessage(authorId, text) with { Attachment = image };
-        ReplaceMessage(message);
-        return message;
+        GroupMessage draft = AddMessage(authorId, text);
+        return AddToAlbum(draft, AttachmentKind.Image, albumId);
+    }
+
+    public GroupMessage AddAlbumFile(long authorId, string text, long albumId)
+    {
+        GroupMessage draft = AddMessage(authorId, text);
+        return AddToAlbum(draft, AttachmentKind.File, albumId);
     }
 
     public GroupMessage AddToOtherGroup(long authorId, string text)
@@ -139,11 +144,12 @@ internal sealed class FakeGroup : IGroupMessenger
         return ValueTask.FromResult(sent);
     }
 
-    public async ValueTask<byte[]> DownloadImageAsync(ImageQuery query, CancellationToken cancellationToken)
+    public async ValueTask<byte[]> DownloadAttachmentAsync(AttachmentQuery query, CancellationToken cancellationToken)
     {
         DownloadCount++;
+        LastDownloadKind = query.Kind;
         await DownloadGate.WaitAsync(cancellationToken);
-        return ImageContent;
+        return AttachmentContent;
     }
 
     public async ValueTask<string?> FindTranscriptAsync(VoiceQuery query, CancellationToken cancellationToken)
@@ -152,6 +158,14 @@ internal sealed class FakeGroup : IGroupMessenger
         _transcribedIds.Add(query.MessageId);
         await TranscriptGate.WaitAsync(cancellationToken);
         return TranscriptFailure is null ? Transcript : throw TranscriptFailure;
+    }
+
+    private GroupMessage AddToAlbum(GroupMessage draft, AttachmentKind kind, long albumId)
+    {
+        MessageAttachment attachment = new() { Kind = kind, AlbumId = albumId };
+        GroupMessage message = draft with { Attachment = attachment };
+        ReplaceMessage(message);
+        return message;
     }
 
     private GroupMessage BuildMessage(long authorId, string text)

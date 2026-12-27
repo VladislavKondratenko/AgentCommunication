@@ -42,14 +42,14 @@ internal sealed class GroupMessenger : IGroupMessenger
     public ValueTask<GroupMessage> SendAsync(OutgoingMessage message, CancellationToken cancellationToken) =>
         _sender.SendAsync(message, cancellationToken);
 
-    public async ValueTask<byte[]> DownloadImageAsync(ImageQuery query, CancellationToken cancellationToken)
+    public async ValueTask<byte[]> DownloadAttachmentAsync(AttachmentQuery query, CancellationToken cancellationToken)
     {
         ITelegramGateway gateway = RequireGateway(query.GroupId);
         try
         {
             return IsMessageId(query.MessageId)
-                ? await gateway.DownloadImageAsync(query, cancellationToken)
-                : throw ImageErrors.BuildMissing();
+                ? await gateway.DownloadAttachmentAsync(query, cancellationToken)
+                : throw AttachmentErrors.BuildMissing(query.Kind);
         }
         catch (GatewayException exception)
         {

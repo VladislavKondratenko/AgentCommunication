@@ -80,17 +80,17 @@ internal sealed class MessageSender : IMessageSender
 
     private static void RequireSizeLimit(OutgoingImage image)
     {
-        if (image.Content.Length > ImageLimits.MaximumBytes)
+        if (image.Content.Length > AttachmentLimits.MaximumBytes)
         {
-            throw ImageErrors.BuildTooLarge();
+            throw AttachmentErrors.BuildTooLarge(AttachmentKind.Image);
         }
     }
 
     private static void RequireCaptionLimit(string caption)
     {
-        if (caption.Length > ImageLimits.MaximumCaptionLength)
+        if (caption.Length > AttachmentLimits.MaximumCaptionLength)
         {
-            string limit = ImageLimits.MaximumCaptionLength.ToString(CultureInfo.InvariantCulture);
+            string limit = AttachmentLimits.MaximumCaptionLength.ToString(CultureInfo.InvariantCulture);
             string text = Texts.FormatText(Texts.CaptionTooLong, limit);
             throw new DomainException(ErrorCode.InvalidInput, text);
         }

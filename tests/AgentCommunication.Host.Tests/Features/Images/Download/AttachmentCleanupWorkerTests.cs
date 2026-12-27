@@ -6,11 +6,11 @@ using Xunit;
 
 namespace AgentCommunication.Host.Tests.Features.Images.Download;
 
-public sealed class ImageCleanupWorkerTests
+public sealed class AttachmentCleanupWorkerTests
 {
     private const int SuccessNumber = 3;
 
-    private readonly IImageFolder _folder = Substitute.For<IImageFolder>();
+    private readonly IAttachmentFolder _folder = Substitute.For<IAttachmentFolder>();
     private readonly LogRecorder _log = new();
     private readonly TaskCompletionSource _succeeded = new();
 
@@ -24,7 +24,7 @@ public sealed class ImageCleanupWorkerTests
         HastyTimeProvider time = new();
         _folder.When(x => x.RemoveObsoleteAsync(Arg.Any<CancellationToken>())).Do(_ => FailUntilSuccess());
         using ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddProvider(_log));
-        using ImageCleanupWorker worker = new(_folder, time, loggerFactory.CreateLogger<ImageCleanupWorker>());
+        using AttachmentCleanupWorker worker = new(_folder, time, loggerFactory.CreateLogger<AttachmentCleanupWorker>());
 
         await worker.StartAsync(token);
         await _succeeded.Task.WaitAsync(timeout, token);

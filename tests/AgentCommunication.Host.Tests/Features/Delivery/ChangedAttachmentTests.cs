@@ -12,7 +12,7 @@ using Xunit;
 
 namespace AgentCommunication.Host.Tests.Features.Delivery;
 
-public sealed class ChangedImageTests : IAsyncLifetime
+public sealed class ChangedAttachmentTests : IAsyncLifetime
 {
     private const string Chat = "chat";
 
@@ -23,7 +23,7 @@ public sealed class ChangedImageTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        _sandbox.Group.ImageContent = ImageExample.BuildWebp();
+        _sandbox.Group.AttachmentContent = ImageExample.BuildWebp();
         await _sandbox.ReadMissedAsync(_token);
     }
 
@@ -44,6 +44,38 @@ public sealed class ChangedImageTests : IAsyncLifetime
         string otherPath = await FetchAsync(other);
 
         await _sandbox.PublishAsync(kind, image, _token);
+
+        Assert.False(File.Exists(path));
+        Assert.True(File.Exists(otherPath));
+    }
+
+    [Theory(DisplayName = "Файл стирається так само, навіть коли його замінили зображенням (X59)")]
+    [InlineData(GroupEventKind.Edited)]
+    [InlineData(GroupEventKind.Deleted)]
+    public async Task Accept_WhenFileChanged(GroupEventKind kind)
+    {
+        GroupMessage file = await PublishFileAsync();
+        MessageAttachment image = new() { Kind = AttachmentKind.Image };
+        GroupMessage changed = file with { Attachment = image };
+        string path = await FetchFileAsync(file);
+
+        await _sandbox.PublishAsync(kind, changed, _token);
+
+        Assert.False(File.Exists(path));
+    }
+
+    [Theory(DisplayName = "Зміну чи видалення файла під час розриву теж видно з історії")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReadMissed_WhenFileChanged(bool isEdited)
+    {
+        GroupMessage file = await PublishFileAsync();
+        GroupMessage other = await PublishFileAsync();
+        string path = await FetchFileAsync(file);
+        string otherPath = await FetchFileAsync(other);
+        ReplaceSilently(file, isEdited);
+
+        await _sandbox.RestoreConnectionAsync(_token);
 
         Assert.False(File.Exists(path));
         Assert.True(File.Exists(otherPath));
@@ -90,10 +122,9 @@ public sealed class ChangedImageTests : IAsyncLifetime
         const int expectedCount = 2;
         GroupMessage image = await PublishImageAsync();
         GroupMessage edited = image with { EditedAt = image.SentAt };
-        ImageQuery query = new() { GroupId = image.GroupId, MessageId = image.Id };
-        IImageFolder folder = Substitute.For<IImageFolder>();
-        folder.RemoveFileAsync(query, _token).Returns(_ => ValueTask.FromException(new IOException()));
-        ChangedImageCleaner cleaner = new(folder, NullLogger<ChangedImageCleaner>.Instance);
+        IAttachmentFolder folder = Substitute.For<IAttachmentFolder>();
+        folder.RemoveFilesAsync(image.GroupId, image.Id, _token).Returns(_ => ValueTask.FromException(new IOException()));
+        ChangedAttachmentCleaner cleaner = new(folder, NullLogger<ChangedAttachmentCleaner>.Instance);
         GroupEvent edit = new()
         {
             Kind = GroupEventKind.Edited,
@@ -111,7 +142,7 @@ public sealed class ChangedImageTests : IAsyncLifetime
         await cleaner.AcceptEventAsync(edit, _token);
         await cleaner.AcceptHistoryAsync(history, _token);
 
-        await folder.Received(expectedCount).RemoveFileAsync(query, _token);
+        await folder.Received(expectedCount).RemoveFilesAsync(image.GroupId, image.Id, _token);
     }
 
     private void ReplaceSilently(GroupMessage image, bool isEdited)
@@ -135,6 +166,14 @@ public sealed class ChangedImageTests : IAsyncLifetime
         return image;
     }
 
+    private async ValueTask<GroupMessage> PublishFileAsync()
+    {
+        GroupMessage draft = _sandbox.Group.AddMessage(FakeGroup.OwnerId, "налаштування");
+        GroupMessage file = _sandbox.Group.AddAttachment(draft, AttachmentKind.File);
+        await _sandbox.PublishAsync(file, _token);
+        return file;
+    }
+
     private async ValueTask WaitDownloadAsync()
     {
         TimeSpan timeout = TimeSpan.FromSeconds(10);
@@ -146,9 +185,15 @@ public sealed class ChangedImageTests : IAsyncLifetime
         }
     }
 
+    private ValueTask<string> FetchFileAsync(GroupMessage file)
+    {
+        AttachmentRequest request = new() { Session = HostSandbox.BuildSession(Chat), MessageId = file.Id };
+        return _sandbox.Agents.DownloadFileAsync(request, _token);
+    }
+
     private ValueTask<string> FetchAsync(GroupMessage image)
     {
-        ImageRequest request = new() { Session = HostSandbox.BuildSession(Chat), MessageId = image.Id };
+        AttachmentRequest request = new() { Session = HostSandbox.BuildSession(Chat), MessageId = image.Id };
         return _sandbox.Agents.DownloadImageAsync(request, _token);
     }
 }

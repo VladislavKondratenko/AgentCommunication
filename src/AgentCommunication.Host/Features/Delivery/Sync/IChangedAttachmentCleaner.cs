@@ -4,10 +4,11 @@ using AgentCommunication.Telegram;
 namespace AgentCommunication.Host.Features.Delivery.Sync;
 
 /// <summary>
-/// Стирає тимчасові файли зображень, повідомлення яких змінили чи видалили (X52): інакше агент ще годину бачив би старе.
+/// Стирає завантажені зображення й файли, повідомлення яких змінили чи видалили (X52, X59): інакше агент ще годину бачив би
+/// старе.
 /// Збій журналюється тут і доставки не зупиняє.
 /// </summary>
-internal interface IChangedImageCleaner
+internal interface IChangedAttachmentCleaner
 {
     public ValueTask AcceptEventAsync(GroupEvent groupEvent, CancellationToken cancellationToken);
 

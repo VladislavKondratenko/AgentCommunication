@@ -33,8 +33,8 @@ internal sealed class WTelegramGatewayFactory : ITelegramGatewayFactory
         ClientSettings settings = new(request, calls);
         SignalQueue signals = new();
         TranscriptInbox transcripts = new();
-        SignalListener listener = new(_whitelist, signals, transcripts, calls);
         Client client = CreateClient(request, settings);
+        SignalListener listener = new(_whitelist, signals, transcripts, calls, () => client.User);
         listener.StartListening(client);
 
         SupergroupFinder groups = new(client, calls, _cache);
