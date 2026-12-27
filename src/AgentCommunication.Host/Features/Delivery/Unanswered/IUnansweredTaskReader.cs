@@ -8,7 +8,7 @@ namespace AgentCommunication.Host.Features.Delivery.Unanswered;
 /// </summary>
 internal interface IUnansweredTaskReader
 {
-    /// <summary>Без зв'язку чи прочитаної історії — порожньо: чи є відповідь, невідомо.</summary>
+    /// <summary>За групою, потім за Id. Без зв'язку чи прочитаної історії — порожньо: чи є відповідь, невідомо.</summary>
     public ValueTask<IReadOnlyList<GroupMessage>> GetTasksAsync(CancellationToken cancellationToken);
 
     /// <summary>Та сама перевірка для однієї задачі за найсвіжішою історією.</summary>

@@ -36,6 +36,12 @@ internal interface IChatInbox
     public IReadOnlyList<Letter> GetWakingLetters();
 
     /// <summary>
+    /// Непрочитана задача власника з адресатом, чинним зараз; <c>null</c> — її вже прочитали або у скриньки вона не
+    /// потрапляла.
+    /// </summary>
+    public Letter? FindUnreadTask(long groupId, long messageId);
+
+    /// <summary>
     /// Забирає непрочитане, про одне повідомлення — один лист. Якщо все разом завелике для виводу хука, віддає
     /// найважливіше, а решта чекає наступного читання. Скасований виклик нічого не забирає.
     /// </summary>

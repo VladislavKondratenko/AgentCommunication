@@ -23,8 +23,11 @@ internal sealed class UnansweredTaskWatcher : IUnansweredTaskWatcher
         IReadOnlyList<GroupMessage> dueTasks = [.. tasks.Where(_schedule.IsDue)];
         foreach (GroupMessage task in dueTasks)
         {
-            _schedule.SetAttempted(task);
-            await _sender.TrySendAsync(task, cancellationToken);
+            bool isAttempted = await _sender.TrySendAsync(task, cancellationToken);
+            if (isAttempted)
+            {
+                _schedule.SetAttempted(task);
+            }
         }
     }
 }

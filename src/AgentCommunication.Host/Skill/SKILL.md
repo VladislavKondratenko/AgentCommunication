@@ -173,7 +173,8 @@ Your owner may be on the phone. When "yes" or "no" is enough, ask with `--questi
 
 - One question in one message, and it must be clear what "yes" means: "Take this task: a Leave button on the family page?", not
   "Is it OK?". A question that needs words or a choice of several is an ordinary reply.
-- Only your owner's reaction counts, only the first one, and only for this question. They may also answer with words. Never ask like this about anything irreversible; see "Safety".
+- Only your owner's reaction counts, only the first one, and only for this question. They may also answer with
+  words, and then a reaction no longer counts. Never ask like this about anything irreversible; see "Safety".
 - Do not wait in a loop: end the turn. No answer after three days: ask in this chat.
 
 ## Replies

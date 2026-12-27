@@ -20,6 +20,7 @@ public sealed class UnansweredTaskWatcherTests : IAsyncLifetime
     private const string ReplyText = "Уточнення";
 
     private static readonly TimeSpan AnswerPause = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan CheckPeriod = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan Moment = TimeSpan.FromSeconds(1);
 
     private readonly HostSandbox _sandbox = new();
@@ -43,11 +44,9 @@ public sealed class UnansweredTaskWatcherTests : IAsyncLifetime
         GroupMessage task = await PublishAsync(FakeGroup.OwnerId, TaskText);
 
         await CheckAsync();
-        _sandbox.AdvanceTime(AnswerPause - Moment);
-        await CheckAsync();
+        await AdvanceTimeAsync(AnswerPause - Moment);
         int earlyCount = _sandbox.Group.SentCount;
-        _sandbox.AdvanceTime(Moment);
-        await CheckAsync();
+        await AdvanceTimeAsync(Moment);
         await CheckAsync();
 
         OutgoingMessage notice = Assert.Single(_sandbox.Group.Outgoing);
@@ -67,8 +66,7 @@ public sealed class UnansweredTaskWatcherTests : IAsyncLifetime
 
         await CheckAsync();
         int firstCount = _sandbox.Group.SentCount;
-        _sandbox.AdvanceTime(AnswerPause);
-        await CheckAsync();
+        await AdvanceTimeAsync(AnswerPause);
 
         Assert.Equal(0, firstCount);
         Assert.Equal(expectedCount, _sandbox.Group.SentCount);
@@ -139,7 +137,8 @@ public sealed class UnansweredTaskWatcherTests : IAsyncLifetime
     {
         GroupMessage task = await PublishAsync(FakeGroup.OwnerId, TaskText);
         await CheckAsync();
-        _sandbox.AdvanceTime(AnswerPause);
+        await AdvanceTimeAsync(AnswerPause - Moment);
+        _sandbox.AdvanceTime(Moment);
         IAgentMessenger messenger = _sandbox.GetService<IAgentMessenger>();
         IGroupHistory history = _sandbox.GetService<IGroupHistory>();
         OutgoingMessage earlier = new() { GroupId = FakeGroup.GroupId, Text = ReplyText };
@@ -213,6 +212,100 @@ public sealed class UnansweredTaskWatcherTests : IAsyncLifetime
         Assert.Empty(received);
     }
 
+    [Fact(DisplayName = "Після сну комп'ютера відлік 5 хвилин починається знову")]
+    public async Task Check_WhenComputerSlept()
+    {
+        await PublishAsync(FakeGroup.OwnerId, TaskText);
+        await CheckAsync();
+        _sandbox.AdvanceTime(AnswerPause);
+
+        await CheckAsync();
+        await AdvanceTimeAsync(AnswerPause - Moment);
+        int earlyCount = _sandbox.Group.SendAttemptCount;
+        await AdvanceTimeAsync(Moment);
+
+        Assert.Equal(0, earlyCount);
+        Assert.Equal(1, _sandbox.Group.SentCount);
+    }
+
+    [Fact(DisplayName = "Відповідь, якої немає в пам'яті, скасовує повідомлення, але спроби не витрачає")]
+    public async Task Check_WhenAnswerIsNotLoaded()
+    {
+        GroupMessage task = await PublishAsync(FakeGroup.OwnerId, TaskText);
+        GroupMessage answer = _sandbox.Group.AddReply(FakeGroup.ColleagueId, ReplyText, task.Id);
+
+        await WaitAndCheckAsync();
+        int answeredCount = _sandbox.Group.SendAttemptCount;
+        _sandbox.Group.Delete(answer);
+        await _sandbox.PublishAsync(GroupEventKind.Deleted, answer, _token);
+        await WaitAndCheckAsync();
+
+        Assert.Equal(0, answeredCount);
+        Assert.Equal(1, _sandbox.Group.SentCount);
+    }
+
+    [Fact(DisplayName = "Групу не вдалося перечитати — нічого не надіслано, один запис у журналі, а після відновлення пише")]
+    public async Task Check_WhenReadingFails()
+    {
+        await PublishAsync(FakeGroup.OwnerId, TaskText);
+        _sandbox.Group.IsReadFailing = true;
+
+        await WaitAndCheckAsync();
+        await AdvanceTimeAsync(AnswerPause);
+        int failedCount = _sandbox.Group.SendAttemptCount;
+        _sandbox.Group.IsReadFailing = false;
+        await CheckAsync();
+
+        Assert.Equal(0, failedCount);
+        Assert.Equal(1, _sandbox.Group.SentCount);
+        Assert.Equal([LogLevel.Warning], _sandbox.Log.Levels);
+    }
+
+    [Theory(DisplayName = "Пауза, ліміт і невідомий результат витрачають спробу; без зв'язку повідомлення не пішло, тож ні")]
+    [InlineData(ErrorCode.Paused, 0)]
+    [InlineData(ErrorCode.LimitReached, 0)]
+    [InlineData(ErrorCode.DeliveryUnknown, 0)]
+    [InlineData(ErrorCode.NotConnected, 1)]
+    public async Task Check_WhenSendingIsRefused(ErrorCode code, int expectedCount)
+    {
+        await PublishAsync(FakeGroup.OwnerId, TaskText);
+        _sandbox.Group.SendFailure = new DomainException(code, "refused");
+
+        await WaitAndCheckAsync();
+        await CheckAsync();
+        _sandbox.Group.SendFailure = null;
+        await CheckAsync();
+
+        Assert.Equal(expectedCount, _sandbox.Group.SentCount);
+        Assert.Equal([LogLevel.Warning], _sandbox.Log.Levels);
+    }
+
+    [Fact(DisplayName = "Задача чекає на закритий чат-оркестратор — так і сказано")]
+    public async Task Notice_WhenOrchestratorIsClosed()
+    {
+        await _sandbox.SetOrchestratorAsync(Chat, _token);
+        await _sandbox.CloseChatAsync(Chat, _token);
+        await PublishAsync(FakeGroup.OwnerId, TaskText);
+
+        await WaitAndCheckAsync();
+
+        OutgoingMessage notice = Assert.Single(_sandbox.Group.Outgoing);
+        Assert.StartsWith("⏳ Задачу ще ніхто не взяв: чат, що розподіляє", notice.Text, StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "Чат прочитав задачу й закрився — не обіцяємо, що вона чекає")]
+    public async Task Notice_WhenReaderIsClosed()
+    {
+        await PublishAsync(FakeGroup.OwnerId, TaskText);
+        await _sandbox.OpenChatAsync(Chat, _token);
+        await _sandbox.CloseChatAsync(Chat, _token);
+
+        await WaitAndCheckAsync();
+
+        OutgoingMessage notice = Assert.Single(_sandbox.Group.Outgoing);
+        Assert.StartsWith("⏳ Задачу ніхто не підтвердив. Якщо", notice.Text, StringComparison.Ordinal);
+    }
+
     private ValueTask CheckAsync()
     {
         return _sandbox.GetService<IUnansweredTaskWatcher>().CheckTasksAsync(_token);
@@ -222,8 +315,20 @@ public sealed class UnansweredTaskWatcherTests : IAsyncLifetime
     private async ValueTask WaitAndCheckAsync()
     {
         await CheckAsync();
-        _sandbox.AdvanceTime(AnswerPause);
-        await CheckAsync();
+        await AdvanceTimeAsync(AnswerPause);
+    }
+
+    // Проходи йдуть, як у фоновому циклі: довгу перерву між ними процес вважає сном комп'ютера.
+    private async ValueTask AdvanceTimeAsync(TimeSpan duration)
+    {
+        TimeSpan remaining = duration;
+        while (remaining > TimeSpan.Zero)
+        {
+            TimeSpan step = remaining < CheckPeriod ? remaining : CheckPeriod;
+            _sandbox.AdvanceTime(step);
+            await CheckAsync();
+            remaining -= step;
+        }
     }
 
     private ValueTask<GroupMessage> PublishAsync(long authorId, string text)

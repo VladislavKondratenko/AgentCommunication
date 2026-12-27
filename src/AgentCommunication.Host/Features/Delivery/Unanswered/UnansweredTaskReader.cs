@@ -32,7 +32,15 @@ internal sealed class UnansweredTaskReader : IUnansweredTaskReader
     public async ValueTask<IReadOnlyList<GroupMessage>> GetTasksAsync(CancellationToken cancellationToken)
     {
         IReadOnlyList<ProjectSummary> projects = await _projects.GetAllAsync(cancellationToken);
-        return [.. projects.Select(x => x.GroupId).Distinct().SelectMany(FindTasks)];
+        return
+        [
+            .. projects
+                .Select(x => x.GroupId)
+                .Distinct()
+                .SelectMany(FindTasks)
+                .OrderBy(x => x.GroupId)
+                .ThenBy(x => x.Id),
+        ];
     }
 
     public bool IsUnanswered(GroupMessage task)

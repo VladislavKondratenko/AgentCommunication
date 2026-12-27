@@ -117,6 +117,8 @@ internal sealed class AgentMessenger : IAgentMessenger
     private async ValueTask SendNoticeCoreAsync(
         OutgoingMessage notice, Func<bool> isNeeded, CancellationToken cancellationToken)
     {
+        // Після сну чи короткого розриву в пам'яті могло не бути відповіді, яка в групі вже є.
+        await _history.FetchMessagesAsync(notice.GroupId, cancellationToken);
         if (isNeeded() is false)
         {
             return;

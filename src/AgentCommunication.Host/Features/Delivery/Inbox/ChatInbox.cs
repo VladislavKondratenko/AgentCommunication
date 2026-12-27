@@ -107,6 +107,14 @@ internal sealed class ChatInbox : IChatInbox
         return _planner.FindWakingLetters(state);
     }
 
+    public Letter? FindUnreadTask(long groupId, long messageId)
+    {
+        // Задача власника завжди варта пробудження, тож серед цих листів вона є, доки її не прочитали.
+        return GetWakingLetters()
+            .Where(x => x.GroupId == groupId && x.Content.Kind is InboxMessageKind.Task)
+            .FirstOrDefault(x => x.Content.Message.Id == messageId);
+    }
+
     public async ValueTask<IReadOnlyList<InboxMessage>> ReadAsync(AgentChat chat, CancellationToken cancellationToken)
     {
         IReadOnlyList<Letter> letters = [];

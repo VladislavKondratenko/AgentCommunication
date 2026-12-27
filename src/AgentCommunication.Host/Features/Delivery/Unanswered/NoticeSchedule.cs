@@ -8,11 +8,14 @@ internal sealed class NoticeSchedule : INoticeSchedule
     private static readonly TimeSpan AnswerPause = TimeSpan.FromMinutes(5);
     // Про давнішу задачу людина вже знає сама, а запізніле повідомлення лише збило б її.
     private static readonly TimeSpan OldestAge = TimeSpan.FromHours(1);
+    // Проходи йдуть кожні 30 секунд: така перерва означає, що комп'ютер спав, а агенти відповісти не могли.
+    private static readonly TimeSpan LongestGap = TimeSpan.FromMinutes(2);
 
     private readonly TimeProvider _timeProvider;
     private readonly HashSet<(long GroupId, long TaskId)> _attemptedIds = [];
 
     private Dictionary<(long GroupId, long TaskId), DateTimeOffset> _firstSeenTimes = [];
+    private DateTimeOffset? _updatedAt;
 
     public NoticeSchedule(TimeProvider timeProvider)
     {
@@ -22,6 +25,12 @@ internal sealed class NoticeSchedule : INoticeSchedule
     public void UpdateTasks(IReadOnlyList<GroupMessage> tasks)
     {
         DateTimeOffset now = _timeProvider.GetUtcNow();
+        if (now - _updatedAt > LongestGap)
+        {
+            _firstSeenTimes = [];
+        }
+
+        _updatedAt = now;
         _firstSeenTimes = tasks
             .Select(x => (x.GroupId, x.Id))
             .ToDictionary(x => x, x => _firstSeenTimes.GetValueOrDefault(x, now));

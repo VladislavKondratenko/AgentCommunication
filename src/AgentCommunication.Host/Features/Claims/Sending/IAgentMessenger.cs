@@ -12,8 +12,8 @@ internal interface IAgentMessenger
     public ValueTask<GroupMessage> SendReplyAsync(AgentPost post, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Повідомлення самої утиліти, а не чату: у журналі надісланого його немає. Умову перевіряє в черзі групи безпосередньо
-    /// перед надсиланням; уже не потрібне — нічого не надсилає.
+    /// Повідомлення самої утиліти, а не чату: у журналі надісланого його немає. У черзі групи перечитує історію й перевіряє
+    /// умову вже за нею; не потрібне — нічого не надсилає. Не вдалося перечитати — помилка, а умову не викликано.
     /// </summary>
     public ValueTask SendNoticeAsync(OutgoingMessage notice, Func<bool> isNeeded, CancellationToken cancellationToken);
 
